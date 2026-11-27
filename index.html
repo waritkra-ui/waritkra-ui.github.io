@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daggerheart Character Sheet</title>
+<style>
+:root{--bg:#faf7f2;--fg:#2a2118;--card:#fff;--line:#d9cfc0;--ac:#8a5a14;--hope:#b8860b;--fear:#7b2d8e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--fg:#efe6d8;--card:#241e17;--line:#3d3328;--ac:#e0a84a;--hope:#f0c24a;--fear:#c58be0}}
+:root[data-theme="dark"]{--bg:#17130f;--fg:#efe6d8;--card:#241e17;--line:#3d3328;--ac:#e0a84a;--hope:#f0c24a;--fear:#c58be0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--fg);font:15px/1.45 "Noto Sans Thai",system-ui,sans-serif;padding:10px;max-width:760px}
+h2{font-size:14px;margin:0 0 8px;color:var(--ac);letter-spacing:.5px;text-transform:uppercase}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+.g3,.tr{display:grid;gap:6px;grid-template-columns:repeat(3,1fr)}.g2{display:grid;gap:6px;grid-template-columns:1fr 1fr;margin-top:6px}
+.r2{display:flex;gap:6px}.r2>div:first-child{flex:1}
+input,select{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px;font:inherit;width:100%;box-sizing:border-box;min-width:0}
+label{font-size:11px;opacity:.75;display:block;margin-top:2px}
+button{background:var(--ac);color:var(--bg);border:0;border-radius:6px;padding:6px 10px;font:inherit;cursor:pointer}
+button.o{background:none;color:var(--fg);border:1px solid var(--line)}button.s{padding:1px 10px;font-size:18px}
+.row{display:flex;align-items:center;gap:6px;margin:5px 0}.row b{min-width:60px}.row .v{min-width:54px;text-align:center;font-size:17px}.row input{width:54px}
+.big{font-size:24px;font-weight:700;text-align:center}.sm{font-size:11px;opacity:.7}.c{text-align:center}
+.t{border:1px solid var(--line);border-radius:8px;padding:5px}.t input{text-align:center}.t button{width:100%;margin-top:4px;padding:4px}
+.w{border-top:1px solid var(--line);padding-top:6px;margin-top:6px}
+.ft{border-left:3px solid var(--ac);padding:2px 8px;margin:5px 0;font-size:13px}
+#log{max-height:240px;overflow:auto}#log div{border-bottom:1px solid var(--line);padding:4px 0}
+.hope{color:var(--hope);font-weight:700}.fear{color:var(--fear);font-weight:700}
+.modes{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}.modes button{padding:4px 8px;font-size:13px}
+textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px;font:inherit;width:100%;box-sizing:border-box}
+.tabs{display:flex;gap:6px;margin-bottom:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:4px 0;z-index:5}.tabs button{flex:1}
+.th{display:flex;align-items:stretch;overflow-x:auto;border:1px solid var(--line)}.tl{background:#3d3d3d;color:#fff;font-weight:700;border-radius:0;padding:8px;font-size:12px;line-height:1.2;min-width:74px}.tv{background:#fff;color:#111;font-size:26px;font-weight:700;min-width:46px;padding:2px 8px;display:flex;align-items:center;justify-content:center}.ga{color:#888;font-size:28px;font-weight:700;background:#fff;display:flex;align-items:center;padding:0 4px}
+</style></head><body>
+<div class="tabs" id="tabs"></div>
+<div id="p1">
+<div class="card">
+<div class="r2"><div><label>Name</label><input data-p="name"></div><div style="width:76px"><label>Level</label><select id="lv" data-p="lv" data-n="1"></select></div></div>
+<div class="g2"><div><label>Class</label><select id="cl" data-p="cl"></select></div><div><label>Subclass</label><select id="sc" data-p="sc"></select></div></div>
+</div>
+
+<div class="card"><h2>Status</h2>
+<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span></div>
+<h2 style="margin-top:10px">Damage Thresholds</h2><div id="thr"></div>
+<label style="margin:6px 0"><input type="checkbox" id="o4" onchange="S.o4=this.checked;calc()" style="width:auto"> Option rule: 4 HP (Massive Damage)</label>
+<div class="row"><b>Damage</b><input id="inc" type="number" min="0" placeholder="0"><button onclick="hit2()">Take</button><span id="hitr" class="sm"></span></div>
+<div class="row" style="margin-top:10px"><b style="min-width:70px">Vitals</b><button class="o" id="lk" onclick="LK=!LK;cnt()"></button></div>
+<div id="ctr"></div><div id="dead"></div>
+<div class="sm">HP / Stress / Armor = ช่องที่มาร์กแล้ว · Hope = ที่ถืออยู่</div>
+</div>
+
+<div class="card"><h2>Traits</h2>
+<div class="modes" id="modes"></div>
+<div class="g3" id="cust" style="display:none;margin-bottom:6px"><div><label>Hope Die</label><select id="hd"></select></div><div><label>Fear Die</label><select id="fd"></select></div></div>
+<div class="row"><b style="min-width:50px">Bonus</b><input type="number" id="bonus" value="0"><span class="sm">เช่น Experience (บวกเข้าทุกการทอย)</span></div>
+<div class="tr" id="tr"></div></div>
+
+<div class="card" id="carm"><h2>Armor</h2>
+<select id="arn" onchange="pickA(this.value)"></select>
+<div class="sm" id="arf"></div></div>
+
+<div class="card" id="cwp"><h2>Weapons</h2>
+<div class="row"><b style="min-width:80px">Proficiency</b><span class="big" id="pfv" style="min-width:30px"></span><span class="sm">ล็อกตามเลเวล (1 / 2 / 3 / 4) · จำนวนลูกเต๋าดาเมจ</span></div>
+<div id="ws"></div></div>
+
+<div class="card"><h2>Roll Log</h2><div id="log"></div></div>
+</div>
+<div id="p2" style="display:none">
+<div class="card"><h2>Ancestry</h2><select id="an" data-p="an"></select><div id="fa"></div></div>
+<div class="card"><h2>Community</h2><select id="co" data-p="co"></select><div id="fc"></div></div>
+<div class="card"><h2>Class Features</h2><div id="fcl"></div></div>
+<div class="card"><h2>Subclass Features</h2><div class="sm" id="sfh"></div><textarea id="sfn" data-p="sfn" rows="4" placeholder="พิมพ์ Feature ของ Subclass ที่เลือก"></textarea></div>
+<div class="card"><h2>Domain Cards</h2><div id="dcl"></div>
+<div class="g2"><input id="dn" placeholder="Name"><select id="dd"></select><input id="dl" type="number" placeholder="Level"><input id="dr" type="number" placeholder="Recall Cost"></div>
+<textarea id="dt" rows="3" placeholder="Effect" style="margin-top:6px"></textarea><button onclick="addDC()" style="margin-top:6px">+ Add Card</button></div>
+<div class="sm">Feature ในหน้านี้เป็นสรุปจากความจำ ควรตรวจกับ SRD และแทนด้วยคำแปลของคุณ</div></div>
+<div id="p3" style="display:none"><div class="card"><h2>Level Up</h2><div class="sm">เลือก 2 ตัวเลือกต่อเลเวล · HP / Stress max และ Evasion คำนวณให้อัตโนมัติ · ตัวเลือกที่ระบุ cost 2 ให้ใช้ทั้งสองช่อง · Trait / Experience / Domain Card / Subclass ปรับเองที่หน้าอื่น</div><div id="lul"></div></div></div>
+<div class="sm c">Daggerheart SRD © Critical Role, LLC · DPCGL</div>
+
+<script>
+const $=i=>document.getElementById(i);
+const T=[["agi","Agility"],["str","Strength"],["fin","Finesse"],["ins","Instinct"],["pre","Presence"],["kno","Knowledge"]];
+const CL={
+"Bard":[10,5,"Grace · Codex",[["Make a Scene","จ่าย 3 Hope ทำให้เป้าหมายใกล้ตัวเสียสมาธิ Difficulty −2 ชั่วคราว"]],["Troubadour","Wordsmith"]],
+"Druid":[10,6,"Sage · Arcana",[["Evolution","จ่าย 3 Hope แปลง Beastform โดยไม่มาร์ก Stress และเลือก Trait +1 ระหว่างแปลงร่าง"]],["Warden of the Elements","Warden of Renewal"]],
+"Guardian":[9,7,"Valor · Blade",[["Frontline Tank","จ่าย 3 Hope เคลียร์ Armor Slot 2 ช่อง"]],["Stalwart","Vengeance"]],
+"Ranger":[12,6,"Bone · Sage",[["Hold Them Off","จ่าย 3 Hope เมื่อโจมตีสำเร็จ ใช้ผลทอยเดียวกันโจมตีศัตรูเพิ่มอีก 2 ตัว"]],["Beastbound","Wayfinder"]],
+"Rogue":[12,6,"Midnight · Grace",[["Rogue's Dodge","จ่าย 3 Hope ได้ Evasion +2 จนกว่าจะโดนโจมตีหรือพัก"]],["Nightwalker","Syndicate"]],
+"Seraph":[9,7,"Splendor · Valor",[["Life Support","จ่าย 3 Hope เคลียร์ HP 1 ช่องของพันธมิตรในระยะ Close"]],["Divine Wielder","Winged Sentinel"]],
+"Sorcerer":[10,6,"Arcana · Midnight",[["Volatile Magic","จ่าย 3 Hope ทอยลูกเต๋าดาเมจใหม่กี่ลูกก็ได้ เมื่อโจมตีด้วย magic damage"]],["Elemental Origin","Primal Origin"]],
+"Warrior":[11,6,"Blade · Bone",[["No Mercy","จ่าย 3 Hope ได้ +1 ตอนทอยโจมตีจนกว่าจะพัก"]],["Call of the Brave","Call of the Slayer"]],
+"Wizard":[11,5,"Codex · Splendor",[["Not This Time","จ่าย 3 Hope บังคับศัตรูในระยะ Far ทอยโจมตีหรือดาเมจใหม่"]],["School of Knowledge","School of War"]]};
+const AN={
+"Human":[["High Stamina","ได้ Stress Slot เพิ่ม 1 ช่อง"],["Adaptability","เมื่อทอยพลาดโดยใช้ Experience มาร์ก Stress เพื่อทอยใหม่"]],
+"Elf":[["Quick Reactions","มาร์ก Stress เพื่อได้ Advantage ตอนทอย Reaction"],["Celestial Trance","ตอนพัก เข้าภวังค์และเลือก Downtime Move เพิ่ม 1 อย่าง"]],
+"Dwarf":[["Thick Skin","เมื่อรับ Minor damage มาร์ก Stress 2 ช่องแทนการเสีย HP"],["Increased Fortitude","จ่าย 3 Hope ลดดาเมจกายภาพที่รับลงครึ่งหนึ่ง"]],
+"Orc":[["Sturdy","เมื่อเหลือ HP 1 ศัตรูโจมตีคุณด้วย Disadvantage"],["Tusks","โจมตีระยะ Melee สำเร็จ จ่าย 1 Hope ได้ดาเมจ d6 เพิ่ม"]],
+"Goblin":[["Surefooted","ไม่ติด Disadvantage ตอนทอย Agility"],["Danger Sense","พักละครั้ง มาร์ก Stress บังคับศัตรูทอยโจมตีคุณหรือพันธมิตรใกล้ๆ ใหม่"]],
+"Custom":[]};
+const CM={
+"Highborne":[["Privilege","Advantage ตอนสมาคมกับขุนนาง ต่อรองราคา หรือใช้ชื่อเสียง"]],
+"Loreborne":[["Well-Read","Advantage ตอนทอยเรื่องประวัติศาสตร์ วัฒนธรรม การเมืองของบุคคล/สถานที่สำคัญ"]],
+"Orderborne":[["Dedicated","จดปณิธาน 3 ข้อ เมื่อทำตามปณิธาน ใช้ d20 เป็น Hope Die ได้ (พักละครั้ง)"]],
+"Ridgeborne":[["Steady","Advantage ตอนข้ามหน้าผา/สันเขาอันตราย และเอาตัวรอดในที่โหด"]],
+"Seaborne":[["Know the Tide","เมื่อ Hope Die ออก 1 วาง token ใช้เพิ่ม +1 ต่อ token ก่อนทอย ล้างเมื่อจบเซสชัน"]],
+"Slyborne":[["Scoundrel","Advantage ตอนต่อรองกับอาชญากร จับโกหก หรือหาที่ซ่อน"]],
+"Underborne":[["Low-Light Living","Advantage ตอนซ่อนตัวในที่แสงน้อย"]],
+"Wanderborne":[["Nomadic Pack","มาร์ก Stress เพื่อหยิบของที่มีประโยชน์จากกระเป๋าเดินทาง"]],
+"Wildborne":[["Lightfoot","เคลื่อนไหวเงียบ Advantage ตอนซ่อนตัวในธรรมชาติ"]]};
+const AR={
+"Gambeson Armor":{ma:5,se:11,sc:3,ev:1,tk:"agi",tm:0,f:"Flexible: +1 Evasion"},
+"Leather Armor":{ma:6,se:13,sc:3,ev:0,tk:"agi",tm:0,f:""},
+"Chainmail Armor":{ma:7,se:15,sc:4,ev:-1,tk:"agi",tm:0,f:"Heavy: −1 Evasion"},
+"Full Plate Armor":{ma:8,se:17,sc:4,ev:-2,tk:"agi",tm:-1,f:"Very Heavy: −2 Evasion, −1 Agility"},
+"Unarmored":{ma:0,se:0,sc:0,ev:0,tk:"agi",tm:0,f:""}};
+const WP={
+"Broadsword":{k:"agi",rg:"Melee",dice:"d8",db:0,am:1,ev:0,dt:"phy",f:"Reliable: +1 ตอนทอยโจมตี"},
+"Longsword":{k:"agi",rg:"Melee",dice:"d8",db:3,am:0,ev:0,dt:"phy",f:""},
+"Battleaxe":{k:"str",rg:"Melee",dice:"d10",db:3,am:0,ev:0,dt:"phy",f:""},
+"Greatsword":{k:"str",rg:"Melee",dice:"d10",db:3,am:0,ev:-1,dt:"phy",f:"Massive: −1 Evasion; ทอยดาเมจเพิ่ม 1 ลูก ทิ้งลูกต่ำสุด (ทำเอง)"},
+"Shortbow":{k:"agi",rg:"Far",dice:"d6",db:3,am:0,ev:0,dt:"phy",f:""},
+"Longbow":{k:"agi",rg:"Very Far",dice:"d8",db:3,am:0,ev:0,dt:"phy",f:"Cumbersome: −1 Finesse (ปรับ Trait เอง)"},
+"Crossbow":{k:"fin",rg:"Far",dice:"d6",db:1,am:0,ev:0,dt:"phy",f:""},
+"Wand":{k:"kno",rg:"Far",dice:"d6",db:1,am:0,ev:0,dt:"mag",f:""},
+"Arcane Gauntlets":{k:"str",rg:"Melee",dice:"d10",db:0,am:0,ev:0,dt:"mag",f:""},
+"Custom":{}};
+const DEF={name:"",lv:1,pf:1,cl:"Warrior",sc:"Call of the Brave",an:"Human",co:"Highborne",eb:11,
+ar:Object.assign({n:"Gambeson Armor"},AR["Gambeson Armor"]),tr:{agi:0,str:0,fin:0,ins:0,pre:0,kno:0},
+c:{hp:[0,6],st:[0,6],hope:[2,6],as:[0,3]},w:[{slot:"Primary",n:""},{slot:"Secondary",n:""}]};
+let S;try{S=JSON.parse(localStorage.getItem("dh3"))}catch(e){}
+S=Object.assign({},DEF,S||{});S.lu=S.lu||{};S.dc=S.dc||[];S.sfn=S.sfn||"";
+const save=()=>{try{localStorage.setItem("dh3",JSON.stringify(S))}catch(e){}};
+const get=p=>p.split(".").reduce((o,k)=>o[k],S);
+const set=(p,v)=>{const a=p.split("."),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v};
+const opts=(a,sel)=>a.map(k=>`<option${k==sel?" selected":""}>${k}</option>`).join("");
+const topts=k=>T.map(t=>`<option value="${t[0]}"${t[0]==k?" selected":""}>${t[1]}</option>`).join("");
+$("lv").innerHTML=opts([1,2,3,4,5,6,7,8,9,10]);
+$("cl").innerHTML=opts(Object.keys(CL));$("an").innerHTML=opts(Object.keys(AN));$("co").innerHTML=opts(Object.keys(CM));
+$("arn").innerHTML=opts(Object.keys(AR));
+$("hd").innerHTML=$("fd").innerHTML=[4,6,8,10,12,20].map(n=>`<option value="${n}"${n==12?" selected":""}>d${n}</option>`).join("");
+const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0);
+function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> ${f[1]}</div>`).join("");
+$("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
+$("fcl").innerHTML=`<div class="sm">Domains: ${c[2]}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
+function calc(){S.pf=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;$("pfv").textContent=S.pf;
+$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+Object.values(S.lu).flat().filter(x=>x==LO[5]).length;
+thr();
+S.c.as[1]=+S.ar.sc||0;S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
+ari();
+T.forEach(t=>{const e=$("e"+t[0]);if(e){const v=eff(t[0]);e.textContent=v!=S.tr[t[0]]?`ใช้ทอย ${v>=0?"+":""}${v}`:""}});
+cnt();save()}
+const CN=[["hp","HP"],["st","Stress"],["hope","Hope"],["as","Armor"]];
+function cnt(){$("ctr").innerHTML=CN.map(([k,n])=>`<div class="row"><b>${n}</b><button class="s" onclick="adj('${k}',-1)">−</button><span class="v">${S.c[k][0]} / ${S.c[k][1]}</span><button class="s" onclick="adj('${k}',1)">+</button>${k=="as"?"":`<input type="number" value="${S.c[k][1]}" onchange="S.c['${k}'][1]=+this.value;calc()">`}</div>`).join("")}
+function adj(k,d){const c=S.c[k];c[0]=Math.max(0,Math.min(c[1],c[0]+d));calc()}
+function hit(){const d=+$("inc").value||0,m=(+S.ar.ma||0)+S.lv,s=(+S.ar.se||0)+S.lv,h=d>=s?3:d>=m?2:d>0?1:0;
+S.c.hp[0]=Math.min(S.c.hp[1],S.c.hp[0]+h);calc();$("hitr").textContent=`${d} → ${h} HP (${["No damage","Minor","Major","Severe"][h]})`}
+let M="n";const MO=[["n","Normal"],["a","Advantage"],["d","Disadvantage"],["r","Reaction"],["c","Custom"]];
+function modes(){$("modes").innerHTML=MO.map(m=>`<button class="${M==m[0]?"":"o"}" onclick="M='${m[0]}';modes()">${m[1]}</button>`).join("");$("cust").style.display=M=="c"?"grid":"none"}
+$("tr").innerHTML=T.map(t=>`<div class="t"><label>${t[1]}</label><input type="number" data-p="tr.${t[0]}"><div class="sm c" id="e${t[0]}">&nbsp;</div><button onclick="duo('${t[0]}')">Roll</button></div>`).join("");
+const r=n=>1+Math.floor(Math.random()*n);
+function log(h){const d=document.createElement("div");d.innerHTML=h;$("log").prepend(d)}
+function duo(k,label,mod){mod=mod||0;const hd=M=="c"?+$("hd").value:12,fd=M=="c"?+$("fd").value:12,
+H=r(hd),F=r(fd),b=+$("bonus").value||0,t=eff(k);let x=0,xs="";
+if(M=="a"){x=r(6);xs=` + Adv ${x}`}if(M=="d"){x=-r(6);xs=` − Dis ${-x}`}
+const tot=H+F+t+mod+b+x,res=M=="r"?"Reaction":H==F?"Critical Success":H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
+log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:""}${b?` + ${b}`:""}${xs} = <b>${tot}</b> ${res}`)}
+function pickA(n){if(n!="Custom"){S.ar=Object.assign({n:n},AR[n]);document.querySelectorAll('[data-p^="ar."]').forEach(e=>e.value=get(e.dataset.p))}else S.ar.n=n;calc()}
+function dmg(i){const w=S.w[i],m=(w.dice||"d8").match(/d(\d+)/),s=m?+m[1]:8,rs=[];for(let j=0;j<S.pf;j++)rs.push(r(s));
+log(`${w.n||"Weapon"} Damage: ${S.pf}d${s} [${rs.join(", ")}]${w.db?` + ${w.db}`:""} = <b>${rs.reduce((a,b)=>a+b,0)+(+w.db||0)}</b> ${w.dt=="mag"?"magic":"physical"}`)}
+function rw(){$("ws").innerHTML=S.w.map((w,i)=>`<div class="w"><div class="row"><select onchange="pickW(${i},this.value)">${opts(Object.keys(WP),w.n)}</select><label style="white-space:nowrap"><input type="checkbox" ${w.on?"checked":""} onchange="W(${i},'on',this.checked)" style="width:auto"> Equip</label><button class="s o" onclick="S.w.splice(${i},1);rw();calc()">×</button></div>
+<div class="g3"><div><label>Trait</label><select onchange="W(${i},'k',this.value)">${topts(w.k)}</select></div>
+<div><label>Damage Die</label><input value="${w.dice||"d8"}" oninput="W(${i},'dice',this.value)"></div>
+<div><label>Damage +</label><input type="number" value="${w.db||0}" oninput="W(${i},'db',+this.value)"></div>
+<div><label>Attack mod</label><input type="number" value="${w.am||0}" oninput="W(${i},'am',+this.value)"></div>
+<div><label>Evasion mod</label><input type="number" value="${w.ev||0}" oninput="W(${i},'ev',+this.value)"></div>
+<div><label>Type</label><select onchange="W(${i},'dt',this.value)"><option value="phy"${w.dt!="mag"?" selected":""}>Physical</option><option value="mag"${w.dt=="mag"?" selected":""}>Magic</option></select></div></div>
+<div class="sm">${w.rg||""} ${w.f?"· "+w.f:""}</div>
+<div class="row"><button onclick="duo('${w.k}','${(w.n||"Weapon").replace(/'/g,"")} Attack',${+w.am||0})">Attack</button><button onclick="dmg(${i})">Damage</button></div></div>`).join("")}
+function W(i,k,v){S.w[i][k]=v;calc()}
+function pickW(i,n){S.w[i]=Object.assign({n:n,k:"str",dice:"d8",db:0,am:0,ev:0,dt:"phy",on:S.w[i].on},WP[n]);rw();calc()}
+function addW(){S.w.push({n:"Custom",k:"str",dice:"d8",db:0,am:0,ev:0,dt:"phy",on:true});rw();calc()}
+document.querySelectorAll("[data-p]").forEach(e=>{e.value=get(e.dataset.p);
+e.onchange=e.oninput=()=>{const p=e.dataset.p;if(p=="ar.n")return;set(p,(e.type=="number"||e.dataset.n)?+e.value:e.value);
+if(p=="cl"){const c=CL[S.cl];S.eb=c[0];S.c.hp[1]=c[1]}feats();calc()}});
+let P=1;function tabs(){$("tabs").innerHTML=[[1,"Sheet"],[2,"Features"],[3,"Level Up"]].map(t=>`<button class="${P==t[0]?"":"o"}" onclick="P=${t[0]};tabs()">${t[1]}</button>`).join("");[1,2,3].forEach(n=>$("p"+n).style.display=P==n?"block":"none")}
+function dcr(){$("dcl").innerHTML=S.dc.map((c,i)=>`<div class="ft"><b>${c.n}</b> <span class="sm">${c.d} · Lv ${c.lv||"-"} · Recall ${c.rc||"-"}</span><div>${c.t}</div><button class="s o" onclick="S.dc.splice(${i},1);dcr();save()">×</button></div>`).join("")}
+function addDC(){const g=i=>$(i).value;if(!g("dn"))return;S.dc.push({n:g("dn"),d:g("dd"),lv:g("dl"),rc:g("dr"),t:g("dt")});["dn","dt","dl","dr"].forEach(i=>$(i).value="");dcr();save()}
+const LO=["Trait +1 ×2","HP slot +1","Stress slot +1","Experience +1 ×2","Domain Card","Evasion +1","Subclass upgrade","Proficiency +1 (cost 2)","Multiclass (cost 2)"];
+function lur(){let h=S.lv<2?'<div class="sm">Level 1 ยังไม่มีการ Level Up</div>':"";for(let L=2;L<=S.lv;L++){const o=["—"].concat(LO.slice(0,L<5?6:9)),v=S.lu[L]||["—","—"];
+h+=`<div class="w"><b>Level ${L}</b>${[2,5,8].includes(L)?' <span class="sm">Tier up: Experience ใหม่ +2 · Proficiency +1 (อัตโนมัติ)</span>':""}<div class="g2">${[0,1].map(j=>`<select onchange="LU(${L},${j},this.value)">${opts(o,v[j])}</select>`).join("")}</div></div>`}$("lul").innerHTML=h}
+function LU(L,j,v){S.lu[L]=S.lu[L]||["—","—"];S.lu[L][j]=v;const c=Object.values(S.lu).flat(),n=s=>c.filter(x=>x==s).length;S.c.hp[1]=CL[S.cl][1]+n(LO[1]);S.c.st[1]=6+n(LO[2]);calc()}
+let LK=true;const nm=()=>S.name||'ตัวละคร';
+const WC={Primary:'#3b7dd8',Secondary:'#3a9d5d'};
+delete WP.Custom;
+['Broadsword','Longsword','Wand','Arcane Gauntlets'].forEach(n=>WP[n].h='1H');
+['Battleaxe','Greatsword','Shortbow','Longbow','Crossbow'].forEach(n=>WP[n].h='2H');
+Object.values(WP).forEach(w=>w.c='Primary');
+WP['Round Shield']={k:'str',rg:'Melee',dice:'d4',db:0,am:0,ev:0,dt:'phy',h:'1H',c:'Secondary',f:'Protective: เพิ่ม Armor Score +1 (ยังไม่คำนวณให้อัตโนมัติ)'};
+function mark(n){S.c.hp[0]=Math.min(S.c.hp[1],S.c.hp[0]+n);calc()}
+function thr(){const m=(+S.ar.ma||0)+S.lv,s=(+S.ar.se||0)+S.lv,L=(t,n)=>`<button class='tl' onclick='mark(${n})'>${t}</button>`,V=x=>`<div class='tv'>${x}</div>`,G="<span class='ga'>&gt;</span>";
+$('thr').innerHTML=`<div class='th'>${L('MINOR<br>DAMAGE',1)}${V(m)}${G}${L('MAJOR<br>DAMAGE',2)}${V(s)}${G}${L('SEVERE<br>DAMAGE',3)}${S.o4?V(2*s)+G+L('4 HP',4):''}</div>`}
+function hit2(){const d=+$('inc').value||0,m=(+S.ar.ma||0)+S.lv,s=(+S.ar.se||0)+S.lv,h=S.o4&&d>=2*s?4:d>=s?3:d>=m?2:d>0?1:0;mark(h);$('hitr').textContent=`${d} → ${h} HP`}
+function cnt(){const full=S.c.hp[1]>0&&S.c.hp[0]>=S.c.hp[1];
+$('ctr').innerHTML=CN.map(([k,n])=>`<div class='row'><b>${n}</b><button class='s' onclick="adj('${k}',-1)">−</button><span class='v'>${S.c[k][0]} / ${S.c[k][1]}</span><button class='s' onclick="adj('${k}',1)">+</button>${k=='as'?'':`<input type='number' min='1' max='${k=='hope'?6:12}' value='${S.c[k][1]}' ${LK?'disabled':''} onchange="setMax('${k}',this.value)">`}</div>`).join('');
+$('lk').textContent=LK?'🔒 Max locked':'🔓 Max unlocked';
+$('dead').innerHTML=full?`<div class='row' style='flex-wrap:wrap'><button onclick='blaze()'>Blaze of Glory</button><button onclick='avoid()'>Avoid Death</button><button onclick='risk()'>Risk It All</button></div>`:''}
+function setMax(k,v){const l=k=='hope'?6:12;S.c[k][1]=Math.max(1,Math.min(l,+v||1));S.c[k][0]=Math.min(S.c[k][0],S.c[k][1]);calc()}
+function modal(h,b){let m=$('md');if(!m){m=document.createElement('div');m.id='md';m.style.cssText='position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:50;padding:16px';document.body.appendChild(m)}
+m.innerHTML=`<div style='background:var(--card);color:var(--fg);border-radius:12px;padding:20px;max-width:340px;width:100%;text-align:center'>${h}<div style='margin-top:14px'>${b||"<button onclick=\"$('md').remove()\">Close</button>"}</div></div>`}
+function spin(id,n,fin){let t=0;const e=$(id),iv=setInterval(()=>{e.textContent=r(n);if(++t>12){clearInterval(iv);const v=r(n);e.textContent=v;fin(v)}},80)}
+function blaze(){modal(`<div style='font-size:64px'>😭</div><p>เป็นเกียรติอย่างยิ่ง ที่ได้ร่วมเดินทางกับท่าน</p>`)}
+function avoid(){modal(`<h2>Avoid Death</h2><div class='big' id='sp'>…</div><p id='sr'></p>`);
+spin('sp',12,v=>{let t=`d12 = ${v} · Level ${S.lv}<br>`;if(v<=S.lv){S.c.hope[1]=Math.max(0,S.c.hope[1]-1);S.c.hope[0]=Math.min(S.c.hope[0],S.c.hope[1]);t+=`${nm()} ได้รับ Scar · Max Hope −1 (เหลือ ${S.c.hope[1]})`;if(!S.c.hope[1])t+='<br><b>ลาก่อนการเดินทางที่แสนตื่นเต้น ข้าหมดความหวังในการเดินทางครั้งนี้แล้ว</b>'}else t+='ไม่เกิดอะไรขึ้น';$('sr').innerHTML=t;calc()})}
+function risk(){modal(`<h2>Risk It All</h2><div style='display:flex;gap:16px;justify-content:center'><div><div class='sm'>Hope</div><div class='big' id='rh' style='background:#e6b800;color:#222;border-radius:8px;padding:8px 14px'>…</div></div><div><div class='sm'>Fear</div><div class='big' id='rf' style='background:#7b2d8e;color:#fff;border-radius:8px;padding:8px 14px'>…</div></div></div><p id='rr'></p>`);
+let H,F;const end=()=>{let t;if(H>F){S.c.hp[0]=Math.max(0,S.c.hp[0]-H);S.c.st[0]=Math.max(0,S.c.st[0]-H);t=`คุณยังยืนต่อสู้ต่อไป รักษา HP และ Stress ได้ ${H}`}else if(F>H)t=`ลาก่อน ${nm()} หลับให้สบาย`;else t='ความตายยังไม่เรียกหาท่าน';$('rr').textContent=t;calc()};
+spin('rh',12,a=>{H=a;if(F)end()});spin('rf',12,b=>{F=b;if(H)end()})}
+function ari(){const a=S.ar,p=(a.f||'').split(/: (.*)/s);const e=$('arf');e.className='';
+e.innerHTML=`<div class='g3 c' style='margin-top:6px'><div class='t'><label>Major</label><b>${a.ma}</b></div><div class='t'><label>Severe</label><b>${a.se}</b></div><div class='t'><label>Armor Score</label><b>${a.sc}</b></div></div>`+(a.f?`<div class='ft'><b>${p[0]}</b>${p[1]?' — '+p[1]:''}</div>`:`<div class='ft sm'>ไม่มี Feature</div>`)}
+function pickA(n){S.ar=Object.assign({n:n},AR[n]);calc()}
+function pickW(i,n){const s=S.w[i].slot;S.w[i]=n?Object.assign({slot:s,on:true,n:n},WP[n]):{slot:s,n:''};rw();calc()}
+function atk(i){const w=S.w[i];duo(w.k,w.n+' Attack',+w.am||0)}
+function delW(i){modal(`ลบ ${S.w[i].n} ใช่ไหม?`,`<button onclick="S.w[${i}]={slot:S.w[${i}].slot,n:''};$('md').remove();rw();calc()">ลบ</button> <button class='o' onclick="$('md').remove()">ยกเลิก</button>`)}
+function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c],o=`<option value=''>— เลือก ${c} —</option>`+Object.keys(WP).filter(k=>WP[k].c==c).map(k=>`<option${k==w.n?' selected':''}>${k}</option>`).join('');let b='';
+if(w.n){const p=(w.f||'').split(/: (.*)/s);b=`<div class='g2'><div class='t'><label>TRAIT & RANGE</label><b>${T.find(x=>x[0]==w.k)[1]} · ${w.rg}</b></div><div class='t'><label>DAMAGE DICE & TYPE</label><b>${S.pf}${w.dice}${w.db?' + '+w.db:''} (${w.dt=='mag'?'Magic':'Physical'})</b></div></div><div class='ft'>${w.f?`<b>${p[0]}</b> · ${w.h}${p[1]?' — '+p[1]:''}`:w.h}</div><div class='row'><button onclick='atk(${i})'>Attack</button><button onclick='dmg(${i})'>Damage</button></div>`}
+return `<div class='w' style='border-left:4px solid ${col};padding-left:8px'><div class='row'><b style='min-width:78px;color:${col}'>${c}</b><select onchange='pickW(${i},this.value)'>${o}</select>${w.n?`<label style='white-space:nowrap'><input type='checkbox' ${w.on?'checked':''} onchange="W(${i},'on',this.checked)" style='width:auto'> Equip</label><button class='s o' onclick='delW(${i})'>×</button>`:''}</div>${b}</div>`}).join('')}
+$('carm').before($('cwp'));$('arn').value=S.ar.n;$('o4').checked=!!S.o4;
+tabs();dcr();feats();rw();modes();calc();
+</script></body></html>
