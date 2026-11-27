@@ -27,7 +27,9 @@ button.o{background:none;color:var(--fg);border:1px solid var(--line)}button.s{p
 textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px;font:inherit;width:100%;box-sizing:border-box}
 .tabs{display:flex;gap:6px;margin-bottom:10px;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:4px 0;z-index:5}.tabs button{flex:1}
 .th{display:flex;align-items:stretch;overflow-x:auto;border:1px solid var(--line)}.tl{background:#3d3d3d;color:#fff;font-weight:700;border-radius:0;padding:8px;font-size:12px;line-height:1.2;min-width:74px}.tv{background:#fff;color:#111;font-size:26px;font-weight:700;min-width:46px;padding:2px 8px;display:flex;align-items:center;justify-content:center}.ga{color:#888;font-size:28px;font-weight:700;background:#fff;display:flex;align-items:center;padding:0 4px}
-</style></head><body>
+</style>
+<script type="module">import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";window.OBR=OBR;window.startOBR()</script>
+</head><body>
 <div class="tabs" id="tabs"></div>
 <div id="p1">
 <div class="card">
@@ -71,7 +73,8 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <textarea id="dt" rows="3" placeholder="Effect" style="margin-top:6px"></textarea><button onclick="addDC()" style="margin-top:6px">+ Add Card</button></div>
 <div class="sm">Feature ในหน้านี้เป็นสรุปจากความจำ ควรตรวจกับ SRD และแทนด้วยคำแปลของคุณ</div></div>
 <div id="p3" style="display:none"><div class="card"><h2>Level Up</h2><div class="sm">เลือก 2 ตัวเลือกต่อเลเวล · HP / Stress max และ Evasion คำนวณให้อัตโนมัติ · ตัวเลือกที่ระบุ cost 2 ให้ใช้ทั้งสองช่อง · Trait / Experience / Domain Card / Subclass ปรับเองที่หน้าอื่น</div><div id="lul"></div></div></div>
-<div class="sm c">Daggerheart SRD © Critical Role, LLC · DPCGL</div>
+<div id="p4" style="display:none"><div id="pty"></div></div>
+<div class="sm c">Daggerheart SRD © Critical Role, LLC · DPCGL · <span id="obs">Owlbear: ไม่ได้เชื่อม</span></div>
 
 <script>
 const $=i=>document.getElementById(i);
@@ -125,7 +128,7 @@ ar:Object.assign({n:"Gambeson Armor"},AR["Gambeson Armor"]),tr:{agi:0,str:0,fin:
 c:{hp:[0,6],st:[0,6],hope:[2,6],as:[0,3]},w:[{slot:"Primary",n:""},{slot:"Secondary",n:""}]};
 let S;try{S=JSON.parse(localStorage.getItem("dh3"))}catch(e){}
 S=Object.assign({},DEF,S||{});S.lu=S.lu||{};S.dc=S.dc||[];S.sfn=S.sfn||"";
-const save=()=>{try{localStorage.setItem("dh3",JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem("dh3",JSON.stringify(S))}catch(e){}pub()};
 const get=p=>p.split(".").reduce((o,k)=>o[k],S);
 const set=(p,v)=>{const a=p.split("."),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v};
 const opts=(a,sel)=>a.map(k=>`<option${k==sel?" selected":""}>${k}</option>`).join("");
@@ -220,5 +223,29 @@ function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c],o=`<opt
 if(w.n){const p=(w.f||'').split(/: (.*)/s);b=`<div class='g2'><div class='t'><label>TRAIT & RANGE</label><b>${T.find(x=>x[0]==w.k)[1]} · ${w.rg}</b></div><div class='t'><label>DAMAGE DICE & TYPE</label><b>${S.pf}${w.dice}${w.db?' + '+w.db:''} (${w.dt=='mag'?'Magic':'Physical'})</b></div></div><div class='ft'>${w.f?`<b>${p[0]}</b> · ${w.h}${p[1]?' — '+p[1]:''}`:w.h}</div><div class='row'><button onclick='atk(${i})'>Attack</button><button onclick='dmg(${i})'>Damage</button></div>`}
 return `<div class='w' style='border-left:4px solid ${col};padding-left:8px'><div class='row'><b style='min-width:78px;color:${col}'>${c}</b><select onchange='pickW(${i},this.value)'>${o}</select>${w.n?`<label style='white-space:nowrap'><input type='checkbox' ${w.on?'checked':''} onchange="W(${i},'on',this.checked)" style='width:auto'> Equip</label><button class='s o' onclick='delW(${i})'>×</button>`:''}</div>${b}</div>`}).join('')}
 $('carm').before($('cwp'));$('arn').value=S.ar.n;$('o4').checked=!!S.o4;
+let ME=null,ISGM=false,PL=[],SEL=null,pt;const KEY='com.waritkra.daggerheart/sheet';
+const X=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function pub(){if(!ME)return;clearTimeout(pt);pt=setTimeout(()=>{try{OBR.player.setMetadata({[KEY]:S})}catch(e){}},400)}
+function setPL(ps){PL=ps.filter(p=>p.metadata&&p.metadata[KEY]).map(p=>({id:p.id,name:p.name,s:p.metadata[KEY]}));if(P==4)party()}
+function startOBR(){OBR.onReady(async()=>{ME=await OBR.player.getId();ISGM=(await OBR.player.getRole())=='GM';$('obs').textContent='Owlbear: '+(ISGM?'GM':'Player');tabs();pub();
+if(ISGM){setPL(await OBR.party.getPlayers());OBR.party.onChange(setPL)}})}
+function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up']];if(ISGM)L.push([4,'Party']);
+$('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('');
+[1,2,3,4].forEach(n=>$('p'+n).style.display=P==n?'block':'none');if(P==4)party()}
+function party(){if(!PL.length){$('pty').innerHTML="<div class='card sm'>\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e1c\u0e39\u0e49\u0e40\u0e25\u0e48\u0e19\u0e17\u0e35\u0e48\u0e40\u0e1b\u0e34\u0e14\u0e0a\u0e35\u0e17\u0e2d\u0e22\u0e39\u0e48\u0e43\u0e19\u0e2b\u0e49\u0e2d\u0e07</div>";return}
+const p=PL.find(x=>x.id==SEL)||(SEL=PL[0].id,PL[0]);
+$('pty').innerHTML=`<select onchange='SEL=this.value;party()'>${PL.map(x=>`<option value='${X(x.id)}'${x.id==SEL?' selected':''}>${X(x.s.name||x.name)} (${X(x.s.cl)} ${X(x.s.lv)})</option>`).join('')}</select>${view(p.s)}`}
+function view(s){const F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]}</b> ${f[1]}</div>`).join(''),H=t=>`<h2 style='margin-top:10px'>${t}</h2>`,N=(l,v)=>`<div class='t'><label>${l}</label><b>${X(v)}</b></div>`,
+pf=s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1,lu=Object.values(s.lu||{}).flat(),w=(s.w||[]).filter(x=>x.n),
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+lu.filter(x=>x==LO[5]).length,
+ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0),C=k=>s.c[k][0]+' / '+s.c[k][1],sg=n=>n>=0?'+'+n:n;
+return `<div class='card'><b>${X(s.name)||'-'}</b> \u00b7 ${X(s.cl)} (${X(s.sc)}) \u00b7 Lv ${X(s.lv)} \u00b7 ${X(s.an)} \u00b7 ${X(s.co)}
+${H('Status')}<div class='g3 c'>${N('Evasion',ev)}${N('Major \u2265',(+s.ar.ma||0)+s.lv)}${N('Severe \u2265',(+s.ar.se||0)+s.lv)}${N('HP',C('hp'))}${N('Stress',C('st'))}${N('Hope',C('hope'))}${N('Armor',C('as'))}${N('Proficiency',pf)}</div>
+${H('Traits')}<div class='g3 c'>${T.map(t=>N(t[1],sg(ef(t[0])))).join('')}</div>
+${H('Armor')}<div class='ft'><b>${X(s.ar.n)}</b> \u00b7 ${X(s.ar.ma)}/${X(s.ar.se)} \u00b7 Score ${X(s.ar.sc)}${s.ar.f?'<br>'+X(s.ar.f):''}</div>
+${H('Weapons')}${w.map(x=>`<div class='ft'><b>${X(x.slot)}: ${X(x.n)}</b>${x.on?'':' (\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e16\u0e37\u0e2d)'} \u00b7 ${X(x.rg)} \u00b7 ${pf}${X(x.dice)}${x.db?' + '+X(x.db):''} (${x.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(x.h)}${x.f?'<br>'+X(x.f):''}</div>`).join('')||'-'}
+${H('Features')}${F(CL[s.cl]&&CL[s.cl][3])}${F(AN[s.an])}${F(CM[s.co])}${s.sfn?`<div class='ft'><b>${X(s.sc)}</b><br>${X(s.sfn)}</div>`:''}
+${H('Domain Cards')}${(s.dc||[]).map(c=>`<div class='ft'><b>${X(c.n)}</b> <span class='sm'>${X(c.d)} \u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join('')||'-'}
+${H('Level Up')}${Object.keys(s.lu||{}).map(L=>`<div class='sm'>Lv ${X(L)}: ${X(s.lu[L].join(', '))}</div>`).join('')||'-'}</div>`}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
