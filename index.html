@@ -56,6 +56,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="modes" id="modes"></div>
 <div class="g3" id="cust" style="display:none;margin-bottom:6px"><div><label>Hope Die</label><select id="hd"></select></div><div><label>Fear Die</label><select id="fd"></select></div><div><label>Roll Type</label><select id="cm"><option value="n">Normal</option><option value="a">Advantage</option><option value="d">Disadvantage</option><option value="r">Reaction</option></select></div><div><label>Adv/Dis Die</label><select id="xd"></select></div></div>
 <div class="row"><b style="min-width:50px">Bonus</b><input type="number" id="bonus" value="0"><span class="sm">เช่น Experience (บวกเข้าทุกการทอย)</span></div>
+<label style="margin:6px 0"><input type="checkbox" id="d3" onchange="S.d3=this.checked;save();if(this.checked)dpCheck()" style="width:auto"> 3D dice (Dice+) <span class="sm" id="dps"></span></label>
 <div class="tr" id="tr"></div></div>
 <div class="card"><h2>Experience</h2><div id="exl"></div></div>
 
@@ -325,7 +326,7 @@ let ME=null,ISGM=false,PL=[],SEL=null,pt;const KEY='com.waritkra.daggerheart/she
 function pub(){if(!ME)return;clearTimeout(pt);pt=setTimeout(()=>{try{OBR.player.setMetadata({[KEY]:S})}catch(e){}},400)}
 function bc(l,t,k){if(!ME)return;try{OBR.broadcast.sendMessage(CH,{who:S.name||'Player',text:t,kind:k},{destination:'ALL'})}catch(e){}}
 function setPL(ps){PL=ps.filter(p=>p.metadata&&p.metadata[KEY]).map(p=>({id:p.id,name:p.name,s:p.metadata[KEY]}));if(P==5)party()}
-function startOBR(){OBR.onReady(async()=>{ME=await OBR.player.getId();ISGM=(await OBR.player.getRole())=='GM';$('obs').textContent='Owlbear: '+(ISGM?'GM':'Player');tabs();pub();
+function startOBR(){OBR.onReady(async()=>{ME=await OBR.player.getId();ISGM=(await OBR.player.getRole())=='GM';$('obs').textContent='Owlbear: '+(ISGM?'GM':'Player');tabs();pub();dpCheck();
 if(ISGM){setPL(await OBR.party.getPlayers());OBR.party.onChange(setPL)}})}
 function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Equipment']];if(ISGM)L.push([5,'Party']);
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('');
@@ -360,5 +361,36 @@ let H,F;const end=()=>{const t=H>F?`\u0e04\u0e38\u0e13\u0e22\u0e31\u0e07\u0e22\u
 bc('',`${nm()} Risk It All: Hope ${H} / Fear ${F} \u2014 ${t}`,H>F?'hope':F>H?'fear':'crit')};
 spin('rh',12,a=>{H=a;if(F)end()});spin('rf',12,b=>{F=b;if(H)end()})}
 {const b0=blaze;blaze=function(){b0();bc('',`${nm()}: Blaze of Glory \ud83d\ude2d`,'fear')}}
+let DP=false;const SRC='com.waritkra.daggerheart',dpOn=()=>DP&&S.d3!==false;
+function dpUI(){const e=$('dps');if(e)e.textContent=DP?'\u2713 Dice+ \u0e1e\u0e23\u0e49\u0e2d\u0e21':'(\u0e44\u0e21\u0e48\u0e1e\u0e1a Dice+)'}
+function dpCheck(){const id=crypto.randomUUID();let un;un=OBR.broadcast.onMessage('dice-plus/isReady',e=>{const d=e.data;if(d&&d.ready&&d.requestId===id){DP=true;un();dpUI()}});
+OBR.broadcast.sendMessage('dice-plus/isReady',{requestId:id,timestamp:Date.now()},{destination:'ALL'});setTimeout(()=>{try{un()}catch(e){}dpUI()},1500)}
+function fk(o,k,d=0){if(!o||typeof o!=='object'||d>5)return;if(typeof o[k]==='string')return o[k];for(const v of Object.values(o)){const q=fk(v,k,d+1);if(q)return q}}
+function sv(sm,l){if(!sm)return null;const g=sm.split('|').map(s=>s.trim()),s=g.find(x=>x.toLowerCase().startsWith(l.toLowerCase()+':'))||(g.length==1?g[0]:null);if(!s)return null;const m=s.match(/=\s*(-?\d+)\s*$/)||s.match(/(-?\d+)\s*$/);return m?+m[1]:null}
+function rollRows(rows){const loc=()=>{const o={};rows.forEach(([l,n,c])=>{let s=0;for(let i=0;i<(c||1);i++)s+=r(n);o[l]=s});return o};
+if(!dpOn())return Promise.resolve(loc());
+return new Promise(res=>{const id=crypto.randomUUID(),nt=rows.map(([l,n,c])=>`${c||1}d${n}${l=='Hope'||l=='Fear'?`{${l}}`:''} #${l}`).join(', ');let done=false,u1,u2,to;
+const fin=v=>{if(done)return;done=true;try{u1();u2()}catch(e){}clearTimeout(to);res(v)};
+u1=OBR.broadcast.onMessage(SRC+'/roll-result',e=>{const m=e.data;if(!m||m.rollId!==id)return;const sm=fk(m,'rollSummary'),o={};let ok=!!sm;rows.forEach(([l])=>{const v=sv(sm,l);if(v==null)ok=false;else o[l]=v});
+if(ok)fin(o);else{log('Dice+ summary: '+X(sm||JSON.stringify(m).slice(0,200)));fin(loc())}});
+u2=OBR.broadcast.onMessage(SRC+'/roll-error',e=>{if(e.data&&e.data.rollId===id)fin(loc())});
+to=setTimeout(()=>fin(loc()),20000);
+OBR.broadcast.sendMessage('dice-plus/roll-request',{rollId:id,playerId:ME,playerName:S.name||'Player',rollTarget:'everyone',diceNotation:nt,showResults:false,timestamp:Date.now(),source:SRC},{destination:'LOCAL'})})}
+async function duo(k,label,mod){mod=mod||0;const c=M=='c',em=c?$('cm').value:M,hd=c?+$('hd').value:12,fd=c?+$('fd').value:12,xn=c?+$('xd').value:6,
+ad=em=='a'?1:em=='d'?-1:0,b=+$('bonus').value||0,t=eff(k),rows=[['Hope',hd],['Fear',fd]];if(ad)rows.push(['Adv',xn]);
+const R=await rollRows(rows),H=R.Hope,F=R.Fear,x=ad?ad*R.Adv:0,xs=ad>0?` + Adv ${x}`:ad<0?` \u2212 Dis ${-x}`:'';
+const tot=H+F+t+mod+b+x,res=em=='r'?'Reaction':H==F?'Critical Success':H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
+log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b>${tot}</b> ${res}`)}
+async function dmg(i){const w=S.w[i],m=(w.dice||'d8').match(/d(\d+)/),s=m?+m[1]:8,n=S.pf,R=await rollRows([['Damage',s,n]]),tot=R.Damage+(+w.db||0);
+log(`${w.n||'Weapon'} Damage: ${n}d${s} = ${R.Damage}${w.db?` + ${w.db}`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':'physical'}`)}
+const sT=(id,v)=>{const e=$(id);if(e)e.textContent=v},sH=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
+function doneAvoid(v){let t=`d12 = ${v} \u00b7 Level ${S.lv}<br>`,m;if(v<=S.lv){S.c.hope[1]=Math.max(0,S.c.hope[1]-1);S.c.hope[0]=Math.min(S.c.hope[0],S.c.hope[1]);t+=`${nm()} ได้รับ Scar \u00b7 Max Hope \u22121 (เหลือ ${S.c.hope[1]})`;m=`${nm()} Avoid Death: d12 ${v} \u2264 Lv ${S.lv} \u2014 Scar, Max Hope \u22121`;if(!S.c.hope[1]){t+='<br><b>ลาก่อนการเดินทางที่แสนตื่นเต้น ข้าหมดความหวังในการเดินทางครั้งนี้แล้ว</b>';m+=' \u2014 หมดความหวัง'}}else{t+='ไม่เกิดอะไรขึ้น';m=`${nm()} Avoid Death: d12 ${v} > Lv ${S.lv} \u2014 ไม่เกิดอะไรขึ้น`}sH('sr',t);bc('',m,'info');calc()}
+function doneRisk(H,F){const t=H>F?`คุณยังยืนต่อสู้ต่อไป รักษา HP และ Stress ได้ ${H}`:F>H?`ลาก่อน ${nm()} หลับให้สบาย`:'ความตายยังไม่เรียกหาท่าน';sT('rr',t);bc('',`${nm()} Risk It All: Hope ${H} / Fear ${F} \u2014 ${t}`,H>F?'hope':F>H?'fear':'crit')}
+async function avoid(){modal(`<h2>Avoid Death</h2><div class='big' id='sp'>\u2026</div><p id='sr'></p>`);
+if(dpOn()){const R=await rollRows([['D12',12]]);sT('sp',R.D12);doneAvoid(R.D12)}else spin('sp',12,doneAvoid)}
+async function risk(){modal(`<h2>Risk It All</h2><div style='display:flex;gap:16px;justify-content:center'><div><div class='sm'>Hope</div><div class='big' id='rh' style='background:#e6b800;color:#222;border-radius:8px;padding:8px 14px'>\u2026</div></div><div><div class='sm'>Fear</div><div class='big' id='rf' style='background:#7b2d8e;color:#fff;border-radius:8px;padding:8px 14px'>\u2026</div></div></div><p id='rr'></p>`);
+if(dpOn()){const R=await rollRows([['Hope',12],['Fear',12]]);sT('rh',R.Hope);sT('rf',R.Fear);doneRisk(R.Hope,R.Fear)}
+else{let H,F;spin('rh',12,a=>{H=a;if(F)doneRisk(H,F)});spin('rf',12,b=>{F=b;if(H)doneRisk(H,F)})}}
+$('d3').checked=S.d3!==false;
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
