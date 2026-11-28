@@ -1,7 +1,8 @@
 {
   "name": "Daggerheart Character Sheet (TH)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "manifest_version": 1,
+  "background_url": "/bg.html",
   "action": {
     "title": "Daggerheart Sheet",
     "icon": "/icon.svg",

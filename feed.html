@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:transparent;font:13px/1.4 system-ui,"Noto Sans Thai",sans-serif;overflow:hidden}
+#l{display:flex;flex-direction:column;gap:6px;justify-content:flex-end;height:100vh;padding:6px;box-sizing:border-box}
+.r{background:rgba(15,12,10,.88);color:#fff;border-radius:8px;padding:6px 10px;border-left:4px solid #aaa;animation:i .25s}
+.hope{border-color:#f0c24a}.fear{border-color:#c58be0}.crit{border-color:#5fd18a}.dmg{border-color:#e5484d}
+.w{font-size:11px;opacity:.7}@keyframes i{from{opacity:0;transform:translateX(20px)}}</style></head><body><div id="l"></div>
+<script type="module">
+import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";
+const P='com.waritkra.daggerheart/',FS=P+'feed-state',FR=P+'feed-ready',l=document.getElementById('l');
+function draw(a){l.textContent='';(a||[]).forEach(m=>{const d=document.createElement('div');d.className='r '+m.kind;const w=document.createElement('div');w.className='w';w.textContent=m.who;const t=document.createElement('div');t.textContent=m.text;d.append(w,t);l.append(d)})}
+OBR.onReady(()=>{OBR.broadcast.onMessage(FS,e=>draw(e.data));OBR.broadcast.sendMessage(FR,1,{destination:'LOCAL'})});
+</script></body></html>
