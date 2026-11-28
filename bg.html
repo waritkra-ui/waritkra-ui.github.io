@@ -5,11 +5,11 @@ const P='com.waritkra.daggerheart/',CH=P+'roll',FS=P+'feed-state',FR=P+'feed-rea
 let list=[],opened=false;
 const push=()=>OBR.broadcast.sendMessage(FS,list,{destination:'LOCAL'});
 async function show(){if(opened)return;opened=true;const w=await OBR.viewport.getWidth(),h=await OBR.viewport.getHeight();
-await OBR.popover.open({id:ID,url:'/feed.html',width:320,height:220,anchorReference:'POSITION',anchorPosition:{left:Math.max(8,w-340),top:Math.max(8,h-240)},hidePaper:true,disableClickAway:true,marginThreshold:8})}
+await OBR.popover.open({id:ID,url:'/feed.html',width:480,height:330,anchorReference:'POSITION',anchorPosition:{left:w-8,top:h-8},anchorOrigin:{horizontal:'LEFT',vertical:'TOP'},transformOrigin:{horizontal:'RIGHT',vertical:'BOTTOM'},hidePaper:true,disableClickAway:true,marginThreshold:0})}
 async function hide(){opened=false;try{await OBR.popover.close(ID)}catch(e){}}
 OBR.onReady(()=>{
 OBR.broadcast.onMessage(CH,async e=>{const m=e.data;if(!m||typeof m.text!=='string')return;
-list.push({who:String(m.who||'').slice(0,40),text:m.text.slice(0,300),kind:String(m.kind||''),t:Date.now()});list=list.slice(-5);await show();setTimeout(push,300)});
+list.push({who:String(m.who||'').slice(0,40),text:m.text.slice(0,300),kind:String(m.kind||''),t:Date.now()});list=list.slice(-4);await show();setTimeout(push,300)});
 OBR.broadcast.onMessage(FR,()=>push());
 setInterval(()=>{const n=Date.now(),l=list.filter(x=>n-x.t<12000);if(l.length!==list.length){list=l;if(list.length)push();else hide()}},1000)});
 </script>

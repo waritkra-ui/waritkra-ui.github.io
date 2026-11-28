@@ -135,9 +135,11 @@ const WP={
 const DEF={name:"",lv:1,pf:1,cl:"Warrior",sc:"Call of the Brave",an:"Human",co:"Highborne",eb:11,
 ar:Object.assign({n:"Gambeson Armor"},AR["Gambeson Armor"]),tr:{agi:0,str:0,fin:0,ins:0,pre:0,kno:0},
 c:{hp:[0,6],st:[0,6],hope:[2,6],as:[0,3]},w:[{slot:"Primary",n:""},{slot:"Secondary",n:""}]};
-let S;try{S=JSON.parse(localStorage.getItem("dh3"))}catch(e){}
+let IDX;try{IDX=JSON.parse(localStorage.getItem('dh3_idx'))}catch(e){}
+if(!IDX||!IDX.list||!IDX.list.length){let old=null;try{old=localStorage.getItem('dh3')}catch(e){}IDX={list:[{id:'c1',name:''}],cur:'c1'};try{if(old)localStorage.setItem('dh3_c_c1',old);localStorage.setItem('dh3_idx',JSON.stringify(IDX))}catch(e){}}
+let S;try{S=JSON.parse(localStorage.getItem('dh3_c_'+IDX.cur))}catch(e){}
 S=Object.assign({},DEF,S||{});S.lu=S.lu||{};S.dc=S.dc||[];S.sfn=S.sfn||"";
-const save=()=>{try{localStorage.setItem("dh3",JSON.stringify(S))}catch(e){}pub()};
+const save=()=>{try{localStorage.setItem('dh3_c_'+IDX.cur,JSON.stringify(S));IDX.list.find(c=>c.id==IDX.cur).name=S.name||'';localStorage.setItem('dh3_idx',JSON.stringify(IDX))}catch(e){}pub()};
 const get=p=>p.split(".").reduce((o,k)=>o[k],S);
 const set=(p,v)=>{const a=p.split("."),l=a.pop();a.reduce((o,k)=>o[k],S)[l]=v};
 const opts=(a,sel)=>a.map(k=>`<option${k==sel?" selected":""}>${k}</option>`).join("");
@@ -392,5 +394,20 @@ async function risk(){modal(`<h2>Risk It All</h2><div style='display:flex;gap:16
 if(dpOn()){const R=await rollRows([['Hope',12],['Fear',12]]);sT('rh',R.Hope);sT('rf',R.Fear);doneRisk(R.Hope,R.Fear)}
 else{let H,F;spin('rh',12,a=>{H=a;if(F)doneRisk(H,F)});spin('rf',12,b=>{F=b;if(H)doneRisk(H,F)})}}
 $('d3').checked=S.d3!==false;
+const pk=document.createElement('div');pk.id='pk';pk.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:40;overflow:auto;padding:12px;box-sizing:border-box';document.body.appendChild(pk);
+function chData(id){try{return JSON.parse(localStorage.getItem('dh3_c_'+id))||{}}catch(e){return{}}}
+function pkUI(){pk.style.display='block';pk.innerHTML=`<h2 style='font-size:16px'>Characters</h2>`+IDX.list.map(c=>{const d=c.id==IDX.cur?S:chData(c.id);
+return `<div class='card'><b>${X(d.name||c.name||'\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23\u0e44\u0e21\u0e48\u0e21\u0e35\u0e0a\u0e37\u0e48\u0e2d')}</b>${c.id==IDX.cur?" <span class='sm'>(\u0e25\u0e48\u0e32\u0e2a\u0e38\u0e14)</span>":''}<div class='sm'>${X(d.cl||'-')}${d.sc?' ('+X(d.sc)+')':''} \u00b7 Lv ${X(d.lv||1)} \u00b7 ${X(d.an||'-')}</div><div class='row'><button onclick="pkGo('${c.id}')">\u0e40\u0e25\u0e48\u0e19\u0e15\u0e31\u0e27\u0e19\u0e35\u0e49</button><button class='o' onclick="pkDel('${c.id}')">\u0e25\u0e1a</button></div></div>`}).join('')+`<button onclick='pkNew()'>+ \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23\u0e43\u0e2b\u0e21\u0e48</button>`}
+function pkGo(id){IDX.cur=id;try{localStorage.setItem('dh3_idx',JSON.stringify(IDX));sessionStorage.setItem('dh3_skip','1')}catch(e){}location.reload()}
+function pkNew(){const id='c'+Date.now().toString(36);IDX.list.push({id,name:''});pkGo(id)}
+function pkDel(id){if(IDX.list.length<2){modal('\u0e15\u0e49\u0e2d\u0e07\u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e19\u0e49\u0e2d\u0e22 1 \u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23');return}
+const c=IDX.list.find(x=>x.id==id),n=id==IDX.cur?S.name:chData(id).name;modal(`\u0e25\u0e1a <b>${X(n||c.name||'\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23\u0e19\u0e35\u0e49')}</b> \u0e43\u0e0a\u0e48\u0e44\u0e2b\u0e21?<br><span class='sm'>\u0e25\u0e1a\u0e41\u0e25\u0e49\u0e27\u0e01\u0e39\u0e49\u0e04\u0e37\u0e19\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49</span>`,`<button onclick="pkDel2('${id}')">\u0e25\u0e1a</button> <button class='o' onclick="$('md').remove()">\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01</button>`)}
+function pkDel2(id){$('md').remove();const was=id==IDX.cur;IDX.list=IDX.list.filter(x=>x.id!=id);try{localStorage.removeItem('dh3_c_'+id)}catch(e){}
+if(was){IDX.cur=IDX.list[0].id;try{localStorage.setItem('dh3_idx',JSON.stringify(IDX));sessionStorage.removeItem('dh3_skip')}catch(e){}location.reload();return}
+try{localStorage.setItem('dh3_idx',JSON.stringify(IDX))}catch(e){}pkUI()}
+function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Equipment']];if(ISGM)L.push([5,'Party']);
+$('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('')+`<button class='o' onclick='pkUI()' title='Characters' style='flex:0 0 auto'>\ud83d\udc65</button>`;
+[1,2,3,4,5].forEach(n=>$('p'+n).style.display=P==n?'block':'none');if(P==5)party()}
+try{if(sessionStorage.getItem('dh3_skip')){sessionStorage.removeItem('dh3_skip');pk.style.display='none'}else pkUI()}catch(e){pkUI()}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
