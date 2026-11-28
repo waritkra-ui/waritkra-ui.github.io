@@ -366,7 +366,7 @@ function dpUI(){const e=$('dps');if(e)e.textContent=DP?'\u2713 Dice+ \u0e1e\u0e2
 function dpCheck(){const id=crypto.randomUUID();let un;un=OBR.broadcast.onMessage('dice-plus/isReady',e=>{const d=e.data;if(d&&d.ready&&d.requestId===id){DP=true;un();dpUI()}});
 OBR.broadcast.sendMessage('dice-plus/isReady',{requestId:id,timestamp:Date.now()},{destination:'ALL'});setTimeout(()=>{try{un()}catch(e){}dpUI()},1500)}
 function fk(o,k,d=0){if(!o||typeof o!=='object'||d>5)return;if(typeof o[k]==='string')return o[k];for(const v of Object.values(o)){const q=fk(v,k,d+1);if(q)return q}}
-function sv(sm,l){if(!sm)return null;const g=sm.split('|').map(s=>s.trim()),s=g.find(x=>x.toLowerCase().startsWith(l.toLowerCase()+':'))||(g.length==1?g[0]:null);if(!s)return null;const m=s.match(/=\s*(-?\d+)\s*$/)||s.match(/(-?\d+)\s*$/);return m?+m[1]:null}
+function sv(sm,l){if(!sm)return null;const g=sm.split('|').map(s=>s.trim()),re=new RegExp('\\b'+l+'\\b[^=|]*=\\s*(-?\\d+)\\s*$','i');let s=g.find(x=>re.test(x));if(!s&&g.length==1)s=g[0];if(!s)return null;const m=s.match(/=\s*(-?\d+)\s*$/);return m?+m[1]:null}
 function rollRows(rows){const loc=()=>{const o={};rows.forEach(([l,n,c])=>{let s=0;for(let i=0;i<(c||1);i++)s+=r(n);o[l]=s});return o};
 if(!dpOn())return Promise.resolve(loc());
 return new Promise(res=>{const id=crypto.randomUUID(),nt=rows.map(([l,n,c])=>`${c||1}d${n}${l=='Hope'||l=='Fear'?`{${l}}`:''} #${l}`).join(', ');let done=false,u1,u2,to;
