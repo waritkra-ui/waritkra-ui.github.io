@@ -72,13 +72,14 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card"><h2>Roll Log</h2><button class="o" onclick="$('log').innerHTML=''" style="margin-bottom:6px">Clear Log</button><div id="log"></div></div>
 </div>
 <div id="p2" style="display:none">
+<div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px"><button class="o" style="padding:4px 10px" onclick="rst(0)">Rest</button><button class="o" style="padding:4px 10px" onclick="rst(1)">Long Rest</button><button class="o" style="padding:4px 10px" onclick="rst(2)">New Session</button></div>
 <div class="card"><h2>Ancestry</h2><label><input type="checkbox" id="mx" onchange="S.mx=this.checked;feats();save()" style="width:auto"> MIXED</label><label id="lan"></label><select id="an" data-p="an"></select><div id="an2w" style="display:none"><label>Bottom (ความสามารถที่ 2 ของเผ่า)</label><select id="an2" data-p="an2"></select></div><div id="fa"></div></div>
-<div class="card"><h2>Community</h2><select id="co" data-p="co"></select><div id="fc"></div></div>
+<div class="card"><h2>Community</h2><select id="co" data-p="co"></select><div id="fc"></div><div id="cx"></div></div>
 <div class="card"><h2 id="hcf">Class Features</h2><div id="fcl"></div></div>
 <div class="card"><h2 id="hsf">Subclass Features</h2><div class="sm" id="sfh"></div><textarea id="sfn" data-p="sfn" rows="4" placeholder="พิมพ์ Feature ของ Subclass ที่เลือก"></textarea></div>
 <div class="card"><h2>Spellcast</h2><button id="scb" style="width:100%" onclick="spcast()"></button><div class="sm" style="margin-top:4px">โหมดทอย (Advantage / Disadvantage ฯลฯ) ตั้งที่หน้า Sheet</div></div>
 <div class="card"><h2>Domain Cards</h2><div id="dcl"></div>
-<div class="g2"><input id="dn" placeholder="Name"><select id="dd"></select><select id="dl"></select><select id="dr"></select><select id="dk"></select></div>
+<div class="g2"><input id="dn" placeholder="Name"><select id="dd" style="display:none"></select><div id="ddc" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div><select id="dl"></select><select id="dr"></select><select id="dk"></select></div>
 <textarea id="dt" rows="3" placeholder="Effect" style="margin-top:6px"></textarea><button onclick="addDC()" style="margin-top:6px">+ Add Card</button></div>
 <div class="sm">Feature ในหน้านี้เป็นสรุปจากความจำ ควรตรวจกับ SRD และแทนด้วยคำแปลของคุณ</div></div>
 <div id="p3" style="display:none"><div class="card nocl"><h2>Level Up</h2><div class="sm">ติ๊กช่องตามตัวเลือก · HP / Stress max และ Evasion คำนวณให้อัตโนมัติ · Trait / Experience / Domain Card ปรับเองที่หน้าอื่น</div><div id="lul"></div></div></div>
@@ -153,14 +154,14 @@ $("hd").innerHTML=$("fd").innerHTML=[4,6,8,10,12,20].map(n=>`<option value="${n}
 const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0);
 function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> ${f[1]}</div>`).join("");
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
-$("fcl").innerHTML=`<div class="sm">Domains: ${c[2]}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
+$("fcl").innerHTML=`<div class="sm">Domains: ${dbs(c[2])}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
 function calc(){exr();stw();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf');$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
 $("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev');
 thr();
 S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
 T.forEach(t=>{const e=$("e"+t[0]);if(e){const v=eff(t[0]);e.textContent=v!=S.tr[t[0]]?`ใช้ทอย ${v>=0?"+":""}${v}`:""}});
-rw();spl();cnt();save()}
+rw();spl();ddr();cnt();save()}
 const CN=[["hp","HP"],["st","Stress"],["hope","Hope"],["as","Armor"]];
 function cnt(){$("ctr").innerHTML=CN.map(([k,n])=>`<div class="row"><b>${n}</b><button class="s" onclick="adj('${k}',-1)">−</button><span class="v">${S.c[k][0]} / ${S.c[k][1]}</span><button class="s" onclick="adj('${k}',1)">+</button>${k=="as"?"":`<input type="number" value="${S.c[k][1]}" onchange="S.c['${k}'][1]=+this.value;calc()">`}</div>`).join("")}
 function adj(k,d){const c=S.c[k];c[0]=Math.max(0,Math.min(c[1],c[0]+d));calc()}
@@ -261,14 +262,14 @@ function feats(){const c=CL[S.cl],F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]
 Hd=t=>`<div class='sm' style='margin-top:8px'><b>${t}</b></div>`,Z=`<div class='ft sm'>\u2014 \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 \u2014</div>`,A=AN[S.an]||[],B=AN[S.an2]||[];
 $('sc').innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$('sc').value=S.sc}
 $('hcf').textContent='Class Features \u2014 '+S.cl;$('hsf').textContent='Subclass Features \u2014 '+S.sc;
-$('fcl').innerHTML=`<div class='sm'>Domains: ${c[2]}</div>`+Hd('HOPE Features')+F(c[3])+['Class Features 1','Class Features 2','Class Features 3'].map(t=>Hd(t)+Z).join('');
+$('fcl').innerHTML=`<div class='sm'>Domains: ${dbs(c[2])}</div>`+Hd('HOPE Features')+F(c[3])+['Class Features 1','Class Features 2','Class Features 3'].map(t=>Hd(t)+Z).join('');
 $('sfh').className='';$('sfh').innerHTML=['Foundation features 1','Foundation features 2','Specialization features 1','Specialization features 2','Mastery features 1','Mastery features 2'].map(t=>Hd(t)+Z).join('');
 $('lan').textContent=S.mx?'Top (\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e17\u0e35\u0e48 1 \u0e02\u0e2d\u0e07\u0e40\u0e1c\u0e48\u0e32)':'Ancestry';$('an2w').style.display=S.mx?'block':'none';
 $('fa').innerHTML=S.mx?Hd('Top \u2014 '+S.an)+F(A.slice(0,1))+Hd('Bottom \u2014 '+S.an2)+F(B.slice(1,2)):F(A);
-$('fc').innerHTML=F(CM[S.co]||[]);
+$('fc').innerHTML=F(CM[S.co]||[]);cxr();
 {const v=$('dd').value;$('dd').innerHTML=opts(c[2].split(' \u00b7 '));if(v)$('dd').value=v}lur()}
 function dcr(){const n=S.dc.filter(c=>(c.k||'A')=='A').length;
-$('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> <span class='sm'>${X(c.d)} \u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div>${X(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('')}
+$('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div>${X(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('')}
 function fullDC(){modal('Loadout (ACTIVE) \u0e40\u0e15\u0e47\u0e21\u0e41\u0e25\u0e49\u0e27<br>\u0e21\u0e35\u0e44\u0e14\u0e49\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14 5 \u0e43\u0e1a \u0e22\u0e49\u0e32\u0e22\u0e43\u0e1a\u0e2d\u0e37\u0e48\u0e19\u0e44\u0e1b VAULTED \u0e2b\u0e23\u0e37\u0e2d BURNED \u0e01\u0e48\u0e2d\u0e19')}
 const nA=()=>S.dc.filter(c=>(c.k||'A')=='A').length;
 function mvDC(i,k){if(k=='A'&&(S.dc[i].k||'A')!='A'&&nA()>=lim()){fullDC();dcr();return}S.dc[i].k=k;dcr();save()}
@@ -354,7 +355,7 @@ ${Hd('Experience')}${(s.ex||[]).slice(0,nex).map(e=>`<div class='ft'>${X(e.n)||'
 ${Hd('Armor')}<div class='ft'><b>${X(s.ar.n)}</b> \u00b7 ${X(s.ar.ma)}/${X(s.ar.se)} \u00b7 Score ${X(s.ar.sc)}${s.ar.f?'<br>'+X(s.ar.f):''}</div>
 ${Hd('Weapons')}${w.map(x=>`<div class='ft'><b>${X(x.slot)}: ${X(x.n)}</b>${x.on?'':' (\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e16\u0e37\u0e2d)'} \u00b7 ${X(x.rg)} \u00b7 ${pf}${X(x.dice.replace('+d','+'+pf+'d'))}${x.db?' + '+X(x.db):''} (${x.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(x.h)}${x.f?'<br>'+X(x.f):''}</div>`).join('')||'-'}
 ${Hd('Features')}${F(CL[s.cl]&&CL[s.cl][3])}${s.mx?F(A.slice(0,1))+F(B.slice(1,2)):F(A)}${F(CM[s.co])}${s.sfn?`<div class='ft'><b>${X(s.sc)}</b><br>${X(s.sfn)}</div>`:''}
-${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'><b>${X(c.n)}</b> <span class='sm'>${X(c.d)} \u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join(''):''}).join('')||'-'}
+${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join(''):''}).join('')||'-'}
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
 ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${X((s.gold||{}).b)} Bags \u00b7 ${X((s.gold||{}).c)} Chest</div>${(s.it||[]).filter(Boolean).map(x=>`<div class='sm'>\u2022 ${X(x)}</div>`).join('')}</div>`}
 function log(h){const d=document.createElement('div');d.innerHTML=h;$('log').prepend(d);while($('log').children.length>10)$('log').lastChild.remove();
@@ -519,5 +520,37 @@ function W(i,k,v){if(k=='on'&&v&&S.w[i].slot=='Secondary'&&two()){no2h();rw();re
 function tabs(){const L=[[1,'Sheet'],[2,'Features'],[4,'Equipment'],[3,'Level Up']];if(ISGM)L.push([5,'Party']);
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('')+`<button class='o' onclick='pkUI()' title='Characters' style='flex:0 0 auto'>\ud83d\udc65</button>`;
 [1,2,3,4,5].forEach(n=>$('p'+n).style.display=P==n?'block':'none');if(P==5)party()}
+Object.keys(CM).forEach(k=>delete CM[k]);
+[['Duneborne','Oasis','ระหว่างการพักระยะสั้น (Short Rest) คุณหรือพันธมิตรหนึ่งคนสามารถทอยลูกเต๋าที่ใช้กับ Downtime Move ใหม่อีกครั้งได้ และเลือกใช้ผลลัพธ์ที่สูงกว่า'],
+['Freeborne','Unbound','หนึ่งครั้งต่อ Session เมื่อคุณทอยโดยใช้ Fear คุณสามารถเปลี่ยนให้เป็นการทอยโดยใช้ Hope แทนได้'],
+['Frostborne','Hardy','เมื่อคุณพัก (Rest) คุณจะฟื้นฟู Hit Point 1 แต้ม'],
+['Hearthborne','Close-Knit','หนึ่งครั้งต่อการพักยาว (Long Rest) คุณสามารถใช้ Hope ได้จำนวนเท่าใดก็ได้ เพื่อมอบ Hope จำนวนเท่ากันให้แก่พันธมิตรหนึ่งคน'],
+['Highborne','Privilege','คุณมี Advantage ในการทอยเพื่อเจรจากับเหล่าขุนนาง, ต่อรองราคา, หรืออาศัยชื่อเสียงของคุณเพื่อให้ได้สิ่งที่ต้องการ'],
+['Loreborne','Well-Read','คุณจะได้ Advantage ในการทอยที่เกี่ยวข้องกับประวัติศาสตร์ วัฒนธรรม หรือการเมืองของบุคคลหรือสถานที่สำคัญ'],
+['Orderborne','Dedicated','จดบันทึกคำสอนหรือค่านิยม 3 ข้อที่การเลี้ยงดูของคุณปลูกฝังไว้ในตัวคุณ 1 ครั้งต่อการพักผ่อน เมื่อคุณอธิบายว่าการกระทำในตอนนั้นของคุณกำลังสะท้อนหลักการข้อใดข้อหนึ่งเหล่านี้ คุณสามารถ roll d20 เป็น Hope Die ของคุณได้'],
+['Reborne','Found Family','หนึ่งครั้งต่อการพัก (Rest) คุณสามารถใช้ Hope 1 แต้ม เพื่อใช้ Experience ของพันธมิตรคนหนึ่งเสมือนเป็น Experience ของคุณเอง เมื่อทำเช่นนั้น ให้อธิบายว่าช่วงเวลาที่คุณใช้ร่วมกับพันธมิตรคนนั้นช่วยเตรียมความพร้อมให้คุณสำหรับสถานการณ์นี้อย่างไร (เมื่อคุณเข้าร่วมชุมชนใหม่หรือกลับไปพบชุมชนเดิมของคุณอีกครั้ง คุณสามารถแลกการ์ดใบนี้กับการ์ดชุมชนนั้นได้อย่างถาวร)'],
+['Ridgeborne','Steady','คุณมี Advantage ในการทอยเพื่อลัดเลาะหน้าผาและสันผาอันตราย ฝ่าฟันสภาพแวดล้อมอันโหดร้าย และใช้ความรู้ด้านการเอาชีวิตรอดของคุณ'],
+['Seaborne','Know the Tide','คุณสามารถรับรู้การขึ้นลงของชีวิตได้ เมื่อคุณ roll with Fear ให้วาง token บน community card ของคุณ คุณสามารถเก็บ token ได้จำนวนหนึ่งเท่ากับ level ของคุณ ก่อนที่คุณจะทำ action roll คุณสามารถใช้ token เหล่านี้ได้ตามจำนวนที่ต้องการ เพื่อรับโบนัส +1 ต่อการทอยสำหรับ token ที่ใช้ไปแต่ละอัน เมื่อจบ session ให้ลบ token ที่ยังไม่ได้ใช้ทั้งหมดออก'],
+['Slyborne','Scoundrel','คุณได้ Advantage ในการทอยเพื่อเจรจากับอาชญากร, จับโกหก, หรือหาที่หลบซ่อนที่ปลอดภัย'],
+['Underborne','Low-Light Living','เมื่อคุณอยู่ในพื้นที่ที่มีแสงน้อยหรือเงามืดจัด คุณจะได้ advantage ในการทอยเพื่อซ่อนตัว, investigate, หรือรับรู้รายละเอียดภายในพื้นที่นั้น'],
+['Wanderborne','Nomadic Pack','เพิ่ม Nomadic Pack ลงใน inventory ของคุณ 1 ชุด และ once per session คุณสามารถใช้ Hope 1 แต้มเพื่อหยิบเอาไอเท็มธรรมดาที่เหมาะกับสถานการณ์ของคุณออกมาจาก pack นี้ได้ ให้ร่วมกันกับ GM เพื่อกำหนดว่าไอเท็มที่คุณหยิบออกมาคืออะไร'],
+['Warborne','Brave Face','หนึ่งครั้งต่อ Session เมื่อคุณกำลังจะถูกบังคับให้ทำเครื่องหมาย Stress คุณสามารถใช้ Hope แทนได้'],
+['Wildborne','Lightfoot','การเคลื่อนไหวของคุณเงียบโดยธรรมชาติ คุณได้ Advantage ในการ roll เพื่อเคลื่อนที่โดยไม่ให้ใครได้ยิน']].forEach(([c,n,t])=>{CM[c]=[[n,t]]});
+$('co').innerHTML=opts(Object.keys(CM),S.co);
+const UT={Freeborne:'Session',Warborne:'Session',Wanderborne:'Session',Hearthborne:'Long Rest',Orderborne:'Rest',Reborne:'Rest'};
+function cxr(){const c=S.co;S.cu=S.cu||{};S.ob=S.ob||['','',''];let h='';
+if(UT[c])h+=`<label style='display:block;margin:6px 0'><input type='checkbox' style='width:auto' ${S.cu[c]?'checked':''} onchange='S.cu["${c}"]=this.checked;save()'> ใช้แล้ว <span class='sm'>(1 ครั้ง / ${UT[c]})</span></label>`;
+if(c=='Orderborne')h+=[0,1,2].map(i=>`<input maxlength='80' style='margin:3px 0' placeholder='คำสอน / ค่านิยม ข้อ ${i+1}' value='${X(S.ob[i])}' oninput='S.ob[${i}]=this.value;save()'>`).join('');
+if(c=='Seaborne'){S.sb=Math.min(S.sb||0,S.lv);h+=`<div class='row'><b style='min-width:60px'>Tokens</b><button class='s' onclick='sbj(-1)'>\u2212</button><span class='v'>${S.sb} / ${S.lv}</span><button class='s' onclick='sbj(1)'>+</button></div>`}
+$('cx').innerHTML=h}
+function sbj(d){S.sb=Math.max(0,Math.min(S.lv,(S.sb||0)+d));cxr();save()}
+CL['Ranger (Edge)'][2]='Edge \u00b7 Sage';
+const DCL={Arcana:['#961EF7','#111'],Blade:['#CA2F32','#111'],Bone:['#D7D7D7','#111'],Codex:['#469EE2','#111'],Dread:['#676767','#fff'],Grace:['#CD74B2','#111'],Midnight:['#1D1B1B','#fff'],Sage:['#A5BB67','#111'],Splendor:['#FFF676','#111'],Valor:['#DE8464','#111'],Edge:['#87FFDF','#111']};
+function dbadge(d){const c=DCL[d]||['rgba(136,136,136,.35)','inherit'];return `<span style='background:${c[0]};color:${c[1]};border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap'>${X(d)}</span>`}
+function dbs(s){return String(s).split(' \u00b7 ').map(dbadge).join(' ')}
+function ddr(){const s=$('dd'),o=[...s.options].map(x=>x.value);if(!o.includes(s.value))s.value=o[0];
+$('ddc').innerHTML=o.map(v=>{const c=DCL[v]||['rgba(136,136,136,.35)','inherit'];return `<button onclick="ddp('${v}')" style="background:${c[0]};color:${c[1]};border:3px solid ${s.value==v?'var(--fg)':'transparent'};border-radius:10px;padding:5px 14px;font-weight:700">${X(v)}</button>`}).join('')}
+function ddp(v){$('dd').value=v;ddr()}
+function rst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.cu=S.cu||{};Object.keys(S.cu).forEach(c=>{if(A.includes(UT[c]))S.cu[c]=false});if(l==2)S.sb=0;cxr();save()}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
