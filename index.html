@@ -40,10 +40,11 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card">
 <div class="r2"><div><label>Name</label><input data-p="name"></div><div style="width:76px"><label>Level</label><select id="lv" data-p="lv" data-n="1"></select></div><div style="width:56px"><label>Tier</label><input id="tier" readonly style="text-align:center"></div></div>
 <div class="g2"><div><label>Class</label><select id="cl" data-p="cl"></select></div><div><label>Subclass</label><select id="sc" data-p="sc"></select></div></div>
+<div class="sm" id="spl" style="margin-top:4px"></div>
 </div>
 
 <div class="card"><h2>Status</h2>
-<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span></div>
+<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span><span class="sm" style="margin-left:auto">Base</span><input type="number" id="ebi" data-p="eb" style="width:60px"></div>
 <h2 style="margin-top:10px">Damage Thresholds</h2><div id="thr"></div>
 <label style="margin:6px 0"><input type="checkbox" id="o4" onchange="S.o4=this.checked;calc()" style="width:auto"> Option rule: 4 HP (Massive Damage)</label>
 <div class="row"><b>Damage</b><input id="inc" type="number" min="0" placeholder="0"><button onclick="hit2()">Take</button><span id="hitr" class="sm"></span></div>
@@ -57,11 +58,12 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="g3" id="cust" style="display:none;margin-bottom:6px"><div><label>Hope Die</label><select id="hd"></select></div><div><label>Fear Die</label><select id="fd"></select></div><div><label>Roll Type</label><select id="cm"><option value="n">Normal</option><option value="a">Advantage</option><option value="d">Disadvantage</option><option value="r">Reaction</option></select></div><div><label>Adv/Dis Die</label><select id="xd"></select></div></div>
 <div class="row"><b style="min-width:50px">Bonus</b><input type="number" id="bonus" value="0"><span class="sm">เช่น Experience (บวกเข้าทุกการทอย)</span></div>
 <label style="margin:6px 0"><input type="checkbox" id="d3" onchange="S.d3=this.checked;save();if(this.checked)dpCheck()" style="width:auto"> 3D dice (Dice+) <span class="sm" id="dps"></span></label>
+<button id="scb" style="width:100%;margin:6px 0" onclick="spcast()"></button>
 <div class="tr" id="tr"></div></div>
 <div class="card"><h2>Experience</h2><div id="exl"></div></div>
 
 <div class="card" id="carm"><h2>Armor</h2>
-<select id="arn" onchange="pickA(this.value)"></select>
+<button id="arb" class="o" style="width:100%;text-align:left" onclick="akOpen()"></button><select id="arn" style="display:none"></select>
 <div class="sm" id="arf"></div></div>
 
 <div class="card" id="cwp"><h2>Weapons</h2>
@@ -148,17 +150,17 @@ $("lv").innerHTML=opts([1,2,3,4,5,6,7,8,9,10]);
 $("cl").innerHTML=opts(Object.keys(CL));$("an").innerHTML=opts(Object.keys(AN));$("co").innerHTML=opts(Object.keys(CM));
 $("arn").innerHTML=opts(Object.keys(AR));
 $("hd").innerHTML=$("fd").innerHTML=[4,6,8,10,12,20].map(n=>`<option value="${n}"${n==12?" selected":""}>d${n}</option>`).join("");
-const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k);
+const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0);
 function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> ${f[1]}</div>`).join("");
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
 $("fcl").innerHTML=`<div class="sm">Domains: ${c[2]}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
 function calc(){exr();stw();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf');$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
 $("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev');
 thr();
-S.c.as[1]=Math.min(12,(+S.ar.sc||0)+wsum('ar'));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
+S.c.as[1]=Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
 T.forEach(t=>{const e=$("e"+t[0]);if(e){const v=eff(t[0]);e.textContent=v!=S.tr[t[0]]?`ใช้ทอย ${v>=0?"+":""}${v}`:""}});
-cnt();save()}
+rw();spl();cnt();save()}
 const CN=[["hp","HP"],["st","Stress"],["hope","Hope"],["as","Armor"]];
 function cnt(){$("ctr").innerHTML=CN.map(([k,n])=>`<div class="row"><b>${n}</b><button class="s" onclick="adj('${k}',-1)">−</button><span class="v">${S.c[k][0]} / ${S.c[k][1]}</span><button class="s" onclick="adj('${k}',1)">+</button>${k=="as"?"":`<input type="number" value="${S.c[k][1]}" onchange="S.c['${k}'][1]=+this.value;calc()">`}</div>`).join("")}
 function adj(k,d){const c=S.c[k];c[0]=Math.max(0,Math.min(c[1],c[0]+d));calc()}
@@ -266,11 +268,11 @@ $('fa').innerHTML=S.mx?Hd('Top \u2014 '+S.an)+F(A.slice(0,1))+Hd('Bottom \u2014 
 $('fc').innerHTML=F(CM[S.co]||[]);
 {const v=$('dd').value;$('dd').innerHTML=opts(c[2].split(' \u00b7 '));if(v)$('dd').value=v}lur()}
 function dcr(){const n=S.dc.filter(c=>(c.k||'A')=='A').length;
-$('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/5`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> <span class='sm'>${X(c.d)} \u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div>${X(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('')}
+$('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> <span class='sm'>${X(c.d)} \u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div>${X(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('')}
 function fullDC(){modal('Loadout (ACTIVE) \u0e40\u0e15\u0e47\u0e21\u0e41\u0e25\u0e49\u0e27<br>\u0e21\u0e35\u0e44\u0e14\u0e49\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14 5 \u0e43\u0e1a \u0e22\u0e49\u0e32\u0e22\u0e43\u0e1a\u0e2d\u0e37\u0e48\u0e19\u0e44\u0e1b VAULTED \u0e2b\u0e23\u0e37\u0e2d BURNED \u0e01\u0e48\u0e2d\u0e19')}
 const nA=()=>S.dc.filter(c=>(c.k||'A')=='A').length;
-function mvDC(i,k){if(k=='A'&&(S.dc[i].k||'A')!='A'&&nA()>=5){fullDC();dcr();return}S.dc[i].k=k;dcr();save()}
-function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=5){fullDC();return}
+function mvDC(i,k){if(k=='A'&&(S.dc[i].k||'A')!='A'&&nA()>=lim()){fullDC();dcr();return}S.dc[i].k=k;dcr();save()}
+function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=lim()){fullDC();return}
 S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,t:g('dt')});['dn','dt'].forEach(i=>$(i).value='');dcr();save()}
 const LT=[[2,'TIER 2','LEVELS 2\u20134','At level 2, gain an additional Experience at +2 and gain a +1 bonus to your Proficiency.'],[5,'TIER 3','LEVELS 5\u20137','At level 5, gain an additional Experience at +2 and clear all marks on character traits. Then gain a +1 bonus to your Proficiency.'],[8,'TIER 4','LEVELS 8\u201310','At level 8, gain an additional Experience at +2 and clear all marks on character traits. Then gain a +1 bonus to your Proficiency.']];
 const OP=[['tr','Gain a +1 bonus to two unmarked character traits and mark them.',3,0],['hp','Permanently gain one Hit Point slot.',2,0],['st','Permanently gain one Stress slot.',2,0],['ex','Permanently gain a +1 bonus to two Experiences.',1,0],['dc','Choose an additional domain card of your level or lower from a domain you have access to.',1,0],['ev','Permanently gain a +1 bonus to your Evasion.',1,0],['sc','Take an upgraded subclass card. Then cross out the multiclass option for this tier.',1,1],['pf','Increase your Proficiency by +1.',2,1],['mc','Multiclass: choose an additional class, then cross out an unused upgraded subclass card and the other multiclass option.',2,1]];
@@ -340,17 +342,17 @@ $('pty').innerHTML=`<select onchange='SEL=this.value;party()'>${PL.map(x=>`<opti
 function view(s){const F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]}</b> ${f[1]}</div>`).join(''),Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,N=(l,v)=>`<div class='t'><label>${l}</label><b>${X(v)}</b></div>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
 tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf'),w=(s.w||[]).filter(x=>x.n),
-ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev'),ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+tbs(k)+((s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)),
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev'),ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+((s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)),
 C=k=>s.c[k][0]+' / '+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 kn={tr:'Trait',hp:'HP slot',st:'Stress slot',ex:'Experience',dc:'Domain Card',ev:'Evasion',cb:'Combo Die',sc:'Subclass',pf:'Proficiency',mc:'Multiclass'},
 full=s.c.st[1]>0&&s.c.st[0]>=s.c.st[1];
 return `<div class='card'><b>${X(s.name)||'-'}</b> \u00b7 ${X(s.cl)} (${X(s.sc)}) \u00b7 Lv ${X(s.lv)} \u00b7 ${s.mx?X(s.an)+' / '+X(s.an2)+' (Mixed)':X(s.an)} \u00b7 ${X(s.co)}
 ${full?"<div class='ft' style='border-color:#e5484d'><b>\u26a0 Stress \u0e40\u0e15\u0e47\u0e21 \u2014 Vulnerable</b></div>":''}
-${Hd('Status')}<div class='g3 c'>${N('Evasion',ev)}${N('Major \u2265',(+s.ar.ma||0)+s.lv+wx(s,"th"))}${N('Severe \u2265',(+s.ar.se||0)+s.lv+wx(s,"th")+wx(s,"se"))}${N('HP',C('hp'))}${N('Stress',C('st'))}${N('Hope',C('hope'))}${N('Armor',C('as'))}${N('Proficiency',pf)}</div>
+${Hd('Status')}<div class='g3 c'>${N('Evasion',ev)}${N('Major \u2265',(+s.ar.ma||0)+s.lv+wx(s,"th")+aex(s))}${N('Severe \u2265',(+s.ar.se||0)+s.lv+wx(s,"th")+wx(s,"se")+aex(s))}${N('HP',C('hp'))}${N('Stress',C('st'))}${N('Hope',C('hope'))}${N('Armor',C('as'))}${N('Proficiency',pf)}</div>
 ${Hd('Traits')}<div class='g3 c'>${T.map(t=>N(t[1],sg(ef(t[0])))).join('')}</div>
 ${Hd('Experience')}${(s.ex||[]).slice(0,nex).map(e=>`<div class='ft'>${X(e.n)||'-'} <b>+${X(e.v)}</b></div>`).join('')}
 ${Hd('Armor')}<div class='ft'><b>${X(s.ar.n)}</b> \u00b7 ${X(s.ar.ma)}/${X(s.ar.se)} \u00b7 Score ${X(s.ar.sc)}${s.ar.f?'<br>'+X(s.ar.f):''}</div>
-${Hd('Weapons')}${w.map(x=>`<div class='ft'><b>${X(x.slot)}: ${X(x.n)}</b>${x.on?'':' (\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e16\u0e37\u0e2d)'} \u00b7 ${X(x.rg)} \u00b7 ${pf}${X(x.dice)}${x.db?' + '+X(x.db):''} (${x.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(x.h)}${x.f?'<br>'+X(x.f):''}</div>`).join('')||'-'}
+${Hd('Weapons')}${w.map(x=>`<div class='ft'><b>${X(x.slot)}: ${X(x.n)}</b>${x.on?'':' (\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e16\u0e37\u0e2d)'} \u00b7 ${X(x.rg)} \u00b7 ${pf}${X(x.dice.replace('+d','+'+pf+'d'))}${x.db?' + '+X(x.db):''} (${x.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(x.h)}${x.f?'<br>'+X(x.f):''}</div>`).join('')||'-'}
 ${Hd('Features')}${F(CL[s.cl]&&CL[s.cl][3])}${s.mx?F(A.slice(0,1))+F(B.slice(1,2)):F(A)}${F(CM[s.co])}${s.sfn?`<div class='ft'><b>${X(s.sc)}</b><br>${X(s.sfn)}</div>`:''}
 ${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'><b>${X(c.n)}</b> <span class='sm'>${X(c.d)} \u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join(''):''}).join('')||'-'}
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
@@ -419,16 +421,16 @@ o.innerHTML=`<div class='row'><b style='flex:1'>\u0e40\u0e25\u0e37\u0e2d\u0e01\u
 function wkList(){const slot=S.w[WQ.i].slot,tier=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1,q=WQ.q.trim().toLowerCase();
 const L=Object.entries(WP).filter(([n,w])=>w.c==slot&&(WQ.all||(w.t||1)<=tier)&&(!WQ.k||w.k==WQ.k)&&(!WQ.rg||w.rg==WQ.rg)&&(!WQ.h||w.h==WQ.h)&&(!WQ.dt||(w.dt||'phy')==WQ.dt)&&(!q||(n+' '+(w.th||'')).toLowerCase().includes(q)));
 WL=L.slice(0,80).map(x=>x[0]);
-$('wkl').innerHTML=`<div class='sm' style='margin:6px 0'>\u0e1e\u0e1a ${L.length} \u0e23\u0e32\u0e22\u0e01\u0e32\u0e23${WQ.all?'':' \u00b7 Tier \u2264 '+tier}${L.length>80?' \u00b7 \u0e41\u0e2a\u0e14\u0e07 80 \u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e41\u0e23\u0e01 \u0e1e\u0e34\u0e21\u0e1e\u0e4c\u0e04\u0e49\u0e19\u0e2b\u0e32\u0e40\u0e1e\u0e34\u0e48\u0e21':''}</div>`+(WL.map((n,j)=>{const w=WP[n];return `<div class='ft' style='cursor:pointer' onclick='wkPick(${j})'><b>${X(n)}</b>${w.th?' \u00b7 '+X(w.th):''} <span class='sm'>T${X(w.t||1)}</span><div class='sm'>${X(tn(w.k))} \u00b7 ${X(w.rg)} \u00b7 ${S.pf}${X(w.dice)}${w.db?' + '+X(w.db):''} (${w.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(w.h)}${w.f?' \u00b7 '+X(String(w.f).split(':')[0]):''}</div></div>`}).join('')||`<div class='sm'>\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e2d\u0e32\u0e27\u0e38\u0e18</div>`)}
+$('wkl').innerHTML=`<div class='sm' style='margin:6px 0'>\u0e1e\u0e1a ${L.length} \u0e23\u0e32\u0e22\u0e01\u0e32\u0e23${WQ.all?'':' \u00b7 Tier \u2264 '+tier}${L.length>80?' \u00b7 \u0e41\u0e2a\u0e14\u0e07 80 \u0e23\u0e32\u0e22\u0e01\u0e32\u0e23\u0e41\u0e23\u0e01 \u0e1e\u0e34\u0e21\u0e1e\u0e4c\u0e04\u0e49\u0e19\u0e2b\u0e32\u0e40\u0e1e\u0e34\u0e48\u0e21':''}</div>`+(WL.map((n,j)=>{const w=WP[n];return `<div class='ft' style='cursor:pointer' onclick='wkPick(${j})'><b>${X(n)}</b>${w.th?' \u00b7 '+X(w.th):''} <span class='sm'>T${X(w.t||1)}</span><div class='sm'>${X(tn(w.k))} \u00b7 ${X(w.rg)} \u00b7 ${S.pf}${X(w.dice.replace('+d','+'+S.pf+'d'))}${w.db?' + '+X(w.db):''} (${w.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(w.h)}${w.f?' \u00b7 '+X(String(w.f).split(':')[0]):''}</div></div>`}).join('')||`<div class='sm'>\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e2d\u0e32\u0e27\u0e38\u0e18</div>`)}
 function wkPick(j){pickW(WQ.i,WL[j]);$('wk').remove()}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
-if(w.n){const p=(w.f||'').split(/: (.*)/s);b=`<div class='g2'><div class='t'><label>TRAIT & RANGE</label><b>${X(tn(w.k))} \u00b7 ${X(w.rg)}</b></div><div class='t'><label>DAMAGE DICE & TYPE</label><b>${S.pf}${X(w.dice)}${w.db?' + '+X(w.db):''} (${w.dt=='mag'?'Magic':'Physical'})</b></div></div><div class='ft'>${w.f?`<b>${X(p[0])}</b> \u00b7 ${X(w.h)}${p[1]?' \u2014 '+X(p[1]):''}`:X(w.h)}</div><div class='row'><button onclick='atk(${i})'>Attack</button><button onclick='dmg(${i})'>Damage</button></div>`}
+if(w.n){const p=(w.f||'').split(/: (.*)/s);b=`<div class='g2'><div class='t'><label>TRAIT & RANGE</label><b>${X(tn(w.k))} \u00b7 ${X(w.rg)}</b></div><div class='t'><label>DAMAGE DICE & TYPE</label><b>${S.pf}${X(w.dice.replace('+d','+'+S.pf+'d'))}${w.db?' + '+X(w.db):''} (${w.dt=='mag'?'Magic':'Physical'})</b></div></div><div class='ft'>${w.f?`<b>${X(p[0])}</b> \u00b7 ${X(w.h)}${p[1]?' \u2014 '+X(p[1]):''}`:X(w.h)}</div><div class='row'><button onclick='atk(${i})'>Attack</button><button onclick='dmg(${i})'>Damage</button></div>`}
 return `<div class='w' style='border-left:4px solid ${col};padding-left:8px'><div class='row'><b style='min-width:78px;color:${col}'>${c}</b><button class='o' style='flex:1;text-align:left' onclick='wkOpen(${i})'>${X(w.n||'\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01 '+c+' \u2014')}${w.th?' \u00b7 '+X(w.th):''}</button>${w.n?`<label style='white-space:nowrap'><input type='checkbox' ${w.on?'checked':''} onchange="W(${i},'on',this.checked)" style='width:auto'> Equip</label><button class='s o' onclick='delW(${i})'>\u00d7</button>`:''}</div>${b}</div>`}).join('')}
 const tn=k=>(T.find(x=>x[0]==k)||[0,{all:'All (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2d\u0e07)',spell:'Spellcast (\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e2d\u0e07)'}[k]||k])[1];
 const eqW=()=>S.w.filter(w=>w.n&&w.on),secs=()=>eqW().filter(w=>w.slot=='Secondary');
 function wsum(k){return eqW().reduce((a,w)=>a+(+w[k]||0),0)}
 function wtm(k){return eqW().reduce((a,w)=>a+((w.tr||{})[k]||0),0)}
-function wst(w){const v=w.vm&&w.vs?w.vs:null;return{k:v?v.k:(w.tsel?(w.kk||'str'):w.k),rg:v?v.rg:w.rg,dice:v?v.dice:w.dice,db:v?(v.db||w.db):w.db}}
+function wst(w){const v=w.vm&&w.vs?w.vs:null;return{k:v?v.k:(w.tsel?(w.k=='spell'&&sct()?sct():(w.kk||'str')):w.k),rg:v?v.rg:w.rg,dice:v?v.dice:w.dice,db:v?(v.db||0):w.db}}
 function sg(sm,l){if(!sm)return null;const g=sm.split('|').map(s=>s.trim()),re=new RegExp('\\b'+l+'\\b[^=|]*=\\s*(-?\\d+)\\s*$','i');let s=g.find(x=>re.test(x));if(!s&&g.length==1)s=g[0];return s||null}
 function sv(sm,l){const s=sg(sm,l);if(!s)return null;const m=s.match(/=\s*(-?\d+)\s*$/);return m?+m[1]:null}
 function sa(sm,l){const s=sg(sm,l),m=s&&s.match(/\[([^\]]*)\]/);if(!m)return null;const a=m[1].split(',').map(x=>parseInt(x));return a.every(Number.isFinite)?a:null}
@@ -441,33 +443,57 @@ if(ok)fin(o);else{log('Dice+ summary: '+X(sm||JSON.stringify(m).slice(0,200)));f
 u2=OBR.broadcast.onMessage(SRC+'/roll-error',e=>{if(e.data&&e.data.rollId===id)fin(loc())});
 to=setTimeout(()=>fin(loc()),20000);
 OBR.broadcast.sendMessage('dice-plus/roll-request',{rollId:id,playerId:ME,playerName:S.name||'Player',rollTarget:'everyone',diceNotation:nt,showResults:false,timestamp:Date.now(),source:SRC},{destination:'LOCAL'})})}
-function thr(){const m=(+S.ar.ma||0)+S.lv+wsum('th'),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se'),L=(t,n)=>`<button class='tl' onclick='mark(${n})'>${t}</button>`,V=x=>`<div class='tv'>${x}</div>`,G="<span class='ga'>&gt;</span>";
+function thr(){const m=(+S.ar.ma||0)+S.lv+wsum('th')+aex(S),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se')+aex(S),L=(t,n)=>`<button class='tl' onclick='mark(${n})'>${t}</button>`,V=x=>`<div class='tv'>${x}</div>`,G="<span class='ga'>&gt;</span>";
 $('thr').innerHTML=`<div class='th'>${L('MINOR<br>DAMAGE',1)}${V(m)}${G}${L('MAJOR<br>DAMAGE',2)}${V(s)}${G}${L('SEVERE<br>DAMAGE',3)}${S.o4?V(2*s)+G+L('4 HP',4):''}</div>`}
-function hit2(){const d=+$('inc').value||0,m=(+S.ar.ma||0)+S.lv+wsum('th'),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se'),h=S.o4&&d>=2*s?4:d>=s?3:d>=m?2:d>0?1:0;mark(h);$('hitr').textContent=`${d} \u2192 ${h} HP`}
+function hit2(){const d=+$('inc').value||0,m=(+S.ar.ma||0)+S.lv+wsum('th')+aex(S),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se')+aex(S),h=S.o4&&d>=2*s?4:d>=s?3:d>=m?2:d>0?1:0;mark(h);$('hitr').textContent=`${d} \u2192 ${h} HP`}
 function autoTxt(w){const p=[],sg_=n=>(n>0?'+':'')+n;if(w.a)p.push('Attack '+sg_(w.a));if(w.pa)p.push('Primary Attack +'+w.pa);if(w.ev)p.push('Evasion '+sg_(w.ev));if(w.ar)p.push('Armor Score +'+w.ar);if(w.th)p.push('Thresholds +'+w.th);if(w.se)p.push('Severe +'+w.se);
 Object.entries(w.tr||{}).forEach(([k,v])=>p.push(tn(k)+' '+sg_(v)));if(w.dm)p.push('Damage + '+(w.dm=='agi'?'Agility':'Level'));if(w.sc)p.push('1\u2192'+w.sc+' \u0e1a\u0e19\u0e25\u0e39\u0e01\u0e40\u0e15\u0e4b\u0e32\u0e14\u0e32\u0e40\u0e21\u0e08');if(w.xd)p.push('\u0e17\u0e2d\u0e22\u0e14\u0e32\u0e40\u0e21\u0e08\u0e40\u0e1e\u0e34\u0e48\u0e21 1 \u0e25\u0e39\u0e01 \u0e15\u0e31\u0e14\u0e15\u0e48\u0e33\u0e2a\u0e38\u0e14');if(w.br)p.push('Brutal');if(w.rc)p.push('Recursive');return p.length?'\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34: '+p.join(' \u00b7 '):''}
 function W2(i,k,v){S.w[i][k]=v;rw();calc()}
 function TG(i,id,v){S.w[i].tg=S.w[i].tg||{};S.w[i].tg[id]=v;save()}
-function atk(i){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0);if(w.slot=='Primary')secs().forEach(x=>m+=+x.pa||0);duo(st.k,w.n+' Attack',m)}
+function atk(i){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0)+(w.k=='spell'?(S.ar.sp||0):0);if(w.slot=='Primary')secs().forEach(x=>m+=+x.pa||0);duo(st.k,w.n+' Attack',m)}
 async function dmg(i){const w=S.w[i],st=wst(w),tg=w.tg||{};let pp=0,pd=0,dd=0;const nt=[];
 (w.cd||[]).forEach(c=>{if(tg[c.id]&&(c.own||w.slot=='Primary')){pp+=c.pp||0;pd+=c.pd||0;dd=c.dd||dd;nt.push(c.l.split(':')[0])}});
 if(w.slot=='Primary')secs().forEach(x=>(x.cd||[]).forEach(c=>{if((x.tg||{})[c.id]&&!c.own){pp+=c.pp||0;pd+=c.pd||0;nt.push(c.l.split(':')[0])}}));
-const tk=st.dice.split('+'),s1=dd||+tk[0].slice(1),cnt=S.pf+pp,rows=[['Damage',s1,cnt]];if(tk[1])rows.push(['Damage2',+tk[1].slice(1),1]);
+const tk=st.dice.split('+'),s1=dd||+tk[0].slice(1),cnt=S.pf+pp,rows=[['Damage',s1,cnt]];if(tk[1])rows.push(['Damage2',+tk[1].slice(1),cnt]);
 const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A&&A.slice();let sum=R.Damage;
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
 if(w.sc)A=A.map(v=>v==1?w.sc:v);sum=A.reduce((a,b)=>a+b,0)}
 const d2=R.Damage2||0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+st.db+dm+pd,
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
-log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+tk[1]:''} ${ds}${d2?` + ${d2}`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
+log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${d2}`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
 if(w.n){const st=wst(w),au=autoTxt(w);
-b=(w.tsel?`<div class='row'><b style='min-width:78px'>Trait</b><select onchange='W2(${i},"kk",this.value)'>${T.map(t=>`<option value='${t[0]}'${t[0]==(w.kk||'str')?' selected':''}>${t[1]}</option>`).join('')}</select></div>`:'')
+b=(w.tsel&&!(w.k=='spell'&&sct())?`<div class='row'><b style='min-width:78px'>Trait</b><select onchange='W2(${i},"kk",this.value)'>${T.map(t=>`<option value='${t[0]}'${t[0]==(w.kk||'str')?' selected':''}>${t[1]}</option>`).join('')}</select></div>`:'')
 +(w.vs?`<label style='display:block;margin:4px 0'><input type='checkbox' style='width:auto' ${w.vm?'checked':''} onchange='W2(${i},"vm",this.checked)'> Versatile: ${tn(w.vs.k)} \u00b7 ${X(w.vs.rg)} \u00b7 ${X(w.vs.dice)}</label>`:'')
-+`<div class='g2'><div class='t'><label>TRAIT & RANGE</label><b>${tn(st.k)} \u00b7 ${X(st.rg)}</b></div><div class='t'><label>DAMAGE DICE & TYPE</label><b>${S.pf}${X(st.dice)}${st.db?' + '+st.db:''}${w.dm?' + '+(w.dm=='agi'?'Agility':'Level'):''} (${w.dt=='mag'?'Magic':w.dt=='both'?'Phy/Mag':'Physical'})</b></div></div>`
++`<div class='g2'><div class='t'><label>TRAIT & RANGE</label><b>${tn(st.k)} \u00b7 ${X(st.rg)}</b></div><div class='t'><label>DAMAGE DICE & TYPE</label><b>${S.pf}${X(st.dice.replace('+d','+'+S.pf+'d'))}${st.db?' + '+st.db:''}${w.dm?' + '+(w.dm=='agi'?'Agility':'Level'):''} (${w.dt=='mag'?'Magic':w.dt=='both'?'Phy/Mag':'Physical'})</b></div></div>`
 +(au?`<div class='sm' style='margin:4px 0'>${X(au)}</div>`:'')+(w.f?`<div class='ft'>${X(w.f).replace(/\n/g,'<br>')} <b>${X(w.h)}</b></div>`:`<div class='ft'><b>${X(w.h)}</b></div>`)
 +(w.cd||[]).map(c=>`<label style='display:block;margin:4px 0'><input type='checkbox' style='width:auto' ${(w.tg||{})[c.id]?'checked':''} onchange="TG(${i},'${c.id}',this.checked)"> ${X(c.l)}</label>`).join('')
 +`<div class='row'><button onclick='atk(${i})'>Attack</button><button onclick='dmg(${i})'>Damage</button></div>`}
 return `<div class='w' style='border-left:4px solid ${col};padding-left:8px'><div class='row'><b style='min-width:78px;color:${col}'>${c}</b><button class='o' style='flex:1;text-align:left' onclick='wkOpen(${i})'>${X(w.n||'\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01 '+c+' \u2014')}</button>${w.n?`<label style='white-space:nowrap'><input type='checkbox' ${w.on?'checked':''} onchange="W(${i},'on',this.checked)" style='width:auto'> Equip</label><button class='s o' onclick='delW(${i})'>\u00d7</button>`:''}</div>${b}</div>`}).join('')}
+const ST=[['Assassin',"Executioner's Guild",'agi'],['Assassin','Poisoners Guild','kno'],['Bard','Troubadour','pre'],['Bard','Wordsmith','pre'],['Blood Hunter','Order of the Specter','agi'],['Blood Hunter','Order of the Mutant','agi'],['Blood Hunter','Order of the Lycan','str'],['Brawler','Juggernaut',''],['Brawler','Martial Artist',''],['Druid','Warden of the Elements','ins'],['Druid','Warden of Renewal','ins'],['Guardian','Stalwart',''],['Guardian','Vengeance',''],['Ranger','Beastbound','agi'],['Ranger','Wayfinder','agi'],['Ranger (Edge)','Beastbound (homebrew)','agi'],['Ranger (Edge)','Wayfinder','agi'],['Rogue','Nightwalker','fin'],['Rogue','Syndicate','fin'],['Seraph','Divine Wielder','str'],['Seraph','Winged Sentinel','str'],['Sorcerer','Elemental Origin','ins'],['Sorcerer','Primal Origin','ins'],['Summoner','Necromancy','kno'],['Summoner','Theurgy','kno'],['Warlock','Pact of the Endless','pre'],['Warlock','Pact of the Wrathful','pre'],['Warrior','Call of the Brave',''],['Warrior','Call of the Slayer',''],['Witch','Hedge','kno'],['Witch','Moon','ins'],['Wizard','School of Knowledge','kno'],['Wizard','School of War','kno'],['Wizard','School of Vitality (homebrew)','kno']];
+const SPELL={};{const C0=Object.assign({},CL);Object.keys(CL).forEach(k=>delete CL[k]);
+ST.forEach(([c,s,t])=>{if(!CL[c])CL[c]=C0[c]?C0[c].slice(0,4).concat([[]]):[10,6,'\u2014',[],[]];CL[c][4].push(s);if(t)SPELL[c+'|'+s]=t});
+$('cl').innerHTML=opts(Object.keys(CL),S.cl)}
+function sct(){return SPELL[S.cl+'|'+S.sc]||null}
+function spl(){const k=sct();$('spl').textContent='Spellcast Trait: '+(k?tn(k):'\u0e44\u0e21\u0e48\u0e21\u0e35');const b=$('scb');b.textContent=k?`Spellcast Roll (${tn(k)}${S.ar.sp?' +'+S.ar.sp:''})`:'Spellcast Roll \u2014 \u0e44\u0e21\u0e48\u0e21\u0e35 Spellcast Trait';b.disabled=!k;b.style.opacity=k?1:.5;
+const e=$('ebi');if(e&&document.activeElement!==e)e.value=S.eb}
+function spcast(){const k=sct();if(k)duo(k,'Spellcast Roll',+S.ar.sp||0)}
+function tv(s,k){return(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+Object.values(s.tm||{}).flat().filter(x=>x==k).length+(s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)}
+function aex(s){const a=s.ar,t=s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1,k=SPELL[s.cl+'|'+s.sc];let v=0;if(a.thSp&&k)v+=tv(s,k);if(a.thT)v+=t;if(a.thRf&&s.c.as[1]>0&&s.c.as[0]>=s.c.as[1])v+=2;return v}
+function lim(){return 5+(S.ar.lo||0)}
+function fullDC(){modal(`Loadout (ACTIVE) \u0e40\u0e15\u0e47\u0e21\u0e41\u0e25\u0e49\u0e27<br>\u0e21\u0e35\u0e44\u0e14\u0e49\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14 ${lim()} \u0e43\u0e1a \u0e22\u0e49\u0e32\u0e22\u0e43\u0e1a\u0e2d\u0e37\u0e48\u0e19\u0e44\u0e1b VAULTED \u0e2b\u0e23\u0e37\u0e2d BURNED \u0e01\u0e48\u0e2d\u0e19`)}
+function pickA(n){S.ar=Object.assign({n:n},AR[n]);calc()}
+function ari(){const a=S.ar,p=(a.f||'').split(/: (.*)/s),e=$('arf'),au=[],sg_=n=>(n>0?'+':'')+n;e.className='';$('arb').textContent=a.n||'\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e01\u0e23\u0e32 \u2014';
+if(a.ev)au.push('Evasion '+sg_(a.ev));Object.entries(a.tr||{}).forEach(([k,v])=>au.push(tn(k)+' '+sg_(v)));if(a.thSp)au.push('Thresholds + Spellcast Trait');if(a.thT)au.push('Thresholds + Tier');if(a.thRf)au.push('Thresholds +2 \u0e40\u0e21\u0e37\u0e48\u0e2d Armor Slot \u0e40\u0e15\u0e47\u0e21');if(a.arP)au.push('Armor Score + Presence');if(a.sp)au.push('Spellcast Roll +'+a.sp);if(a.lo)au.push('Loadout '+a.lo);
+e.innerHTML=`<div class='g3 c' style='margin-top:6px'><div class='t'><label>Major</label><b>${X(a.ma)}</b></div><div class='t'><label>Severe</label><b>${X(a.se)}</b></div><div class='t'><label>Armor Score</label><b>${X(a.sc)}</b></div></div>`+(au.length?`<div class='sm' style='margin-top:4px'>\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34: ${X(au.join(' \u00b7 '))}</div>`:'')+(a.f?`<div class='ft'><b>${X(p[0])}</b>${p[1]?' \u2014 '+X(p[1]):''}</div>`:`<div class='ft sm'>\u0e44\u0e21\u0e48\u0e21\u0e35 Feature</div>`)}
+let AQ={},AL=[];
+function akOpen(){AQ={q:'',all:false};let o=$('ak');if(!o){o=document.createElement('div');o.id='ak';o.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:45;overflow:auto;padding:10px;box-sizing:border-box';document.body.appendChild(o)}
+o.innerHTML=`<div class='row'><b style='flex:1'>\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e01\u0e23\u0e32</b><button class='o' onclick="$('ak').remove()">\u0e1b\u0e34\u0e14</button></div><input placeholder='\u0e04\u0e49\u0e19\u0e2b\u0e32\u0e0a\u0e37\u0e48\u0e2d\u0e40\u0e01\u0e23\u0e32' oninput='AQ.q=this.value;akList()'><label><input type='checkbox' style='width:auto' onchange='AQ.all=this.checked;akList()'> \u0e41\u0e2a\u0e14\u0e07\u0e17\u0e38\u0e01\u0e40\u0e17\u0e35\u0e22\u0e23\u0e4c</label><div id='akl'></div>`;akList()}
+function akList(){const tier=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1,q=AQ.q.trim().toLowerCase(),L=Object.entries(AR).filter(([n,a])=>(AQ.all||(a.t||1)<=tier)&&(!q||n.toLowerCase().includes(q)));AL=L.map(x=>x[0]);
+$('akl').innerHTML=`<div class='sm' style='margin:6px 0'>\u0e1e\u0e1a ${L.length} \u0e23\u0e32\u0e22\u0e01\u0e32\u0e23${AQ.all?'':' \u00b7 Tier \u2264 '+tier}</div>`+AL.map((n,j)=>{const a=AR[n];return `<div class='ft' style='cursor:pointer' onclick='akPick(${j})'><b>${X(n)}</b> <span class='sm'>T${X(a.t||1)}</span><div class='sm'>Major ${X(a.ma)} \u00b7 Severe ${X(a.se)} \u00b7 Score ${X(a.sc)}${a.f?' \u00b7 '+X(a.f.split(':')[0]):''}</div></div>`}).join('')}
+function akPick(j){pickA(AL[j]);$('ak').remove()}
+fetch('armor.json').then(r=>r.json()).then(a=>{Object.keys(AR).forEach(k=>delete AR[k]);a.forEach(x=>{AR[x.n]=x});AR['Unarmored']={n:'Unarmored',t:1,ma:0,se:0,sc:0,f:''};calc()}).catch(()=>{});
+$('arn').value=S.ar.n;
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
