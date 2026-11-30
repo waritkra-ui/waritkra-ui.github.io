@@ -152,12 +152,12 @@ $("lv").innerHTML=opts([1,2,3,4,5,6,7,8,9,10]);
 $("cl").innerHTML=opts(Object.keys(CL));$("an").innerHTML=opts(Object.keys(AN));$("co").innerHTML=opts(Object.keys(CM));
 $("arn").innerHTML=opts(Object.keys(AR));
 $("hd").innerHTML=$("fd").innerHTML=[4,6,8,10,12,20].map(n=>`<option value="${n}"${n==12?" selected":""}>d${n}</option>`).join("");
-const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0);
+const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0)+trs(S,k);
 function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> ${f[1]}</div>`).join("");
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
 $("fcl").innerHTML=`<div class="sm">Domains: ${dbs(c[2])}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
-function calc(){exr();stw();stauto();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf');$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
-$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev');
+function calc(){exr();stw();stauto();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf');$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
+$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev');
 thr();
 S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
@@ -343,7 +343,7 @@ const p=PL.find(x=>x.id==SEL)||(SEL=PL[0].id,PL[0]);
 $('pty').innerHTML=`<select onchange='SEL=this.value;party()'>${PL.map(x=>`<option value='${X(x.id)}'${x.id==SEL?' selected':''}>${X(x.s.name||x.name)} (${X(x.s.cl)} ${X(x.s.lv)})</option>`).join('')}</select>${view(p.s)}`}
 function view(s){const F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]}</b> ${f[1]}</div>`).join(''),Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,N=(l,v)=>`<div class='t'><label>${l}</label><b>${X(v)}</b></div>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
-tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf'),w=(s.w||[]).filter(x=>x.n),
+tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf'),w=(s.w||[]).filter(x=>x.n),
 ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev'),ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+((s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)),
 C=k=>s.c[k][0]+' / '+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 kn={tr:'Trait',hp:'HP slot',st:'Stress slot',ex:'Experience',dc:'Domain Card',ev:'Evasion',cb:'Combo Die',sc:'Subclass',pf:'Proficiency',mc:'Multiclass'},
@@ -445,9 +445,9 @@ if(ok)fin(o);else{log('Dice+ summary: '+X(sm||JSON.stringify(m).slice(0,200)));f
 u2=OBR.broadcast.onMessage(SRC+'/roll-error',e=>{if(e.data&&e.data.rollId===id)fin(loc())});
 to=setTimeout(()=>fin(loc()),20000);
 OBR.broadcast.sendMessage('dice-plus/roll-request',{rollId:id,playerId:ME,playerName:S.name||'Player',rollTarget:'everyone',diceNotation:nt,showResults:false,timestamp:Date.now(),source:SRC},{destination:'LOCAL'})})}
-function thr(){const m=(+S.ar.ma||0)+S.lv+wsum('th')+aex(S),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se')+aex(S),L=(t,n)=>`<button class='tl' onclick='mark(${n})'>${t}</button>`,V=x=>`<div class='tv'>${x}</div>`,G="<span class='ga'>&gt;</span>";
+function thr(){const m=(+S.ar.ma||0)+S.lv+wsum('th')+aex(S),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se')+fsum(S,'se')+4*trs(S,'sev')+aex(S),L=(t,n)=>`<button class='tl' onclick='mark(${n})'>${t}</button>`,V=x=>`<div class='tv'>${x}</div>`,G="<span class='ga'>&gt;</span>";
 $('thr').innerHTML=`<div class='th'>${L('MINOR<br>DAMAGE',1)}${V(m)}${G}${L('MAJOR<br>DAMAGE',2)}${V(s)}${G}${L('SEVERE<br>DAMAGE',3)}${S.o4?V(2*s)+G+L('4 HP',4):''}</div>`}
-function hit2(){const d=+$('inc').value||0,m=(+S.ar.ma||0)+S.lv+wsum('th')+aex(S),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se')+aex(S),h=S.o4&&d>=2*s?4:d>=s?3:d>=m?2:d>0?1:0;mark(h);$('hitr').textContent=`${d} \u2192 ${h} HP`}
+function hit2(){const d=+$('inc').value||0,m=(+S.ar.ma||0)+S.lv+wsum('th')+aex(S),s=(+S.ar.se||0)+S.lv+wsum('th')+wsum('se')+fsum(S,'se')+4*trs(S,'sev')+aex(S),h=S.o4&&d>=2*s?4:d>=s?3:d>=m?2:d>0?1:0;mark(h);$('hitr').textContent=`${d} \u2192 ${h} HP`}
 function autoTxt(w){const p=[],sg_=n=>(n>0?'+':'')+n;if(w.a)p.push('Attack '+sg_(w.a));if(w.pa)p.push('Primary Attack +'+w.pa);if(w.ev)p.push('Evasion '+sg_(w.ev));if(w.ar)p.push('Armor Score +'+w.ar);if(w.th)p.push('Thresholds +'+w.th);if(w.se)p.push('Severe +'+w.se);
 Object.entries(w.tr||{}).forEach(([k,v])=>p.push(tn(k)+' '+sg_(v)));if(w.dm)p.push('Damage + '+(w.dm=='agi'?'Agility':'Level'));if(w.sc)p.push('1\u2192'+w.sc+' \u0e1a\u0e19\u0e25\u0e39\u0e01\u0e40\u0e15\u0e4b\u0e32\u0e14\u0e32\u0e40\u0e21\u0e08');if(w.xd)p.push('\u0e17\u0e2d\u0e22\u0e14\u0e32\u0e40\u0e21\u0e08\u0e40\u0e1e\u0e34\u0e48\u0e21 1 \u0e25\u0e39\u0e01 \u0e15\u0e31\u0e14\u0e15\u0e48\u0e33\u0e2a\u0e38\u0e14');if(w.br)p.push('Brutal');if(w.rc)p.push('Recursive');return p.length?'\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34: '+p.join(' \u00b7 '):''}
 function W2(i,k,v){S.w[i][k]=v;rw();calc()}
@@ -460,7 +460,7 @@ const tk=st.dice.split('+'),s1=dd||+tk[0].slice(1),cnt=S.pf+pp,rows=[['Damage',s
 const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A&&A.slice();let sum=R.Damage;
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
-if(w.sc)A=A.map(v=>v==1?w.sc:v);sum=A.reduce((a,b)=>a+b,0)}
+if(w.sc)A=A.map(v=>v==1?w.sc:v);if(fsum(S,'sr')>0&&(st.rg=='Melee'||st.rg=='Very Close')){const c={};A.forEach(v=>c[v]=(c[v]||0)+1);A=A.map(v=>c[v]>1?v*2:v)}sum=A.reduce((a,b)=>a+b,0)}
 const d2=R.Damage2||0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+st.db+dm+pd,
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
 log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${d2}`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
@@ -628,11 +628,11 @@ if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,(mst()&&f.nm)
 return h+'</div>'}
 function view(s){const Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
-tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf'),w=(s.w||[]).filter(x=>x.n),
-ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev'),
-ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
+tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf'),w=(s.w||[]).filter(x=>x.n),
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev'),
+ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+trs(s,k)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
 C=k=>s.c[k][0]+'/'+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
-tM=(+s.ar.ma||0)+s.lv+wx(s,'th')+aex(s),tS=(+s.ar.se||0)+s.lv+wx(s,'th')+wx(s,'se')+aex(s),sp=cn('sc'),cd=FD[s.cl],sd=cd&&cd.s&&cd.s[s.sc],
+tM=(+s.ar.ma||0)+s.lv+wx(s,'th')+aex(s),tS=(+s.ar.se||0)+s.lv+wx(s,'th')+wx(s,'se')+fsum(s,'se')+4*trs(s,'sev')+aex(s),sp=cn('sc'),cd=FD[s.cl],sd=cd&&cd.s&&cd.s[s.sc],
 kn={tr:'Trait',hp:'HP slot',st:'Stress slot',ex:'Experience',dc:'Domain Card',ev:'Evasion',cb:'Combo Die',sc:'Subclass',pf:'Proficiency',mc:'Multiclass'},
 full=s.c.st[1]>0&&s.c.st[0]>=s.c.st[1],B_=v=>`<b style='font-size:18px'>${v}</b>`,SP=` <span style='opacity:.4'>|</span> `,
 fl=[...(CL[s.cl]?CL[s.cl][3]:[]).map(f=>({n:f[0],t:f[1]})),...((cd&&cd.c)||[]),...(sd?[...(sd.f||[]),...(sp>=1?sd.s||[]:[]),...(sp>=2?sd.m||[]:[])]:[]),...(s.mx?[A[0],B[1]]:A).filter(Boolean).map(f=>({n:f[0],t:f[1]})),...(CM[s.co]||[]).map(f=>({n:f[0],t:f[1]}))].filter(Boolean);
@@ -640,6 +640,7 @@ return `<div class='card'><b>${X(s.name)||'-'}</b> \u00b7 ${X(s.cl)} (${X(s.sc)}
 ${full?"<div class='ft' style='border-color:#e5484d'><b>\u26a0 Stress \u0e40\u0e15\u0e47\u0e21 \u2014 Vulnerable</b></div>":''}
 <div style='margin-top:8px;line-height:1.9'>Evasion ${B_(ev)}${SP}Proficiency ${B_(pf)}${SP}MINOR ${B_(tM)} \u2265 MAJOR ${B_(tS)} \u2265 SEVERE</div>
 <div style='line-height:1.9'>HP ${B_(C('hp'))}${SP}Stress ${B_(C('st'))}${SP}Hope ${B_(C('hope'))}${SP}Armor ${B_(C('as'))}</div>
+${stx(s)}
 <div style='display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center;margin-top:8px'>${T.map(t=>`<div class='t'><div class='sm'>${t[1].slice(0,3).toUpperCase()}</div><b>${sg(ef(t[0]))}</b></div>`).join('')}</div>
 ${Hd('Experience')}${(s.ex||[]).slice(0,nex).map(e=>`<div class='ft'>${X(e.n)||'-'} <b>+${X(e.v)}</b></div>`).join('')}
 ${Hd('Armor')}<div class='ft'><b>${X(s.ar.n)}</b> \u00b7 ${X(s.ar.ma)}/${X(s.ar.se)} \u00b7 Score ${X(s.ar.sc)}${s.ar.f?'<br>'+X(s.ar.f):''}</div>
@@ -648,5 +649,36 @@ ${Hd('Features (\u0e43\u0e0a\u0e49\u0e44\u0e14\u0e49\u0e15\u0e2d\u0e19\u0e19\u0e
 ${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'>${dbadge(c.d)} <b>${X(c.n)}</b> <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join(''):''}).join('')||'-'}
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
 ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${X((s.gold||{}).b)} Bags \u00b7 ${X((s.gold||{}).c)} Chest</div>${(s.it||[]).filter(Boolean).map(x=>`<div class='sm'>\u2022 ${X(x)}</div>`).join('')}</div>`}
+const OPT_TC=[['sev','+4 Severe Threshold'],['agi','+1 AGILITY'],['str','+1 STRENGTH'],['fin','+1 FINESSE'],['ins','+1 INSTINCT'],['pre','+1 PRESENCE'],['kno','+1 KNOWLEDGE'],['pf','+1 Proficiency'],['ev','+2 Evasion']];
+S.pd=S.pd||[];S.trc=S.trc||[];
+function trs(s,k){return fsum(s,'tc')>0?(s.trc||[]).filter(x=>x==k).length:0}
+function tv(s,k){return(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+Object.values(s.tm||{}).flat().filter(x=>x==k).length+trs(s,k)+(s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)}
+async function pdr(){if(S.pdr)return;const k=sct();if(!k)return;S.pdr=true;const n=Math.max(0,eff(k)),dv=fsum(S,'dv')>0&&n>0,c=n+(dv?1:0);S.pd=[];feats();save();let A=[];
+if(c>0){const R=await rollRows([['Prayer',4,c]]);A=(R.Prayer_a&&R.Prayer_a.length==c)?R.Prayer_a.slice():Array.from({length:c},()=>r(4))}
+const o=A.slice();if(dv)A.splice(A.indexOf(Math.min(...A)),1);S.pd=A;log(`Prayer Dice: ${c}d4 [${o.join(', ')}]${dv?' \u2192 ['+A.join(', ')+']':''}`);feats();save()}
+function pdu(i){const v=S.pd[i];S.pd.splice(i,1);feats();save();bc('',`${nm()} \u0e43\u0e0a\u0e49 Prayer Die ${v}`,'info')}
+async function wings(){const d=fsum(S,'pg')>0?12:8,R=await rollRows([['Wings',d,1]]);log(`Wings of Light: d${d} [${R.Wings}] = <b>${R.Wings}</b>`)}
+async function natev(){const R=await rollRows([['Evade',6,1]]);log(`Natural Evasion: d6 [${R.Evade}] = <b>+${R.Evade}</b> Evasion`)}
+function chgT(){S.chg=!S.chg;feats();save()}
+function tcOpen(){const so=n=>`<select id='tc${n}' style='margin:4px 0'><option value=''>\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01 \u2014</option>${OPT_TC.map(o=>`<option value='${o[0]}'>${o[1]}</option>`).join('')}</select>`;
+modal(`<h2>Transcendence</h2><div class='sm'>\u0e40\u0e25\u0e37\u0e2d\u0e01 2 \u0e02\u0e49\u0e2d (\u0e44\u0e21\u0e48\u0e0b\u0e49\u0e33\u0e01\u0e31\u0e19) \u0e1c\u0e25\u0e04\u0e07\u0e2d\u0e22\u0e39\u0e48\u0e08\u0e19\u0e1e\u0e31\u0e01\u0e04\u0e23\u0e31\u0e49\u0e07\u0e16\u0e31\u0e14\u0e44\u0e1b</div>${so(1)}${so(2)}`,`<button onclick='tcGo()'>\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19</button> <button class='o' onclick="$('md').remove()">\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01</button>`)}
+function tcGo(){const a=$('tc1').value,b=$('tc2').value;if(!a||!b||a==b){$('tc2').style.outline='2px solid #e5484d';return}S.trc=[a,b];S.ft['Transcendence']=[true];S.ftu['Transcendence']='Long Rest';$('md').remove();feats();calc()}
+function tcX(){S.trc=[];feats();calc()}
+function fh(f,lock){if(!f)return `<div class='ft sm'>\u2014 \u0e44\u0e21\u0e48\u0e21\u0e35 \u2014</div>`;const sp=bn('sc');
+let h=`<div class='ft' style='${lock?'opacity:.5':''}'><b>${X(f.n)}</b>${lock?' \ud83d\udd12 <span class="sm">\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e23\u0e31\u0e1a Subclass card</span>':''}<div class='fx'>${fmt(f.t)}${f.xt&&mst()&&!lock?'\n'+fmt(f.xt):''}</div>`;
+if(!lock){if(f.die)h+=`<div class='sm'><b>Rally Die \u0e1b\u0e31\u0e08\u0e08\u0e38\u0e1a\u0e31\u0e19: d${rallyDie()}</b></div>`;if(f.ctr)h+=unstH();
+const B=(fn,t)=>`<button style='margin-top:6px' onclick='${fn}'>${t}</button>`;
+if(f.btn=='sneak')h+=B('sneak()','\u0e17\u0e2d\u0e22 Sneak Attack (d6 + Tier)');if(f.btn=='wings')h+=B('wings()',`\u0e17\u0e2d\u0e22 Wings of Light (1d${fsum(S,'pg')>0?12:8})`);if(f.btn=='natev')h+=B('natev()','\u0e17\u0e2d\u0e22 Natural Evasion (1d6)');
+if(f.pd){const k=sct(),n=k?Math.max(0,eff(k)):0,dv=fsum(S,'dv')>0;h+=`<div class='sm' style='margin-top:6px'>Prayer Dice: d4 \u00d7 ${n}${dv&&n>0?' (+1 \u0e17\u0e34\u0e49\u0e07\u0e15\u0e48\u0e33\u0e2a\u0e38\u0e14)':''}</div>`+(k?`<button style='margin-top:4px' ${S.pdr?'disabled':''} onclick='pdr()'>${S.pdr?'\u0e17\u0e2d\u0e22\u0e41\u0e25\u0e49\u0e27 (\u0e23\u0e2d New Session)':'\u0e17\u0e2d\u0e22 Prayer Dice'}</button>`:`<div class='sm'>\u0e44\u0e21\u0e48\u0e21\u0e35 Spellcast Trait</div>`)+`<div style='margin-top:6px;display:flex;gap:6px;flex-wrap:wrap'>${(S.pd||[]).map((v,i)=>`<button class='s' style='border-radius:50%;width:38px;height:38px;font-size:18px' title='\u0e01\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49' onclick='pdu(${i})'>${v}</button>`).join('')}</div>${(S.pd||[]).length?`<div class='sm'>\u0e01\u0e14\u0e25\u0e39\u0e01\u0e40\u0e15\u0e4b\u0e32\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e43\u0e0a\u0e49 (\u0e25\u0e39\u0e01\u0e08\u0e30\u0e2b\u0e32\u0e22\u0e44\u0e1b)</div>`:''}`}
+if(f.el)h+=`<input maxlength='30' placeholder='\u0e18\u0e32\u0e15\u0e38\u0e17\u0e35\u0e48\u0e40\u0e25\u0e37\u0e2d\u0e01 (\u0e40\u0e0a\u0e48\u0e19 Fire)' value='${X(S.elem||'')}' oninput='S.elem=this.value;save()' style='margin-top:6px'>`;
+if(f.chg)h+=`<button style='margin-top:6px;${S.chg?'outline:3px solid var(--fg)':''}' class='${S.chg?'':'o'}' onclick='chgT()'>${S.chg?'\u26a1 \u0e2a\u0e16\u0e32\u0e19\u0e30 Charged (\u0e01\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e1b\u0e34\u0e14)':'\u0e44\u0e21\u0e48\u0e21\u0e35\u0e2a\u0e16\u0e32\u0e19\u0e30 Charged (\u0e01\u0e14\u0e40\u0e1e\u0e37\u0e48\u0e2d\u0e40\u0e1b\u0e34\u0e14)'}</button>`;
+if(f.tc){const used=(S.ft[f.n]||[])[0];h+=(S.trc||[]).length?`<div class='sm' style='margin-top:6px'><b>\u0e17\u0e33\u0e07\u0e32\u0e19\u0e2d\u0e22\u0e39\u0e48:</b> ${S.trc.map(x=>X((OPT_TC.find(o=>o[0]==x)||[0,x])[1])).join(' \u00b7 ')}</div>`+B('tcX()','\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01\u0e1c\u0e25'):B('tcOpen()','\u0e43\u0e0a\u0e49 Transcendence').replace('<button',used?'<button disabled':'<button')}
+if(f.wc)h+=`<input maxlength='40' placeholder='\u0e0a\u0e37\u0e48\u0e2d NPC' value='${X(S.wcn||'')}' oninput='S.wcn=this.value;save()' style='margin:6px 0 4px'><select onchange='S.wco=+this.value;save()'><option value='0'>\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e02\u0e49\u0e2d \u2014</option>${(f.opts||[]).map((o,i)=>`<option value='${i+1}'${S.wco==i+1?' selected':''}>${i+1}. ${X(o)}</option>`).join('')}</select>`;
+if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,(mst()&&f.nm)||(sp>=1&&f.ns)||1);(f.tk||[]).forEach(k=>{h+=tkh(k.id,k.l,k.u,(mst()&&k.nm)||k.n)})}
+return h+'</div>'}
+function rst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.cu=S.cu||{};Object.keys(S.cu).forEach(c=>{if(A.includes(UT[c]))S.cu[c]=false});
+Object.keys(S.ft).forEach(id=>{if(A.includes(S.ftu[id]))S.ft[id]=S.ft[id].map(()=>false)});S.chg=false;S.trc=[];if(l==2){S.sb=0;S.pd=[];S.pdr=false}cxr();feats();calc()}
+function stx(s){const p=[];if(s.chg)p.push('Charged');if(fsum(s,'tc')>0&&(s.trc||[]).length)p.push('Transcendence: '+s.trc.map(x=>(OPT_TC.find(o=>o[0]==x)||[0,x])[1]).join(', '));if((s.pd||[]).length)p.push('Prayer Dice: ['+s.pd.join(', ')+']');if(s.ud)p.push('Unstoppable '+s.ud);
+return p.length?`<div style='margin-top:6px'>${p.map(x=>`<span class='sm' style='background:rgba(136,136,136,.3);border-radius:10px;padding:2px 9px;margin-right:4px;font-weight:700;opacity:1'>${X(x)}</span>`).join('')}</div>`:''}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
