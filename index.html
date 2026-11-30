@@ -31,6 +31,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 .card>h2:first-child{cursor:pointer;user-select:none}.card>h2:first-child::after{content:" ▾";opacity:.6}.card.cl>h2:first-child::after{content:" ▸"}.card.cl>:not(h2:first-child){display:none}
 .nocl>h2:first-child::after{content:none!important}.nocl>h2:first-child{cursor:default}
 .pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--ac);display:inline-block;box-sizing:border-box}.pip.on{background:var(--ac)}
+.fx{white-space:pre-line}.nocl>h2:first-child::after{content:none!important}
 </style>
 <script type="module">import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";window.OBR=OBR;window.startOBR()</script>
 </head><body>
@@ -584,5 +585,36 @@ Object.keys(AN).forEach(k=>delete AN[k]);
 AN['Custom']=[];
 if(!AN[S.an])S.an='Human';if(!AN[S.an2])S.an2='Elf';
 $('an').innerHTML=opts(Object.keys(AN),S.an);$('an2').innerHTML=opts(Object.keys(AN),S.an2);
+const FD={};S.ft=S.ft||{};S.ftu=S.ftu||{};S.ud=S.ud||0;
+function fmt(t){return X(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/^\* /gm,'\u2022 ')}
+const ek=id=>encodeURIComponent(id).replace(/'/g,'%27');
+function FT(id,j,v){S.ft[id][j]=v;save()}
+function mst(){return bn('sc')>=2}
+function rallyDie(){let d=S.lv>=5?8:6;const sd=FD[S.cl]&&FD[S.cl].s&&FD[S.cl].s[S.sc];if(sd&&mst()&&(sd.m||[]).some(f=>f&&f.rd10))d=10;return d}
+function tkh(id,l,u,n){const a=(S.ft[id]=S.ft[id]||[]);S.ftu[id]=u;while(a.length<n)a.push(false);
+return `<div class='sm' style='margin-top:4px'>${X(l)} <span style='opacity:.7'>(${n} \u0e04\u0e23\u0e31\u0e49\u0e07/${u})</span> ${Array.from({length:n},(_,j)=>`<input type='checkbox' style='width:auto' ${a[j]?'checked':''} onchange='FT(decodeURIComponent("${ek(id)}"),${j},this.checked)'>`).join('')}</div>`}
+function unstH(){const m=S.lv>=5?6:4;return `<div class='row'><b style='min-width:120px'>Unstoppable Die</b><button class='s' onclick='udg(-1)'>\u2212</button><span class='v'>${S.ud?S.ud:'\u2014'} / d${m}</span><button class='s' onclick='udg(1)'>+</button></div><div class='sm'>${S.ud?'\u0e01\u0e33\u0e25\u0e31\u0e07 Unstoppable':'\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e40\u0e02\u0e49\u0e32\u0e2a\u0e39\u0e48 Unstoppable'}</div>`}
+function udg(d){const m=S.lv>=5?6:4;if(!S.ud){if(d>0){S.ud=1;S.ft['Unstoppable']=[true]}}else{S.ud+=d;if(S.ud>m){S.ud=0;modal('Unstoppable \u0e2a\u0e34\u0e49\u0e19\u0e2a\u0e38\u0e14\u0e41\u0e25\u0e49\u0e27<br><span class="sm">\u0e04\u0e48\u0e32\u0e40\u0e01\u0e34\u0e19\u0e2b\u0e19\u0e49\u0e32\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14\u0e02\u0e2d\u0e07\u0e25\u0e39\u0e01\u0e40\u0e15\u0e4b\u0e32 (d'+m+')</span>')}else if(S.ud<1)S.ud=0}feats();save()}
+function fh(f,lock){if(!f)return `<div class='ft sm'>\u2014 \u0e44\u0e21\u0e48\u0e21\u0e35 \u2014</div>`;
+let h=`<div class='ft' style='${lock?'opacity:.5':''}'><b>${X(f.n)}</b>${lock?' \ud83d\udd12 <span class="sm">\u0e1b\u0e25\u0e14\u0e25\u0e47\u0e2d\u0e01\u0e40\u0e21\u0e37\u0e48\u0e2d\u0e23\u0e31\u0e1a Subclass card</span>':''}<div class='fx'>${fmt(f.t)}</div>`;
+if(!lock){if(f.die)h+=`<div class='sm'><b>Rally Die \u0e1b\u0e31\u0e08\u0e08\u0e38\u0e1a\u0e31\u0e19: d${rallyDie()}</b></div>`;if(f.ctr)h+=unstH();if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,1);(f.tk||[]).forEach(k=>{h+=tkh(k.id,k.l,k.u,(mst()&&k.nm)||k.n)})}
+return h+'</div>'}
+function fth(s){const d=FD[s.cl]&&FD[s.cl].s&&FD[s.cl].s[s.sc];if(!d)return 0;const n=Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_sc')).reduce((a,[,v])=>a+v.filter(Boolean).length,0);let v=0;const add=a=>(a||[]).forEach(f=>{v+=f&&f.th||0});add(d.f);if(n>=1)add(d.s);if(n>=2)add(d.m);return v}
+function aex(s){const a=s.ar,t=s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1,k=SPELL[s.cl+'|'+s.sc];let v=fth(s);if(a.thSp&&k)v+=tv(s,k);if(a.thT)v+=t;if(a.thRf&&s.c.as[1]>0&&s.c.as[0]>=s.c.as[1])v+=2;return v}
+function rst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.cu=S.cu||{};Object.keys(S.cu).forEach(c=>{if(A.includes(UT[c]))S.cu[c]=false});
+Object.keys(S.ft).forEach(id=>{if(A.includes(S.ftu[id]))S.ft[id]=S.ft[id].map(()=>false)});if(l==2)S.sb=0;cxr();feats();save()}
+function feats(){const c=CL[S.cl],F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]}</b><div class='fx'>${fmt(f[1])}</div></div>`).join(''),
+Hd=t=>`<div class='sm' style='margin-top:8px'><b>${t}</b></div>`,Z=`<div class='ft sm'>\u2014 \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 \u2014</div>`,A=AN[S.an]||[],B=AN[S.an2]||[],cd=FD[S.cl],sd=cd&&cd.s&&cd.s[S.sc],sp=bn('sc');
+$('sc').innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$('sc').value=S.sc}
+$('hcf').textContent='Class Features \u2014 '+S.cl;$('hsf').textContent='Subclass Features \u2014 '+S.sc;
+$('fcl').innerHTML=`<div class='sm'>Domains: ${dbs(c[2])}</div>`+Hd('HOPE Features')+F(c[3])+['Class Features 1','Class Features 2','Class Features 3'].map((t,i)=>Hd(t)+(cd?fh(cd.c&&cd.c[i]||null,false):Z)).join('');
+const SL=[['Foundation features 1','f',0,0],['Foundation features 2','f',1,0],['Specialization features 1','s',0,1],['Specialization features 2','s',1,1],['Mastery features 1','m',0,2],['Mastery features 2','m',1,2]];
+$('sfh').className='';$('sfh').innerHTML=SL.map(([t,k,i,u])=>Hd(t)+(sd?fh((sd[k]||[])[i]||null,sp<u):Z)).join('')+(fth(S)?`<div class='sm' style='margin-top:6px'>\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34: Damage Thresholds +${fth(S)}</div>`:'');
+$('lan').textContent=S.mx?'Top (\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e17\u0e35\u0e48 1 \u0e02\u0e2d\u0e07\u0e40\u0e1c\u0e48\u0e32)':'Ancestry';$('an2w').style.display=S.mx?'block':'none';
+$('fa').innerHTML=S.mx?Hd('Top \u2014 '+S.an)+F(A.slice(0,1))+Hd('Bottom \u2014 '+S.an2)+F(B.slice(1,2)):F(A);
+$('fc').innerHTML=F(CM[S.co]||[]);cxr();
+{const v=$('dd').value;$('dd').innerHTML=opts(c[2].split(' \u00b7 '));if(v)$('dd').value=v}lur()}
+fetch('features.json').then(r=>r.json()).then(d=>{Object.keys(FD).forEach(k=>delete FD[k]);Object.assign(FD,d);feats();calc()}).catch(()=>{});
+function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));lur();feats();calc()}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
