@@ -45,7 +45,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 </div>
 
 <div class="card"><h2>Status</h2>
-<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span><span class="sm" style="margin-left:auto">Base</span><input type="number" id="ebi" data-p="eb" style="width:60px"><button class="s o" title="ตั้ง Evasion และ HP ตามคลาส" onclick="S.eb=CL[S.cl][0];S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));calc()">↺</button></div>
+<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span><span class="sm" style="margin-left:auto">Base</span><input type="number" id="ebi" data-p="eb" style="width:60px"><button class="s o" title="ตั้ง Evasion และ HP ตามคลาส" onclick="S.eb=CL[S.cl][0];S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+fsum(S,'hp'));calc()">↺</button></div>
 <h2 style="margin-top:10px">Damage Thresholds</h2><div id="thr"></div>
 <label style="margin:6px 0"><input type="checkbox" id="o4" onchange="S.o4=this.checked;calc()" style="width:auto"> Option rule: 4 HP (Massive Damage)</label>
 <div class="row"><b>Damage</b><input id="inc" type="number" min="0" placeholder="0"><button onclick="hit2()">Take</button><span id="hitr" class="sm"></span></div>
@@ -157,7 +157,7 @@ function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> 
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
 $("fcl").innerHTML=`<div class="sm">Domains: ${dbs(c[2])}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
 function calc(){exr();stw();stauto();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf');$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
-$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev');
+$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev')+(fsum(S,'cs')>0&&S.c.hope[0]>=2?S.pf:0);
 thr();
 S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
@@ -195,7 +195,7 @@ function pickW(i,n){S.w[i]=Object.assign({n:n,k:"str",dice:"d8",db:0,am:0,ev:0,d
 function addW(){S.w.push({n:"Custom",k:"str",dice:"d8",db:0,am:0,ev:0,dt:"phy",on:true});rw();calc()}
 document.querySelectorAll("[data-p]").forEach(e=>{e.value=get(e.dataset.p);
 e.onchange=e.oninput=()=>{const p=e.dataset.p;if(p=="ar.n")return;set(p,(e.type=="number"||e.dataset.n)?+e.value:e.value);
-if(p=="cl"){const c=CL[S.cl];S.eb=c[0];S.c.hp[1]=c[1]}feats();calc()}});
+if(p=="cl"){const c=CL[S.cl];S.eb=c[0];S.c.hp[1]=Math.min(12,c[1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));S.hpA=0;S.stA=0}feats();calc()}});
 let P=1;function tabs(){$("tabs").innerHTML=[[1,"Sheet"],[2,"Features"],[3,"Level Up"]].map(t=>`<button class="${P==t[0]?"":"o"}" onclick="P=${t[0]};tabs()">${t[1]}</button>`).join("");[1,2,3].forEach(n=>$("p"+n).style.display=P==n?"block":"none")}
 function dcr(){$("dcl").innerHTML=S.dc.map((c,i)=>`<div class="ft"><b>${c.n}</b> <span class="sm">${c.d} · Lv ${c.lv||"-"} · Recall ${c.rc||"-"}</span><div>${c.t}</div><button class="s o" onclick="S.dc.splice(${i},1);dcr();save()">×</button></div>`).join("")}
 function addDC(){const g=i=>$(i).value;if(!g("dn"))return;S.dc.push({n:g("dn"),d:g("dd"),lv:g("dl"),rc:g("dr"),t:g("dt")});["dn","dt","dl","dr"].forEach(i=>$(i).value="");dcr();save()}
@@ -383,11 +383,11 @@ if(ok)fin(o);else{log('Dice+ summary: '+X(sm||JSON.stringify(m).slice(0,200)));f
 u2=OBR.broadcast.onMessage(SRC+'/roll-error',e=>{if(e.data&&e.data.rollId===id)fin(loc())});
 to=setTimeout(()=>fin(loc()),20000);
 OBR.broadcast.sendMessage('dice-plus/roll-request',{rollId:id,playerId:ME,playerName:S.name||'Player',rollTarget:'everyone',diceNotation:nt,showResults:false,timestamp:Date.now(),source:SRC},{destination:'LOCAL'})})}
-async function duo(k,label,mod){mod=mod||0;const c=M=='c',em=c?$('cm').value:M,hd=c?+$('hd').value:12,fd=c?+$('fd').value:12,xn=c?+$('xd').value:6,
+async function duo(k,label,mod,fm){mod=mod||0;const c=M=='c',em=fm||(c?$('cm').value:M),hd=c?+$('hd').value:12,fd=c?+$('fd').value:12,xn=c?+$('xd').value:6,
 ad=em=='a'?1:em=='d'?-1:0,b=+$('bonus').value||0,t=eff(k),rows=[['Hope',hd],['Fear',fd]];if(ad)rows.push(['Adv',xn]);
 const R=await rollRows(rows),H=R.Hope,F=R.Fear,x=ad?ad*R.Adv:0,xs=ad>0?` + Adv ${x}`:ad<0?` \u2212 Dis ${-x}`:'';
-const tot=H+F+t+mod+b+x,res=em=='r'?'Reaction':H==F?'Critical Success':H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
-log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b>${tot}</b> ${res}`)}
+const spx=fsum(S,'spt')>0&&+S.spn>0&&(H==+S.spn||F==+S.spn),tot=H+F+t+mod+b+x,res=em=='r'?'Reaction':H==F?'Critical Success':H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
+log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b>${tot}</b> ${res}${spx?' (Strange Patterns)':''}`)}
 async function dmg(i){const w=S.w[i],m=(w.dice||'d8').match(/d(\d+)/),s=m?+m[1]:8,n=S.pf,R=await rollRows([['Damage',s,n]]),tot=R.Damage+(+w.db||0);
 log(`${w.n||'Weapon'} Damage: ${n}d${s} = ${R.Damage}${w.db?` + ${w.db}`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':'physical'}`)}
 const sT=(id,v)=>{const e=$(id);if(e)e.textContent=v},sH=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
@@ -461,9 +461,9 @@ const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
 if(w.sc)A=A.map(v=>v==1?w.sc:v);if(fsum(S,'sr')>0&&(st.rg=='Melee'||st.rg=='Very Close')){const c={};A.forEach(v=>c[v]=(c[v]||0)+1);A=A.map(v=>c[v]>1?v*2:v)}sum=A.reduce((a,b)=>a+b,0)}
-const d2=R.Damage2||0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+st.db+dm+pd,
+const d2=R.Damage2||0,ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+st.db+dm+pd+ctb,
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
-log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${d2}`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
+log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${d2}`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
 if(w.n){const st=wst(w),au=autoTxt(w);
 b=(w.tsel&&!(w.k=='spell'&&sct())?`<div class='row'><b style='min-width:78px'>Trait</b><select onchange='W2(${i},"kk",this.value)'>${T.map(t=>`<option value='${t[0]}'${t[0]==(w.kk||'str')?' selected':''}>${t[1]}</option>`).join('')}</select></div>`:'')
@@ -629,7 +629,7 @@ return h+'</div>'}
 function view(s){const Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
 tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf'),w=(s.w||[]).filter(x=>x.n),
-ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev'),
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0),
 ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+trs(s,k)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
 C=k=>s.c[k][0]+'/'+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 tM=(+s.ar.ma||0)+s.lv+wx(s,'th')+aex(s),tS=(+s.ar.se||0)+s.lv+wx(s,'th')+wx(s,'se')+fsum(s,'se')+4*trs(s,'sev')+aex(s),sp=cn('sc'),cd=FD[s.cl],sd=cd&&cd.s&&cd.s[s.sc],
@@ -678,7 +678,29 @@ if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,(mst()&&f.nm)
 return h+'</div>'}
 function rst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.cu=S.cu||{};Object.keys(S.cu).forEach(c=>{if(A.includes(UT[c]))S.cu[c]=false});
 Object.keys(S.ft).forEach(id=>{if(A.includes(S.ftu[id]))S.ft[id]=S.ft[id].map(()=>false)});S.chg=false;S.trc=[];if(l==2){S.sb=0;S.pd=[];S.pdr=false}cxr();feats();calc()}
-function stx(s){const p=[];if(s.chg)p.push('Charged');if(fsum(s,'tc')>0&&(s.trc||[]).length)p.push('Transcendence: '+s.trc.map(x=>(OPT_TC.find(o=>o[0]==x)||[0,x])[1]).join(', '));if((s.pd||[]).length)p.push('Prayer Dice: ['+s.pd.join(', ')+']');if(s.ud)p.push('Unstoppable '+s.ud);
+function stx(s){const p=[];if(s.chg)p.push('Charged');if(fsum(s,'tc')>0&&(s.trc||[]).length)p.push('Transcendence: '+s.trc.map(x=>(OPT_TC.find(o=>o[0]==x)||[0,x])[1]).join(', '));if((s.pd||[]).length)p.push('Prayer Dice: ['+s.pd.join(', ')+']');if(s.ud)p.push('Unstoppable '+s.ud);if(s.sl)p.push('Slayer Dice '+s.sl);if(fsum(s,'spt')>0&&s.spn)p.push('Strange Patterns: '+s.spn);
 return p.length?`<div style='margin-top:6px'>${p.map(x=>`<span class='sm' style='background:rgba(136,136,136,.3);border-radius:10px;padding:2px 9px;margin-right:4px;font-weight:700;opacity:1'>${X(x)}</span>`).join('')}</div>`:''}
+const BT=(fn,t)=>`<button style='margin-top:6px' onclick='${fn}'>${t}</button>`;
+S.sl=S.sl||0;S.spn=S.spn||0;S.hpA=S.hpA||0;
+function fmax(s,k){const cd=FD[s.cl];if(!cd)return 0;let v=0;const n=Object.entries(s.lb||{}).filter(([x])=>x.endsWith('_sc')).reduce((a,[,y])=>a+y.filter(Boolean).length,0),add=a=>(a||[]).forEach(f=>{if(f&&f[k]>v)v=f[k]}),d=cd.s&&cd.s[s.sc];add(cd.c);if(d){add(d.f);if(n>=1)add(d.s);if(n>=2)add(d.m)}return v}
+function stauto(){if(!Object.keys(FD).length)return;const t=fsum(S,'st'),h=fsum(S,'hp');S.stA=S.stA||0;S.hpA=S.hpA||0;
+if(t!=S.stA){S.c.st[1]=Math.max(1,Math.min(12,S.c.st[1]+t-S.stA));S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);S.stA=t}
+if(h!=S.hpA){S.c.hp[1]=Math.max(1,Math.min(12,S.c.hp[1]+h-S.hpA));S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.hpA=h}}
+function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);lur();feats();calc()}
+function atk(i,fm){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0)+(w.k=='spell'?(S.ar.sp||0):0);if(w.slot=='Primary')secs().forEach(x=>m+=+x.pa||0);duo(st.k,w.n+(fm?' Attack of Opportunity':' Attack'),m,fm)}
+function aoo(){const i=S.w.findIndex(w=>w.slot=='Primary'&&w.n);if(i<0){modal('\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e2d\u0e32\u0e27\u0e38\u0e18\u0e2b\u0e25\u0e31\u0e01 (Primary)');return}atk(i,'r')}
+function fyc(){return Math.max(1,fmax(S,'fy'))}
+async function fyf(){const n=fyc(),R=await rollRows([['FearDie',10,n]]);log(`Face Your Fear: ${n}d10 [${(R.FearDie_a||[R.FearDie]).join(', ')}] = <b>${R.FearDie}</b> magic`)}
+function slH(){const m=Math.max(0,S.pf);S.sl=Math.min(S.sl||0,m);const n=Math.min(Math.max(+S.slr||1,1),Math.max(S.sl,1));
+return `<div class='row' style='margin-top:6px'><b style='min-width:100px'>Slayer Dice</b><button class='s' onclick='slg(-1)'>\u2212</button><span class='v'>${S.sl} / ${m}</span><button class='s' onclick='slg(1)'>+</button></div><div class='row'><span class='sm'>\u0e17\u0e2d\u0e22\u0e01\u0e35\u0e48\u0e25\u0e39\u0e01</span><select style='width:70px' onchange='S.slr=+this.value'>${Array.from({length:Math.max(S.sl,1)},(_,i)=>`<option value='${i+1}'${i+1==n?' selected':''}>${i+1}</option>`).join('')}</select><button onclick='slroll()' ${S.sl?'':'disabled'}>\u0e17\u0e2d\u0e22 d6</button></div>`}
+function slg(d){S.sl=Math.max(0,Math.min(S.pf,(S.sl||0)+d));feats();save()}
+async function slroll(){const n=Math.min(Math.max(+S.slr||1,1),S.sl||0);if(!n)return;S.sl-=n;S.slr=1;feats();save();const R=await rollRows([['Slayer',6,n]]);log(`Slayer Dice: ${n}d6 [${(R.Slayer_a||[R.Slayer]).join(', ')}] = <b>${R.Slayer}</b>`)}
+{const fh0=fh;fh=function(f,lock){const h=fh0(f,lock);if(!f||lock)return h;let x='';
+if(f.btn=='aoo')x+=BT('aoo()','\u0e17\u0e2d\u0e22 Attack of Opportunity (Reaction)');
+if(f.btn=='fyf')x+=BT('fyf()',`\u0e17\u0e2d\u0e22 Face Your Fear (${fyc()}d10)`);
+if(f.spt)x+=`<select onchange='S.spn=+this.value;save()' style='margin-top:6px'><option value='0'>\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e40\u0e25\u0e02 Strange Patterns \u2014</option>${Array.from({length:12},(_,i)=>`<option value='${i+1}'${S.spn==i+1?' selected':''}>${i+1}</option>`).join('')}</select>`;
+if(f.sl)x+=slH();
+return x?h.slice(0,-6)+x+'</div>':h}}
+{const r0=rst;rst=function(l){if(l==2&&(S.sl||0)>0&&fsum(S,'sl')>0){const n=S.sl;S.sl=0;S.c.hope[0]=Math.min(S.c.hope[1],S.c.hope[0]+n);modal(`\u0e08\u0e1a Session: \u0e25\u0e49\u0e32\u0e07 Slayer Dice ${n} \u0e25\u0e39\u0e01<br>\u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a Hope +${n}`)}r0(l)}}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
