@@ -152,12 +152,12 @@ $("lv").innerHTML=opts([1,2,3,4,5,6,7,8,9,10]);
 $("cl").innerHTML=opts(Object.keys(CL));$("an").innerHTML=opts(Object.keys(AN));$("co").innerHTML=opts(Object.keys(CM));
 $("arn").innerHTML=opts(Object.keys(AR));
 $("hd").innerHTML=$("fd").innerHTML=[4,6,8,10,12,20].map(n=>`<option value="${n}"${n==12?" selected":""}>d${n}</option>`).join("");
-const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0)+trs(S,k);
+const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0)+trs(S,k)+(dru(S).tr[k]||0);
 function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> ${f[1]}</div>`).join("");
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
 $("fcl").innerHTML=`<div class="sm">Domains: ${dbs(c[2])}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
-function calc(){exr();stw();stauto();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf');$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
-$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev')+(fsum(S,'cs')>0&&S.c.hope[0]>=2?S.pf:0);
+function calc(){exr();stw();stauto();bfchk();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf')+dru(S).pf;$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
+$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev')+(fsum(S,'cs')>0&&S.c.hope[0]>=2?S.pf:0)+dru(S).ev;
 thr();
 S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
@@ -343,7 +343,7 @@ const p=PL.find(x=>x.id==SEL)||(SEL=PL[0].id,PL[0]);
 $('pty').innerHTML=`<select onchange='SEL=this.value;party()'>${PL.map(x=>`<option value='${X(x.id)}'${x.id==SEL?' selected':''}>${X(x.s.name||x.name)} (${X(x.s.cl)} ${X(x.s.lv)})</option>`).join('')}</select>${view(p.s)}`}
 function view(s){const F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]}</b> ${f[1]}</div>`).join(''),Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,N=(l,v)=>`<div class='t'><label>${l}</label><b>${X(v)}</b></div>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
-tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf'),w=(s.w||[]).filter(x=>x.n),
+tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf')+dru(s).pf,w=(s.w||[]).filter(x=>x.n),
 ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev'),ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+((s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)),
 C=k=>s.c[k][0]+' / '+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 kn={tr:'Trait',hp:'HP slot',st:'Stress slot',ex:'Experience',dc:'Domain Card',ev:'Evasion',cb:'Combo Die',sc:'Subclass',pf:'Proficiency',mc:'Multiclass'},
@@ -628,9 +628,9 @@ if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,(mst()&&f.nm)
 return h+'</div>'}
 function view(s){const Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
-tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf'),w=(s.w||[]).filter(x=>x.n),
-ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0),
-ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+trs(s,k)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
+tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf')+dru(s).pf,w=(s.w||[]).filter(x=>x.n),
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0)+dru(s).ev,
+ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+trs(s,k)+(dru(s).tr[k]||0)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
 C=k=>s.c[k][0]+'/'+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 tM=(+s.ar.ma||0)+s.lv+wx(s,'th')+aex(s),tS=(+s.ar.se||0)+s.lv+wx(s,'th')+wx(s,'se')+fsum(s,'se')+4*trs(s,'sev')+aex(s),sp=cn('sc'),cd=FD[s.cl],sd=cd&&cd.s&&cd.s[s.sc],
 kn={tr:'Trait',hp:'HP slot',st:'Stress slot',ex:'Experience',dc:'Domain Card',ev:'Evasion',cb:'Combo Die',sc:'Subclass',pf:'Proficiency',mc:'Multiclass'},
@@ -652,7 +652,7 @@ ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${
 const OPT_TC=[['sev','+4 Severe Threshold'],['agi','+1 AGILITY'],['str','+1 STRENGTH'],['fin','+1 FINESSE'],['ins','+1 INSTINCT'],['pre','+1 PRESENCE'],['kno','+1 KNOWLEDGE'],['pf','+1 Proficiency'],['ev','+2 Evasion']];
 S.pd=S.pd||[];S.trc=S.trc||[];
 function trs(s,k){return fsum(s,'tc')>0?(s.trc||[]).filter(x=>x==k).length:0}
-function tv(s,k){return(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+Object.values(s.tm||{}).flat().filter(x=>x==k).length+trs(s,k)+(s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)}
+function tv(s,k){return(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+Object.values(s.tm||{}).flat().filter(x=>x==k).length+trs(s,k)+(dru(s).tr[k]||0)+(s.w||[]).reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0)}
 async function pdr(){if(S.pdr)return;const k=sct();if(!k)return;S.pdr=true;const n=Math.max(0,eff(k)),dv=fsum(S,'dv')>0&&n>0,c=n+(dv?1:0);S.pd=[];feats();save();let A=[];
 if(c>0){const R=await rollRows([['Prayer',4,c]]);A=(R.Prayer_a&&R.Prayer_a.length==c)?R.Prayer_a.slice():Array.from({length:c},()=>r(4))}
 const o=A.slice();if(dv)A.splice(A.indexOf(Math.min(...A)),1);S.pd=A;log(`Prayer Dice: ${c}d4 [${o.join(', ')}]${dv?' \u2192 ['+A.join(', ')+']':''}`);feats();save()}
@@ -678,7 +678,7 @@ if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,(mst()&&f.nm)
 return h+'</div>'}
 function rst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.cu=S.cu||{};Object.keys(S.cu).forEach(c=>{if(A.includes(UT[c]))S.cu[c]=false});
 Object.keys(S.ft).forEach(id=>{if(A.includes(S.ftu[id]))S.ft[id]=S.ft[id].map(()=>false)});S.chg=false;S.trc=[];if(l==2){S.sb=0;S.pd=[];S.pdr=false}cxr();feats();calc()}
-function stx(s){const p=[];if(s.chg)p.push('Charged');if(fsum(s,'tc')>0&&(s.trc||[]).length)p.push('Transcendence: '+s.trc.map(x=>(OPT_TC.find(o=>o[0]==x)||[0,x])[1]).join(', '));if((s.pd||[]).length)p.push('Prayer Dice: ['+s.pd.join(', ')+']');if(s.ud)p.push('Unstoppable '+s.ud);if(s.sl)p.push('Slayer Dice '+s.sl);if(s.cl=='Ranger'&&s.sc=='Beastbound'&&s.cp)p.push('Companion '+(s.cp.nm||'')+': Stress '+(s.cp.gone?'หลบหนี':(s.cp.st||0)+'/'+(3+((s.cp.t&&s.cp.t.res)||[]).filter(Boolean).length)));if(fsum(s,'spt')>0&&s.spn)p.push('Strange Patterns: '+s.spn);
+function stx(s){const p=[];if(s.chg)p.push('Charged');if(fsum(s,'tc')>0&&(s.trc||[]).length)p.push('Transcendence: '+s.trc.map(x=>(OPT_TC.find(o=>o[0]==x)||[0,x])[1]).join(', '));if((s.pd||[]).length)p.push('Prayer Dice: ['+s.pd.join(', ')+']');if(s.ud)p.push('Unstoppable '+s.ud);if(s.sl)p.push('Slayer Dice '+s.sl);if(s.cl=='Druid'&&s.bf&&s.bf.on)p.push('Beastform: '+s.bf.n);if(s.cl=='Druid'&&s.el&&s.el.on)p.push('Channel: '+s.el.t);if(s.cl=='Ranger'&&s.sc=='Beastbound'&&s.cp)p.push('Companion '+(s.cp.nm||'')+': Stress '+(s.cp.gone?'หลบหนี':(s.cp.st||0)+'/'+(3+((s.cp.t&&s.cp.t.res)||[]).filter(Boolean).length)));if(fsum(s,'spt')>0&&s.spn)p.push('Strange Patterns: '+s.spn);
 return p.length?`<div style='margin-top:6px'>${p.map(x=>`<span class='sm' style='background:rgba(136,136,136,.3);border-radius:10px;padding:2px 9px;margin-right:4px;font-weight:700;opacity:1'>${X(x)}</span>`).join('')}</div>`:''}
 const BT=(fn,t)=>`<button style='margin-top:6px' onclick='${fn}'>${t}</button>`;
 S.sl=S.sl||0;S.spn=S.spn||0;S.hpA=S.hpA||0;
@@ -724,7 +724,7 @@ function cpHB(s){return s.cl=='Ranger'&&s.sc=='Beastbound'&&s.cp&&s.cp.t&&s.cp.t
 function cpClose(){const o=$('cpm');if(o)o.remove()}
 function cpOpen(){let o=$('cpm');if(!o){o=document.createElement('div');o.id='cpm';o.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:46;overflow:auto;padding:10px;box-sizing:border-box';document.body.appendChild(o)}cpr()}
 function cpr(){const o=$('cpm');if(!o)return;const c=cpS(),m=cpMax(),die=cpDie(),al=cpAllow(),us=cpUsed();if(c.st>m)c.st=m;
-const sel=(k,j)=>{if(!c.t[k][j])return '';const op=k=='int'?[['0',X(c.ex[0].n||'Experience 1')],['1',X(c.ex[1].n||'Experience 2')]]:[['d','\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e25\u0e39\u0e01\u0e40\u0e15\u0e4b\u0e32\u0e14\u0e32\u0e40\u0e21\u0e08 \u2191'],['r','\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e23\u0e30\u0e22\u0e30\u0e42\u0e08\u0e21\u0e15\u0e35 \u2191']];return `<select style='margin:2px 0 6px 22px;width:calc(100% - 22px)' onchange='cpP("${k}",${j},this.value)'><option value=''>\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01 \u2014</option>${op.map(([v,l])=>`<option value='${v}'${c.p[k][j]==v?' selected':''}>${l}</option>`).join('')}</select>`};
+const sel=(k,j)=>{if(!c.t[k][j]||(k!='int'&&k!='vic'))return '';const op=k=='int'?[['0',X(c.ex[0].n||'Experience 1')],['1',X(c.ex[1].n||'Experience 2')]]:[['d','\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e25\u0e39\u0e01\u0e40\u0e15\u0e4b\u0e32\u0e14\u0e32\u0e40\u0e21\u0e08 \u2191'],['r','\u0e40\u0e1e\u0e34\u0e48\u0e21\u0e23\u0e30\u0e22\u0e30\u0e42\u0e08\u0e21\u0e15\u0e35 \u2191']];return `<select style='margin:2px 0 6px 22px;width:calc(100% - 22px)' onchange='cpP("${k}",${j},this.value)'><option value=''>\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01 \u2014</option>${op.map(([v,l])=>`<option value='${v}'${c.p[k][j]==v?' selected':''}>${l}</option>`).join('')}</select>`};
 o.innerHTML=`<div class='row'><input id='cpn' maxlength='30' placeholder='\u0e0a\u0e37\u0e48\u0e2d Companion' value='${X(c.nm)}' style='flex:1;width:auto;min-width:0' oninput='cpS().nm=this.value;save()'><button ${c.gone?'disabled':''} onclick='cpcmd()'>Spellcast Roll (\u0e2d\u0e2d\u0e01\u0e04\u0e33\u0e2a\u0e31\u0e48\u0e07)</button><button class='o' onclick='cpClose()'>\u0e1b\u0e34\u0e14</button></div>
 ${c.gone?`<div class='ft' style='border-color:#e5484d'><b>${X(c.nm||'Companion')} \u0e2b\u0e25\u0e1a\u0e2b\u0e19\u0e35\u0e2b\u0e32\u0e22\u0e44\u0e1b</b><div class='sm'>\u0e43\u0e0a\u0e49\u0e07\u0e32\u0e19\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e08\u0e19\u0e01\u0e27\u0e48\u0e32\u0e08\u0e30\u0e40\u0e23\u0e34\u0e48\u0e21 Long Rest \u0e04\u0e23\u0e31\u0e49\u0e07\u0e16\u0e31\u0e14\u0e44\u0e1b \u0e0b\u0e36\u0e48\u0e07\u0e08\u0e30\u0e01\u0e25\u0e31\u0e1a\u0e21\u0e32\u0e1e\u0e23\u0e49\u0e2d\u0e21\u0e25\u0e49\u0e32\u0e07 Stress 1 \u0e0a\u0e48\u0e2d\u0e07</div></div>`:''}
 <div class='row' style='margin-top:8px'><b style='min-width:60px'>Stress</b><button class='s' ${c.gone?'disabled':''} onclick='cps(-1)'>\u2212</button><span class='v'>${c.gone?'\u2014':c.st} / ${m}</span><button class='s' ${c.gone?'disabled':''} onclick='cps(1)'>+</button><b style='margin-left:auto'>Evasion</b><span class='big'>${cpEv()}</span></div>
@@ -744,5 +744,62 @@ return x?h.slice(0,-6)+x+'</div>':h}}
 {const d0=dmg;dmg=async function(i){const u=fsum(S,'rp')>0&&S.rp;await d0(i);if(u){S.rp=false;feats();save()}}}
 {const s0=stauto;stauto=function(){s0();if(!Object.keys(FD).length)return;const b=cpHB(S);S.hopA=S.hopA||0;if(b!=S.hopA){S.c.hope[1]=Math.max(1,Math.min(6,S.c.hope[1]+b-S.hopA));S.c.hope[0]=Math.min(S.c.hope[0],S.c.hope[1]);S.hopA=b}}}
 {const r1=rst;rst=function(l){if(l>=1&&S.cp&&S.cp.gone){const m=cpMax();S.cp.gone=false;S.cp.st=Math.max(0,m-1)}r1(l);if($('cpm'))cpr()}}
+const BF=[];S.el=S.el||{on:false,t:'Fire'};S.edn=S.edn||1;
+fetch('beastforms.json').then(r=>r.json()).then(a=>{BF.length=0;BF.push(...a);feats()}).catch(()=>{});
+const tierOf=s=>s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1,ND=[4,6,8,10,12,20];
+function stepD(d){const i=ND.indexOf(+d.slice(1));return 'd'+ND[Math.min(ND.length-1,i+1)]}
+function scn(s){return Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_sc')).reduce((a,[,v])=>a+v.filter(Boolean).length,0)}
+function pfBase(s){return tierOf(s)+Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_pf')).reduce((a,[,v])=>a+v.filter(Boolean).length,0)+trs(s,'pf')}
+function dru(s){const o={pf:0,ev:0,th:0,tr:{}};if(s.cl!='Druid')return o;const n=scn(s),e=s.el||{},on=e.on&&s.sc=='Warden of the Elements';
+if(on&&e.t=='Earth')o.th+=pfBase(s);if(on&&e.t=='Fire'&&n>=2)o.pf+=1;if(on&&e.t=='Air'&&n>=2)o.ev+=1;if(on&&e.t=='Earth'&&s.aura&&n>=1)o.tr.str=1;
+const b=s.bf;if(b&&b.on){o.ev+=b.ev||0;Object.entries(b.tb||{}).forEach(([k,v])=>o.tr[k]=(o.tr[k]||0)+v)}return o}
+{const a0=aex;aex=function(s){return a0(s)+dru(s).th}}
+function stm(n){S.c.st[0]=Math.min(S.c.st[1],S.c.st[0]+n)}
+function bfMake(b,evo){const tb=Object.assign({},b.tb);let ev=0,db=b.db,dice=b.dice;if(evo==1){db+=6;ev=2;tb[b.k]=(tb[b.k]||0)+1}if(evo==2){db+=9;ev=3;tb[b.k]=(tb[b.k]||0)+2;dice=stepD(dice)}
+return {on:true,n:evo?(evo==1?'Legendary Beast':'Mythic Beast')+': '+b.n:b.n,k:b.k,rg:b.rg,dice,db,dt:b.dt,tb,ev,adv:b.adv.slice(),f:b.f.map(x=>x.slice()),fr:b.f.some(x=>x[0]=='Fragile')}}
+let BQ={all:false},BL=[],BFP=null,HB=null;
+function bfOv(h){let o=$('bfo');if(!o){o=document.createElement('div');o.id='bfo';o.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:45;overflow:auto;padding:10px;box-sizing:border-box';document.body.appendChild(o)}o.innerHTML=h}
+function bfX(){const o=$('bfo');if(o)o.remove()}
+function bfOpen(){BQ={all:false,q:''};bfOv(`<div class='row'><b style='flex:1'>BEASTFORM OPTIONS</b><button class='o' onclick='bfX()'>ปิด</button></div><input placeholder='ค้นหา' oninput='BQ.q=this.value;bfList()'><label><input type='checkbox' style='width:auto' onchange='BQ.all=this.checked;bfList()'> แสดงทุก Tier</label><div id='bfl'></div>`);bfList()}
+const bfRow=(b,i)=>`<div class='ft' style='cursor:pointer' onclick='${b.sp?`bfPick(${i})`:`bfPick(${i})`}'><b>${X(b.n)}</b> <span class='sm'>T${b.t}</span>${b.sp?`<div class='sm'>${b.tx?X(b.tx):X(b.f.map(f=>f[0]).join(', '))||'Hybrid'}${b.k?' \u00b7 '+X(tn(b.k))+' +'+Object.values(b.tb)[0]+' \u00b7 '+b.dice+'+'+b.db:''}</div>`:`<div class='sm'>${tn(b.k)} +${Object.values(b.tb)[0]} \u00b7 ${X(b.rg)} \u00b7 ${S.pf}${b.dice}${b.db?'+'+b.db:''} (${b.dt=='mag'?'Magic':'Physical'})</div><div class='sm'>Advantage: ${X(b.adv.join(', '))}</div><div class='sm'>${X(b.f.map(f=>f[0]).join(' \u00b7 '))}</div>`}</div>`;
+function bfList(){const t=tierOf(S),q=(BQ.q||'').trim().toLowerCase();BL=BF.filter(b=>(BQ.all||b.t<=t)&&(!q||b.n.toLowerCase().includes(q)));$('bfl').innerHTML=`<div class='sm' style='margin:6px 0'>พบ ${BL.length} รายการ${BQ.all?'':' \u00b7 Tier \u2264 '+t}</div>`+BL.map(bfRow).join('')}
+function bfPick(i){const b=BL[i];if(!b.sp){BFP=bfMake(b,0);bfConf(0)}else if(b.sp=='leg'||b.sp=='myth')bfBase(b.sp=='leg'?1:2,b);else bfHyb(b)}
+function bfBase(evo,sp){const mx=evo==1?1:2;BL=BF.filter(b=>!b.sp&&b.t<=mx);bfOv(`<div class='row'><b style='flex:1'>${X(sp.n)} \u2014 เลือกร่างต้นแบบ (Tier ${mx<2?'1':'1\u20132'})</b><button class='o' onclick='bfOpen()'>\u2190 กลับ</button></div><div class='ft sm'>${X(sp.tx)}</div>`+BL.map((b,i)=>`<div class='ft' style='cursor:pointer' onclick='BFP=bfMake(BL[${i}],${evo});bfConf(0)'><b>${X(b.n)}</b> <span class='sm'>T${b.t} \u00b7 ${tn(b.k)} +${Object.values(b.tb)[0]} \u00b7 ${b.dice}+${b.db}</span></div>`).join(''))}
+function bfHyb(sp){const mh=sp.sp=='mh',nf=mh?3:2,na=mh?5:4,nt=mh?3:2;HB={sp,nf,na,nt,forms:[],adv:[],ft:[],mx:mh?3:2};hbR()}
+function hbR(){const h=HB,E=BF.filter(b=>!b.sp&&b.t<=h.mx),sel=E.filter(b=>h.forms.includes(b.n)),adv=[...new Set(sel.flatMap(b=>b.adv))],fts=sel.flatMap(b=>b.f.map(f=>[f[0],f[1],b.n]));
+h.adv=h.adv.filter(a=>adv.includes(a));h.ft=h.ft.filter(k=>fts.some(f=>f[0]+'|'+f[2]==k));
+const ok=h.forms.length==h.nf&&h.adv.length==h.na&&h.ft.length==h.nt,cb=(a,k,v,on,dis)=>`<label style='display:block;margin:3px 0'><input type='checkbox' style='width:auto' ${on?'checked':''} ${dis&&!on?'disabled':''} onchange='hbT("${a}",decodeURIComponent("${ek(k)}"),this.checked)'> ${v}</label>`;
+bfOv(`<div class='row'><b style='flex:1'>${X(h.sp.n)}</b><button class='o' onclick='bfOpen()'>\u2190 กลับ</button></div><div class='ft sm'>${X(h.sp.f[0][1])}</div>
+<h2 style='margin-top:8px'>ร่างต้นแบบ ${h.forms.length}/${h.nf}</h2>${E.map(b=>cb('forms',b.n,X(b.n)+' <span class="sm">T'+b.t+'</span>',h.forms.includes(b.n),h.forms.length>=h.nf)).join('')}
+${sel.length?`<h2 style='margin-top:8px'>Advantages ${h.adv.length}/${h.na}</h2>${adv.map(a=>cb('adv',a,X(a),h.adv.includes(a),h.adv.length>=h.na)).join('')}<h2 style='margin-top:8px'>Features ${h.ft.length}/${h.nt}</h2>${fts.map(f=>cb('ft',f[0]+'|'+f[2],'<b>'+X(f[0])+'</b> <span class="sm">('+X(f[2])+')</span><div class="sm">'+X(f[1])+'</div>',h.ft.includes(f[0]+'|'+f[2]),h.ft.length>=h.nt)).join('')}`:''}
+<button style='margin-top:10px;width:100%' ${ok?'':'disabled'} onclick='hbGo()'>\u0e22\u0e37\u0e19\u0e22\u0e31\u0e19</button>`)}
+function hbT(a,k,v){const L=HB[a];if(v&&!L.includes(k))L.push(k);if(!v)HB[a]=L.filter(x=>x!=k);hbR()}
+function hbGo(){const h=HB,sp=h.sp,E=BF.filter(b=>!b.sp&&h.forms.includes(b.n)),fts=E.flatMap(b=>b.f.map(f=>[f[0],f[1],b.n])).filter(f=>h.ft.includes(f[0]+'|'+f[2]));
+BFP={on:true,n:sp.n+' ('+h.forms.join(' + ')+')',k:sp.k,rg:sp.rg,dice:sp.dice,db:sp.db,dt:sp.dt,tb:Object.assign({},sp.tb),ev:0,adv:h.adv.slice(),f:fts.map(f=>[f[0]+' ('+f[2]+')',f[1]]),fr:fts.some(f=>f[0]=='Fragile')};bfConf(sp.sp=='mh'?2:1)}
+function bfConf(ex){modal(`<b>${X(BFP.n)}</b><div class='sm' style='margin-top:6px'>แปลงร่างต้อง Mark Stress ${1+ex} ช่อง</div>`,`<button onclick='bfGo(1)'>แปลงร่าง (Mark Stress ${1+ex})</button> <button class='o' onclick='bfGo(0)'>แปลงร่างโดยไม่ Mark Stress</button> <button class='o' onclick="$('md').remove()">ยกเลิก</button>`);BFP.ex=ex}
+function bfGo(st){const n=1+BFP.ex;delete BFP.ex;S.bf=BFP;if(st)stm(n);$('md').remove();bfX();feats();calc()}
+function bfOff(){if(S.bf)S.bf.on=false;feats();calc()}
+async function bfDmg(){const b=S.bf,s=+b.dice.slice(1),n=S.pf,R=await rollRows([['Beast',s,n]]);log(`${b.n} Damage: ${n}d${s} [${(R.Beast_a||[R.Beast]).join(', ')}]${b.db?' + '+b.db:''} = <b>${R.Beast+b.db}</b> ${b.dt=='mag'?'magic':'physical'}`)}
+function bfCard(b){return `<div class='ft' style='margin-top:6px;border-color:var(--ac)'><b>${X(b.n)}</b><div class='sm'>${tn(b.k)} · ${X(b.rg)} · ${S.pf}${b.dice}${b.db?'+'+b.db:''} (${b.dt=='mag'?'Magic':'Physical'})${b.ev?' · Evasion +'+b.ev:''}${Object.entries(b.tb||{}).map(([k,v])=>' · '+tn(k)+' +'+v).join('')}</div>${b.adv.length?`<div class='sm'>Advantage: ${X(b.adv.join(', '))}</div>`:''}${b.f.map(f=>`<div class='fx' style='margin-top:4px'><b>${X(f[0])}</b> ${fmt(f[1])}</div>`).join('')}<div class='row' style='flex-wrap:wrap'><button onclick='duo("${b.k}",decodeURIComponent("${ek(b.n+' Attack')}"),0)'>ทอยโจมตี</button><button onclick='bfDmg()'>ทอยดาเมจ</button><button class='o' onclick='bfOpen()'>เปลี่ยนร่าง</button><button class='o' onclick='bfOff()'>ออกจาก Beastform</button></div></div>`}
+function bfchk(){if(S.bf&&S.bf.on&&S.c.hp[1]>0&&S.c.hp[0]>=S.c.hp[1]){S.bf.on=false;modal('HP ช่องสุดท้ายถูก Mark<br>ออกจาก Beastform โดยอัตโนมัติ')}}
+{const m0=mark;mark=function(n){if(S.bf&&S.bf.on&&S.bf.fr&&n>=2){S.bf.on=false;modal('Fragile: ได้รับความเสียหาย Major ขึ้นไป<br>ออกจาก Beastform ทันที')}m0(n);feats()}}
+function elTog(){if(!S.el.on){S.el.on=true;stm(1)}else{S.el.on=false;S.aura=false}feats();calc()}
+function elT(v){S.el.t=v;save();feats()}
+function auraTog(){if(!S.aura){if((S.ft['Elemental Aura']||[])[0]){modal('ใช้ Elemental Aura ไปแล้วในการพักนี้');return}S.aura=true;S.ft['Elemental Aura']=[true];S.ftu['Elemental Aura']='Rest'}else S.aura=false;feats();calc()}
+const lg=async(l,s,n,t)=>{const R=await rollRows([[l,s,n]]);log(`${t}: ${n}d${s} [${(R[l+'_a']||[R[l]]).join(', ')}] = <b>${R[l]}</b>`);return R};
+const fire10=()=>lg('Fire',10,1,'Elemental Incarnation (Fire) \u2014 Magic Damage'),air8=()=>lg('AirA',8,1,'Air Aura \u2014 ลดความเสียหาย'),regen=()=>lg('Regen',4,1,'Regeneration \u2014 ฟื้น HP'),wprot=()=>lg('Prot',4,1,"Warden's Protection \u2014 จำนวนพันธมิตร (ฟื้น HP 2)");
+const airAg=()=>duo('agi','Air \u2014 Agility (Advantage)',0,'a');
+async function earthDom(){const n=Math.min(4,Math.max(1,+S.edn||1)),R=await rollRows([['Earth',6,n]]),A=R.Earth_a||[],k=A.filter(v=>v==6).length;log(`Earth Dominion: ${n}d6 [${A.join(', ')}] \u2192 6 \u00d7 ${k} = ลด HP ที่ต้อง Mark ${k}`)}
+{const fh2=fh;fh=function(f,lock){const h=fh2(f,lock);if(!f||lock)return h;let x='';const e=S.el,B=(fn,t)=>BT(fn,t);
+if(f.bf)x+=S.bf&&S.bf.on?bfCard(S.bf):B('bfOpen()','เลือก Beastform');
+const tg=()=>`<div class='sm' style='margin-top:6px'><b>Channel:</b> ${e.on?e.t+' (เปิด)':'ปิด'}</div>`;
+if(f.ei){x+=`<div class='row' style='margin-top:6px'><b style='min-width:50px'>ธาตุ</b><select ${e.on?'disabled':''} onchange='elT(this.value)'>${['Fire','Earth','Water','Air'].map(v=>`<option${e.t==v?' selected':''}>${v}</option>`).join('')}</select></div><button class='${e.on?'o':''}' style='margin-top:4px' onclick='elTog()'>${e.on?'ปิด Channel (ถูก Severe Damage / Long Rest)':'เปิด Channel (Mark Stress 1)'}</button>`;
+if(e.on){if(e.t=='Fire')x+=B('fire10()','ทอย 1d10 (Magic Damage)');if(e.t=='Air')x+=B('airAg()','ทอย Agility (Advantage)');if(e.t=='Earth')x+=`<div class='sm'>Damage Thresholds + Proficiency (อัตโนมัติ)</div>`}}
+if(f.ea&&e.on)x+=`<div class='row' style='margin-top:6px'><button class='${S.aura?'':'o'}' onclick='auraTog()'>${S.aura?'ออร่าทำงานอยู่ (กดเพื่อปิด)':'เปิดออร่า ('+e.t+')'}</button></div>`+(S.aura&&e.t=='Air'?B('air8()','ทอย 1d8 (ลดความเสียหาย)'):'')+(S.aura&&e.t=='Earth'?`<div class='sm'>+1 Strength (อัตโนมัติ)</div>`:'');
+if(f.ed&&e.on){if(e.t=='Fire')x+=`<div class='sm' style='margin-top:6px'>+1 Proficiency (อัตโนมัติ)</div>`;if(e.t=='Air')x+=`<div class='sm' style='margin-top:6px'>+1 Evasion (อัตโนมัติ)</div>`;
+if(e.t=='Earth')x+=`<div class='row' style='margin-top:6px'><span class='sm'>HP ที่จะเสีย</span><select style='width:70px' onchange='S.edn=+this.value'>${[1,2,3,4].map(i=>`<option${S.edn==i?' selected':''}>${i}</option>`).join('')}</select><button onclick='earthDom()'>ทอย d6</button></div>`}
+if(f.btn=='regen')x+=B('regen()','ทอย Regeneration (1d4)');if(f.btn=='wprot')x+=B('wprot()',"ทอย Warden's Protection (1d4)");
+return x?h.slice(0,-6)+x+'</div>':h}}
+{const r2=rst;rst=function(l){if(l>=1&&S.el&&S.el.on){S.el.on=false;S.aura=false}r2(l)}}
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
