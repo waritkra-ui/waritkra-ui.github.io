@@ -992,7 +992,7 @@ S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,ty:dty,t:g('d
 ['dn','dt'].forEach(i=>$(i).value='');$('dr').value=0;dty='';$('dsel').textContent='';$('dt').style.height='';dcr();save()}
 function dcr(){const n=nA();S.dcl=S.dcl||{};
 $('dcl').innerHTML=DK.map(([k,t])=>{const L=S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k),cl=!!S.dcl[k];
-return `<div class='sm' style='margin-top:8px;cursor:pointer;user-select:none' onclick="dTog('${k}')">${cl?'\u25b8':'\u25be'} <b>${t}</b> ${k=='A'?n+'/'+lim():L.length}</div>`+(cl?'':(L.map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`))}).join('');dpr()}
+return `<div class='sm' style='margin-top:8px;cursor:pointer;user-select:none' onclick="dTog('${k}')">${cl?'\u25b8':'\u25be'} <b>${t}</b> ${k=='A'?n+'/'+lim():L.length}</div>`+(cl?'':(L.map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div>${(c.k||'A')=='A'?dxH(c,i):''}<div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`))}).join('');dpr()}
 function dTog(k){S.dcl=S.dcl||{};S.dcl[k]=!S.dcl[k];dcr();save()}
 function dEdit(i){const el=$('dfx'+i);if(el.firstChild&&el.firstChild.tagName=='TEXTAREA'){dcr();return}
 el.innerHTML='<textarea rows="3"></textarea>';const t=el.firstChild;t.value=S.dc[i].t||'';dTA(t);t.addEventListener('input',()=>{S.dc[i].t=t.value;save()});t.focus()}
@@ -1000,4 +1000,61 @@ function dTA(t){const g=()=>{t.style.height='auto';t.style.height=(t.scrollHeigh
 t.addEventListener('keydown',e=>{if(e.key!='Enter'||e.shiftKey||e.isComposing)return;const v=t.value,p=t.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,line=v.slice(ls,p);
 if(line.slice(0,2)!='* ')return;e.preventDefault();if(line=='* '){t.setRangeText('',ls,p,'end')}else{t.setRangeText('\n* ',p,p,'end')}t.dispatchEvent(new Event('input'))});g()}
 $('dall').checked=!!S.dall;$('dr').value=0;dTA($('dt'));ddr();dcr();
+
+/* ===== Domain card effects (Loadout only) ===== */
+var DCFX={
+'Unleash Chaos':[{t:'tok',l:'Unleash Chaos',s:10,ty:'mag'}],
+'Cinder Grasp':[{t:'roll',l:'Cinder Grasp',c:1,s:20,b:3,ty:'mag'},{t:'roll',l:'Cinder Grasp (Burning)',c:2,s:6,b:0,ty:'mag'}],
+'Flight':[{t:'flt'}],
+'Preservation Blast':[{t:'roll',l:'Preservation Blast',c:'sp',s:8,b:3,ty:'mag'}],
+'Premonition':[{t:'use',r:'Long Rest'}],
+'Chain Lightning':[{t:'roll',l:'Chain Lightning',c:2,s:8,b:4,ty:'mag'}],
+'Telekinesis':[{t:'roll',l:'Telekinesis',c:'pf',s:12,b:4,ty:'phy'}],
+'Arcana-Touched':[{t:'at'},{t:'use',r:'Rest'}],
+'Arcane Reflection':[{t:'ar'}],
+'Confusing Aura':[{t:'use',r:'Long Rest'}],
+'Earthquake':[{t:'use',r:'Rest'},{t:'roll',l:'Earthquake',c:3,s:10,b:8,ty:'phy'}],
+'Sensory Projection':[{t:'use',r:'Rest'}],
+'Falling Sky':[{t:'roll',l:'Falling Sky',c:'sel',s:20,b:2,ty:''}]
+};
+function dxs(n){S.dx=S.dx||{};return S.dx[n]=S.dx[n]||{}}
+function atCnt(){return S.dc.filter(c=>(c.k||'A')=='A'&&c.d=='Arcana').length}
+function atOn(){return S.dc.some(c=>(c.k||'A')=='A'&&c.n=='Arcana-Touched')&&atCnt()>=4}
+function dxCnt(it,st,j){return it.c=='sp'?spV():it.c=='pf'?(+S.pf||1):it.c=='sel'?(+st['n'+j]||1):it.c}
+function dxOpt(n,v){return [...Array(Math.max(1,n))].map((_,x)=>`<option value='${x+1}'${v==x+1?' selected':''}>${x+1}</option>`).join('')}
+function dxH(c,i){const F=typeof DCFX!='undefined'&&DCFX&&DCFX[c.n];if(!F)return'';const st=dxs(c.n);
+const bt=(t,f,d)=>`<button class='s' style='margin:4px 4px 0 0'${d?' disabled':''} onclick='${f}'>${t}</button>`,sm=(f)=>`style='width:auto;margin:4px 6px 0 0'`;let h='';
+F.forEach((it,j)=>{
+if(it.t=='use')h+=`<label style='display:block;margin:6px 0'><input type='checkbox' style='width:auto' ${st.u?'checked':''} onchange='dxUse(${i},this.checked)'> ใช้แล้ว <span class='sm'>(1 ครั้ง / ${it.r})</span></label>`;
+else if(it.t=='roll'){const n=dxCnt(it,st,j);h+=(it.c=='sel'?`<select ${sm()} onchange='dxSel(${i},${j},this.value)'>${dxOpt(12,n)}</select>`:'')+bt(`ทอย ${n}d${it.s}${it.b?'+'+it.b:''}${it.ty?' '+it.ty:''}`,`dxRoll(${i},${j})`)}
+else if(it.t=='tok'){if(st.tk==null)st.tk=spV();const k=Math.min(Math.max(1,+st.k||1),Math.max(1,st.tk));
+h+=`<div class='row' style='margin-top:6px;gap:6px'><span class='sm'>โทเคน</span><button class='s o' onclick='dxTk(${i},-1)'>−</button><b>${st.tk}</b><button class='s o' onclick='dxTk(${i},1)'>+</button><span class='sm'>(New Session → ${spV()})</span></div><select ${sm()} onchange='dxK(${i},this.value)'>${dxOpt(Math.max(1,st.tk),k)}</select>`+bt(`ทอย ${k}d${it.s} ${it.ty} (ใช้ ${k} โทเคน)`,`dxRoll(${i},${j})`,st.tk<1)}
+else if(it.t=='flt'){h+=bt('ทอย Spellcast Roll (DC 15)',`dxFlt(${i})`);
+if(st.f)h+=`<div class='row' style='margin-top:6px;gap:6px'><span class='sm'>โทเคน Flight</span><button class='s o' onclick='dxFt(${i},-1)'>−</button><b>${st.f.tk} / ${st.f.max}</b><button class='s o' onclick='dxFt(${i},1)'>+</button><button class='s o' onclick='dxFt(${i},0)'>ล้าง</button></div>`}
+else if(it.t=='at')h+=`<div class='sm' style='margin-top:6px'>Arcana ใน Loadout: ${atCnt()}/4 (นับรวมใบนี้) — ${atOn()?'<b>ทำงานอยู่: +1 Spellcast Roll</b>':'ยังไม่ทำงาน'}</div>`;
+else if(it.t=='ar'){h+=`<select ${sm()} onchange='dxAn(${i},this.value)'>${dxOpt(12,+st.an||1)}</select>`+bt(`ทอย ${+st.an||1}d6`,`dxAr(${i})`)+(st.am?`<div class='sm' style='margin-top:4px'>${X(st.am)}</div>`:'')}
+});return `<div class='dcx' style='margin-top:4px'>${h}</div>`}
+function dxUse(i,v){dxs(S.dc[i].n).u=v;save()}
+function dxSel(i,j,v){dxs(S.dc[i].n)['n'+j]=+v;dcr();save()}
+function dxK(i,v){dxs(S.dc[i].n).k=+v;dcr();save()}
+function dxAn(i,v){dxs(S.dc[i].n).an=+v;dcr();save()}
+function dxTk(i,d){const st=dxs(S.dc[i].n);st.tk=Math.max(0,(st.tk||0)+d);dcr();save()}
+function dxFt(i,d){const st=dxs(S.dc[i].n);if(!st.f)return;if(d==0)st.f=null;else st.f.tk=Math.max(0,Math.min(st.f.max,st.f.tk+d));dcr();save()}
+async function dxDmg(l,n,s,b,ty){const R=await rollRows([['Damage',s,n]]),a=R.Damage_a&&R.Damage_a.length?R.Damage_a:[R.Damage],tot=R.Damage+(b||0);
+log(`${l}: ${n}d${s}${b?'+'+b:''} [${a.join(', ')}]${b?` + ${b}`:''} = <b>${tot}</b> ${ty=='mag'?'magic':ty=='phy'?'physical':''}`)}
+async function dxRoll(i,j){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const it=DCFX[c.n][j],st=dxs(c.n);
+if(it.t=='roll'){const n=dxCnt(it,st,j);if(!n||n<1){modal('ค่า Spellcast = 0 — ไม่มีลูกเต๋าให้ทอย');return}await dxDmg(it.l,n,it.s,it.b,it.ty)}
+else if(it.t=='tok'){const k=Math.min(Math.max(1,+st.k||1),st.tk||0);if(k<1)return;st.tk-=k;st.k=Math.min(st.k||1,Math.max(1,st.tk));dcr();save();await dxDmg(it.l,k,it.s,0,it.ty)}}
+async function dxFlt(i){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const k=sct();if(!k){modal('ไม่มี Spellcast Trait');return}
+await duo(k,'Flight \u2014 Spellcast Roll',(+S.ar.sp||0)+(atOn()?1:0),undefined,15);
+const e=$('log').firstElementChild;if(e&&/Success/.test(e.textContent)){const a=eff('agi'),m=a>0?a:1;dxs(c.n).f={tk:m,max:m};dcr();save()}}
+async function dxAr(i){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const st=dxs(c.n),n=Math.max(1,+st.an||1),R=await rollRows([['ArcRef',6,n]]),a=R.ArcRef_a&&R.ArcRef_a.length?R.ArcRef_a:[R.ArcRef],hit=a.includes(6);
+st.am=(hit?'มี 6 \u2014 Arcane Reflection ทำงาน! ':'ไม่มี 6 ')+'['+a.join(', ')+']';
+log(`Arcane Reflection: ${n}d6 [${a.join(', ')}] \u2192 ${hit?'<b>มี 6 \u2014 Arcane Reflection ทำงาน</b>':'ไม่มี 6'}`);dcr();save()}
+spcast=function(){const k=sct();if(k)duo(k,'Spellcast Roll',(+S.ar.sp||0)+(atOn()?1:0))};
+{const s0=spl;spl=function(){s0();const k=sct(),b=$('scb');if(k&&b&&atOn())b.textContent+=' +1 Arcana-Touched'}}
+function dcRst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.dx=S.dx||{};
+Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[];F.forEach(it=>{if(it.t=='use'&&A.includes(it.r))S.dx[n].u=false});if(l==2&&F.some(it=>it.t=='tok')){S.dx[n].tk=spV();S.dx[n].k=1}});dcr();save()}
+{const r1=rst;rst=function(l){r1(l);dcRst(l)}}
+dcr();spl();
 </script></body></html>
