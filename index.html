@@ -82,8 +82,8 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card"><h2>Domain Cards</h2><div id="dcl"></div>
 <div id="ddc" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
 <label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="dall" style="width:auto" onchange="S.dall=this.checked;ddr();save()"> แสดงทุก Domain (Multiclass)</label>
-<div class="g2"><input id="dq" placeholder="ค้นหาชื่อการ์ด…" oninput="dpr()"><select id="dlf" onchange="dpr()"></select></div>
-<div id="dpl" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px"></div>
+<label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="dlv" checked style="width:auto" onchange="dpr()"> เฉพาะเลเวลไม่เกินตัวละคร</label>
+<select id="dpk" onchange="dpick(this.value)" style="margin-top:6px"></select>
 <div id="dsel" class="sm" style="margin-top:6px"></div>
 <div class="g2"><input id="dn" placeholder="Name"><select id="dd" style="display:none"></select><select id="dl"></select><select id="dr"></select><select id="dk"></select></div>
 <textarea id="dt" rows="3" placeholder="Effect (กด Enter เพื่อขึ้นบรรทัดใหม่ · พิมพ์ * แล้วเว้นวรรคเพื่อทำ bullet)" style="margin-top:6px"></textarea><button onclick="addDC()" style="margin-top:6px">+ Add Card</button></div>
@@ -894,18 +894,20 @@ fetch('domains.json').then(r=>r.json()).then(a=>{DCD=a;dpr()}).catch(()=>{DCD=nu
 function ddr(){const s=$('dd'),v=s.value,c=CL[S.cl],base=c?c[2].split(' \u00b7 '):[],L=S.dall?ALLD:base;
 if(L.length){s.innerHTML=opts(L);s.value=L.includes(v)?v:L[0]}
 $('ddc').innerHTML=[...s.options].map(o=>o.value).map(v=>{const c=DCL[v]||['rgba(136,136,136,.35)','inherit'];return `<button onclick="ddp('${v}')" style="background:${c[0]};color:${c[1]};border:3px solid ${s.value==v?'var(--fg)':'transparent'};border-radius:10px;padding:5px 14px;font-weight:700">${X(v)}</button>`}).join('');dpr()}
-function dpr(){const el=$('dpl');if(!el)return;
-if(DCD===null){el.innerHTML="<div class='sm' style='padding:8px'>\u0e42\u0e2b\u0e25\u0e14 domains.json \u0e44\u0e21\u0e48\u0e44\u0e14\u0e49 \u2014 \u0e1e\u0e34\u0e21\u0e1e\u0e4c\u0e0a\u0e37\u0e48\u0e2d\u0e01\u0e32\u0e23\u0e4c\u0e14\u0e40\u0e2d\u0e07\u0e14\u0e49\u0e32\u0e19\u0e25\u0e48\u0e32\u0e07\u0e44\u0e14\u0e49</div>";return}
-const d=$('dd').value,q=($('dq').value||'').toLowerCase().trim(),f=$('dlf').value||'lv',
-have=new Set(S.dc.map(c=>[c.n,c.d,c.lv,c.rc].join('|')));
-const L=DCD.map((c,i)=>[c,i]).filter(([c])=>c.d==d&&(f=='lv'?c.l<=(+S.lv||1):f=='all'?true:c.l==+f)&&(!q||c.n.toLowerCase().includes(q)));
-el.innerHTML=L.map(([c,i])=>`<div onclick="dpick(${i})" style="cursor:pointer;padding:6px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center${have.has([c.n,c.d,c.l,c.r].join('|'))?';opacity:.5':''}"><b style="flex:1">${X(c.n)}</b><span class="sm">Lv ${c.l} \u00b7 \u26a1${c.r} \u00b7 ${X(c.t)}</span>${have.has([c.n,c.d,c.l,c.r].join('|'))?'<span>\u2713</span>':''}</div>`).join('')||"<div class='sm' style='padding:8px'>\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e4c\u0e14</div>"}
-function dpick(i){const c=DCD[i];$('dn').value=c.n;$('dd').value=c.d;$('dl').value=c.l;$('dr').value=c.r;dty=c.t;
-$('dsel').textContent=`\u0e40\u0e25\u0e37\u0e2d\u0e01: ${c.n} \u00b7 ${c.d} \u00b7 Lv ${c.l} \u00b7 Recall ${c.r} \u00b7 ${c.t} \u2014 \u0e1e\u0e34\u0e21\u0e1e\u0e4c Effect \u0e41\u0e25\u0e49\u0e27\u0e01\u0e14 Add Card`;
-$('dt').focus();$('dt').scrollIntoView({block:'center',behavior:'smooth'})}
+function dpr(){const el=$('dpk');if(!el)return;
+if(DCD===null){el.innerHTML="<option value=''>\u0e42\u0e2b\u0e25\u0e14 domains.json \u0e44\u0e21\u0e48\u0e44\u0e14\u0e49 \u2014 \u0e1e\u0e34\u0e21\u0e1e\u0e4c\u0e0a\u0e37\u0e48\u0e2d\u0e40\u0e2d\u0e07</option>";return}
+if(!Array.isArray(DCD)||!DCD.length){el.innerHTML="<option value=''>\u0e01\u0e33\u0e25\u0e31\u0e07\u0e42\u0e2b\u0e25\u0e14\u2026</option>";return}
+const d=$('dd').value,mx=$('dlv').checked?(+S.lv||1):10,have=new Set((S.dc||[]).map(c=>[c.n,c.d,+c.lv,+c.rc].join('|')));
+let h=`<option value=''>\u2014 \u0e40\u0e25\u0e37\u0e2d\u0e01\u0e01\u0e32\u0e23\u0e4c\u0e14 ${X(d)} \u2014</option>`,cur=0;
+DCD.forEach((c,i)=>{if(c.d!=d||c.l>mx)return;if(c.l!=cur){if(cur)h+='</optgroup>';cur=c.l;h+=`<optgroup label='Level ${c.l}'>`}
+h+=`<option value='${i}'>${have.has([c.n,c.d,c.l,c.r].join('|'))?'\u2713 ':''}${X(c.n)} \u00b7 \u26a1${c.r} \u00b7 ${X(c.t)}</option>`});
+if(cur)h+='</optgroup>';el.innerHTML=h}
+function dpick(v){if(v==='')return;const c=DCD[+v];$('dn').value=c.n;$('dd').value=c.d;$('dl').value=c.l;$('dr').value=c.r;dty=c.t;
+$('dsel').textContent=`\u0e40\u0e25\u0e37\u0e2d\u0e01: ${c.n} \u00b7 Lv ${c.l} \u00b7 Recall ${c.r} \u00b7 ${c.t} \u2014 \u0e1e\u0e34\u0e21\u0e1e\u0e4c Effect \u0e41\u0e25\u0e49\u0e27\u0e01\u0e14 Add Card`;
+$('dt').focus()}
 function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=lim()){fullDC();return}
 S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,ty:dty,t:g('dt')});
-['dn','dt'].forEach(i=>$(i).value='');dty='';$('dsel').textContent='';$('dt').style.height='';dcr();save()}
+['dn','dt'].forEach(i=>$(i).value='');$('dr').value=0;dty='';$('dsel').textContent='';$('dt').style.height='';dcr();save()}
 function dcr(){const n=nA();
 $('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('');dpr()}
 function dEdit(i){const el=$('dfx'+i);if(el.firstChild&&el.firstChild.tagName=='TEXTAREA'){dcr();return}
@@ -913,6 +915,5 @@ el.innerHTML='<textarea rows="3"></textarea>';const t=el.firstChild;t.value=S.dc
 function dTA(t){const g=()=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};t.addEventListener('input',g);
 t.addEventListener('keydown',e=>{if(e.key!='Enter'||e.shiftKey||e.isComposing)return;const v=t.value,p=t.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,line=v.slice(ls,p);
 if(line.slice(0,2)!='* ')return;e.preventDefault();if(line=='* '){t.setRangeText('',ls,p,'end')}else{t.setRangeText('\n* ',p,p,'end')}t.dispatchEvent(new Event('input'))});g()}
-$('dlf').innerHTML="<option value='lv'>\u2264 \u0e40\u0e25\u0e40\u0e27\u0e25\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23</option><option value='all'>\u0e17\u0e38\u0e01\u0e40\u0e25\u0e40\u0e27\u0e25</option>"+[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value='${n}'>Level ${n}</option>`).join('');
-$('dall').checked=!!S.dall;dTA($('dt'));ddr();dcr();
+$('dall').checked=!!S.dall;$('dr').value=0;dTA($('dt'));ddr();dcr();
 </script></body></html>
