@@ -80,8 +80,13 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card"><h2 id="hsf">Subclass Features</h2><div class="sm" id="sfh"></div><textarea id="sfn" data-p="sfn" rows="4" placeholder="พิมพ์ Feature ของ Subclass ที่เลือก"></textarea></div>
 <div class="card"><h2>Spellcast</h2><button id="scb" style="width:100%" onclick="spcast()"></button><div class="sm" style="margin-top:4px">โหมดทอย (Advantage / Disadvantage ฯลฯ) ตั้งที่หน้า Sheet</div></div>
 <div class="card"><h2>Domain Cards</h2><div id="dcl"></div>
-<div class="g2"><input id="dn" placeholder="Name"><select id="dd" style="display:none"></select><div id="ddc" style="grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap"></div><select id="dl"></select><select id="dr"></select><select id="dk"></select></div>
-<textarea id="dt" rows="3" placeholder="Effect" style="margin-top:6px"></textarea><button onclick="addDC()" style="margin-top:6px">+ Add Card</button></div>
+<div id="ddc" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+<label style="display:flex;gap:6px;align-items:center;margin-top:6px"><input type="checkbox" id="dall" style="width:auto" onchange="S.dall=this.checked;ddr();save()"> แสดงทุก Domain (Multiclass)</label>
+<div class="g2"><input id="dq" placeholder="ค้นหาชื่อการ์ด…" oninput="dpr()"><select id="dlf" onchange="dpr()"></select></div>
+<div id="dpl" style="max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:6px;margin-top:6px"></div>
+<div id="dsel" class="sm" style="margin-top:6px"></div>
+<div class="g2"><input id="dn" placeholder="Name"><select id="dd" style="display:none"></select><select id="dl"></select><select id="dr"></select><select id="dk"></select></div>
+<textarea id="dt" rows="3" placeholder="Effect (กด Enter เพื่อขึ้นบรรทัดใหม่ · พิมพ์ * แล้วเว้นวรรคเพื่อทำ bullet)" style="margin-top:6px"></textarea><button onclick="addDC()" style="margin-top:6px">+ Add Card</button></div>
 <div class="sm">Feature ในหน้านี้เป็นสรุปจากความจำ ควรตรวจกับ SRD และแทนด้วยคำแปลของคุณ</div></div>
 <div id="p3" style="display:none"><div class="card nocl"><h2>Level Up</h2><div class="sm">ติ๊กช่องตามตัวเลือก · HP / Stress max และ Evasion คำนวณให้อัตโนมัติ · Trait / Experience / Domain Card ปรับเองที่หน้าอื่น</div><div id="lul"></div></div></div>
 <div id="p4" style="display:none"><div class="card"><h2>Gold</h2><div id="gld"></div></div><div class="card"><h2>Inventory (20 slots)</h2><div class="g2" id="itl"></div></div></div>
@@ -243,7 +248,7 @@ WC.Primary='var(--pc)';WC.Secondary='var(--sc2)';
 S.lb=S.lb||{};S.ex=S.ex||[];S.an2=S.an2||'Elf';
 $('an2').innerHTML=opts(Object.keys(AN));$('an2').value=S.an2;$('mx').checked=!!S.mx;
 $('dl').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value='${n}'>Level ${n}</option>`).join('');
-$('dr').innerHTML=[0,1,2,3].map(n=>`<option value='${n}'>Recall ${n}</option>`).join('');
+$('dr').innerHTML=[0,1,2,3,4].map(n=>`<option value='${n}'>Recall ${n}</option>`).join('');
 const DK=[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']];
 $('dk').innerHTML=DK.map(([a,b])=>`<option value='${a}'>${b}</option>`).join('');
 $('xd').innerHTML=[4,6,8,10,12,20].map(n=>`<option value='${n}'${n==6?' selected':''}>d${n}</option>`).join('');
@@ -356,7 +361,7 @@ ${Hd('Experience')}${(s.ex||[]).slice(0,nex).map(e=>`<div class='ft'>${X(e.n)||'
 ${Hd('Armor')}<div class='ft'><b>${X(s.ar.n)}</b> \u00b7 ${X(s.ar.ma)}/${X(s.ar.se)} \u00b7 Score ${X(s.ar.sc)}${s.ar.f?'<br>'+X(s.ar.f):''}</div>
 ${Hd('Weapons')}${w.map(x=>`<div class='ft'><b>${X(x.slot)}: ${X(x.n)}</b>${x.on?'':' (\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e16\u0e37\u0e2d)'} \u00b7 ${X(x.rg)} \u00b7 ${pf}${X(x.dice.replace('+d','+'+pf+'d'))}${x.db?' + '+X(x.db):''} (${x.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(x.h)}${x.f?'<br>'+X(x.f):''}</div>`).join('')||'-'}
 ${Hd('Features')}${F(CL[s.cl]&&CL[s.cl][3])}${s.mx?F(A.slice(0,1))+F(B.slice(1,2)):F(A)}${F(CM[s.co])}${s.sfn?`<div class='ft'><b>${X(s.sc)}</b><br>${X(s.sfn)}</div>`:''}
-${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join(''):''}).join('')||'-'}
+${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div class='fx'>${fmt(c.t)}</div></div>`).join(''):''}).join('')||'-'}
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
 ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${X((s.gold||{}).b)} Bags \u00b7 ${X((s.gold||{}).c)} Chest</div>${(s.it||[]).filter(Boolean).map(x=>`<div class='sm'>\u2022 ${X(x)}</div>`).join('')}</div>`}
 function log(h){const d=document.createElement('div');d.innerHTML=h;$('log').prepend(d);while($('log').children.length>10)$('log').lastChild.remove();
@@ -651,7 +656,7 @@ ${Hd('Experience')}${(s.ex||[]).slice(0,nex).map(e=>`<div class='ft'>${X(e.n)||'
 ${Hd('Armor')}<div class='ft'><b>${X(s.ar.n)}</b> \u00b7 ${X(s.ar.ma)}/${X(s.ar.se)} \u00b7 Score ${X(s.ar.sc)}${s.ar.f?'<br>'+X(s.ar.f):''}</div>
 ${Hd('Weapons')}${w.map(x=>`<div class='ft'><b>${X(x.slot)}: ${X(x.n)}</b>${x.on?'':' (\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e16\u0e37\u0e2d)'} \u00b7 ${X(x.rg)} \u00b7 ${pf}${X(x.dice.replace('+d','+'+pf+'d'))}${x.db?' + '+X(x.db):''} (${x.dt=='mag'?'Magic':'Physical'}) \u00b7 ${X(x.h)}${x.f?'<br>'+X(x.f):''}</div>`).join('')||'-'}
 ${Hd('Features (\u0e43\u0e0a\u0e49\u0e44\u0e14\u0e49\u0e15\u0e2d\u0e19\u0e19\u0e35\u0e49)')}${fl.map(f=>{const u=f.u&&(s.ft||{})[f.n]&&s.ft[f.n][0];return `<div class='ft'><b>${X(f.n)}</b>${u?" <span class='sm'>(\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27)</span>":''}<div class='fx'>${fmt(f.t)}${f.xt&&sp>=2?'\n'+fmt(f.xt):''}</div>${f.wc?`<div class='sm'>NPC: ${X(s.wcn||'-')} \u2014 ${X((f.opts||[])[(s.wco||0)-1]||'-')}</div>`:''}</div>`}).join('')||'-'}${s.sfn?`<div class='ft'><b>${X(s.sc)}</b><br>${X(s.sfn)}</div>`:''}
-${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'>${dbadge(c.d)} <b>${X(c.n)}</b> <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><br>${X(c.t)}</div>`).join(''):''}).join('')||'-'}
+${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']].map(([k,n])=>{const l=(s.dc||[]).filter(c=>(c.k||'A')==k);return l.length?`<div class='sm'><b>${n}</b></div>`+l.map(c=>`<div class='ft'>${dbadge(c.d)} <b>${X(c.n)}</b> <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div class='fx'>${fmt(c.t)}</div></div>`).join(''):''}).join('')||'-'}
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
 ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${X((s.gold||{}).b)} Bags \u00b7 ${X((s.gold||{}).c)} Chest</div>${(s.it||[]).filter(Boolean).map(x=>`<div class='sm'>\u2022 ${X(x)}</div>`).join('')}</div>`}
 const OPT_TC=[['sev','+4 Severe Threshold'],['agi','+1 AGILITY'],['str','+1 STRENGTH'],['fin','+1 FINESSE'],['ins','+1 INSTINCT'],['pre','+1 PRESENCE'],['kno','+1 KNOWLEDGE'],['pf','+1 Proficiency'],['ev','+2 Evasion']];
@@ -881,4 +886,33 @@ function stFull_hp(){return S.c.hp[1]>0&&S.c.hp[0]>=S.c.hp[1]}
 {const r3=rst;rst=function(l){S.fo=0;S.stn='';S.hn=false;r3(l);if($('stmo'))stR()}}
 
 tabs();dcr();feats();rw();modes();calc();
+
+/* ===== Domain Card picker (domains.json) ===== */
+var DCD=[],dty='',ALLD=['Arcana','Blade','Blood','Bone','Codex','Dread','Edge','Grace','Midnight','Sage','Splendor','Valor'];
+DCL.Blood=['#8B0000','#fff'];
+fetch('domains.json').then(r=>r.json()).then(a=>{DCD=a;dpr()}).catch(()=>{DCD=null;dpr()});
+function ddr(){const s=$('dd'),v=s.value,c=CL[S.cl],base=c?c[2].split(' \u00b7 '):[],L=S.dall?ALLD:base;
+if(L.length){s.innerHTML=opts(L);s.value=L.includes(v)?v:L[0]}
+$('ddc').innerHTML=[...s.options].map(o=>o.value).map(v=>{const c=DCL[v]||['rgba(136,136,136,.35)','inherit'];return `<button onclick="ddp('${v}')" style="background:${c[0]};color:${c[1]};border:3px solid ${s.value==v?'var(--fg)':'transparent'};border-radius:10px;padding:5px 14px;font-weight:700">${X(v)}</button>`}).join('');dpr()}
+function dpr(){const el=$('dpl');if(!el)return;
+if(DCD===null){el.innerHTML="<div class='sm' style='padding:8px'>\u0e42\u0e2b\u0e25\u0e14 domains.json \u0e44\u0e21\u0e48\u0e44\u0e14\u0e49 \u2014 \u0e1e\u0e34\u0e21\u0e1e\u0e4c\u0e0a\u0e37\u0e48\u0e2d\u0e01\u0e32\u0e23\u0e4c\u0e14\u0e40\u0e2d\u0e07\u0e14\u0e49\u0e32\u0e19\u0e25\u0e48\u0e32\u0e07\u0e44\u0e14\u0e49</div>";return}
+const d=$('dd').value,q=($('dq').value||'').toLowerCase().trim(),f=$('dlf').value||'lv',
+have=new Set(S.dc.map(c=>[c.n,c.d,c.lv,c.rc].join('|')));
+const L=DCD.map((c,i)=>[c,i]).filter(([c])=>c.d==d&&(f=='lv'?c.l<=(+S.lv||1):f=='all'?true:c.l==+f)&&(!q||c.n.toLowerCase().includes(q)));
+el.innerHTML=L.map(([c,i])=>`<div onclick="dpick(${i})" style="cursor:pointer;padding:6px 8px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center${have.has([c.n,c.d,c.l,c.r].join('|'))?';opacity:.5':''}"><b style="flex:1">${X(c.n)}</b><span class="sm">Lv ${c.l} \u00b7 \u26a1${c.r} \u00b7 ${X(c.t)}</span>${have.has([c.n,c.d,c.l,c.r].join('|'))?'<span>\u2713</span>':''}</div>`).join('')||"<div class='sm' style='padding:8px'>\u0e44\u0e21\u0e48\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e4c\u0e14</div>"}
+function dpick(i){const c=DCD[i];$('dn').value=c.n;$('dd').value=c.d;$('dl').value=c.l;$('dr').value=c.r;dty=c.t;
+$('dsel').textContent=`\u0e40\u0e25\u0e37\u0e2d\u0e01: ${c.n} \u00b7 ${c.d} \u00b7 Lv ${c.l} \u00b7 Recall ${c.r} \u00b7 ${c.t} \u2014 \u0e1e\u0e34\u0e21\u0e1e\u0e4c Effect \u0e41\u0e25\u0e49\u0e27\u0e01\u0e14 Add Card`;
+$('dt').focus();$('dt').scrollIntoView({block:'center',behavior:'smooth'})}
+function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=lim()){fullDC();return}
+S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,ty:dty,t:g('dt')});
+['dn','dt'].forEach(i=>$(i).value='');dty='';$('dsel').textContent='';$('dt').style.height='';dcr();save()}
+function dcr(){const n=nA();
+$('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('');dpr()}
+function dEdit(i){const el=$('dfx'+i);if(el.firstChild&&el.firstChild.tagName=='TEXTAREA'){dcr();return}
+el.innerHTML='<textarea rows="3"></textarea>';const t=el.firstChild;t.value=S.dc[i].t||'';dTA(t);t.addEventListener('input',()=>{S.dc[i].t=t.value;save()});t.focus()}
+function dTA(t){const g=()=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};t.addEventListener('input',g);
+t.addEventListener('keydown',e=>{if(e.key!='Enter'||e.shiftKey||e.isComposing)return;const v=t.value,p=t.selectionStart,ls=v.lastIndexOf('\n',p-1)+1,line=v.slice(ls,p);
+if(line.slice(0,2)!='* ')return;e.preventDefault();if(line=='* '){t.setRangeText('',ls,p,'end')}else{t.setRangeText('\n* ',p,p,'end')}t.dispatchEvent(new Event('input'))});g()}
+$('dlf').innerHTML="<option value='lv'>\u2264 \u0e40\u0e25\u0e40\u0e27\u0e25\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23</option><option value='all'>\u0e17\u0e38\u0e01\u0e40\u0e25\u0e40\u0e27\u0e25</option>"+[1,2,3,4,5,6,7,8,9,10].map(n=>`<option value='${n}'>Level ${n}</option>`).join('');
+$('dall').checked=!!S.dall;dTA($('dt'));ddr();dcr();
 </script></body></html>
