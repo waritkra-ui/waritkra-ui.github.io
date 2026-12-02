@@ -157,7 +157,7 @@ function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> 
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
 $("fcl").innerHTML=`<div class="sm">Domains: ${dbs(c[2])}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
 function calc(){exr();stw();stauto();bfchk();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf')+dru(S).pf;$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
-$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev')+(fsum(S,'cs')>0&&S.c.hope[0]>=2?S.pf:0)+dru(S).ev;
+$("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev')+(fsum(S,'cs')>0&&S.c.hope[0]>=2?S.pf:0)+dru(S).ev+brw(S).ev;
 thr();
 S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
@@ -456,14 +456,19 @@ function atk(i){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0)+(w.k=='spell
 async function dmg(i){const w=S.w[i],st=wst(w),tg=w.tg||{};let pp=(fsum(S,'rp')>0&&S.rp)?1:0,pd=0,dd=0;const nt=[];
 (w.cd||[]).forEach(c=>{if(tg[c.id]&&(c.own||w.slot=='Primary')){pp+=c.pp||0;pd+=c.pd||0;dd=c.dd||dd;nt.push(c.l.split(':')[0])}});
 if(w.slot=='Primary')secs().forEach(x=>(x.cd||[]).forEach(c=>{if((x.tg||{})[c.id]&&!c.own){pp+=c.pp||0;pd+=c.pd||0;nt.push(c.l.split(':')[0])}}));
-const tk=st.dice.split('+'),s1=dd||+tk[0].slice(1),cnt=S.pf+pp,rows=[['Damage',s1,cnt]];if(tk[1])rows.push(['Damage2',+tk[1].slice(1),cnt]);
+const tk=st.dice.split('+'),s1=dd||+tk[0].slice(1),s2=tk[1]?+tk[1].slice(1):0,cnt=S.pf+pp+(brHon()?1:0),rows=[['Damage',s1,cnt]];if(tk[1])rows.push(['Damage2',+tk[1].slice(1),cnt]);
 const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A&&A.slice();let sum=R.Damage;
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
 if(w.sc)A=A.map(v=>v==1?w.sc:v);if(fsum(S,'sr')>0&&(st.rg=='Melee'||st.rg=='Very Close')){const c={};A.forEach(v=>c[v]=(c[v]||0)+1);A=A.map(v=>c[v]>1?v*2:v)}sum=A.reduce((a,b)=>a+b,0)}
-const d2=R.Damage2||0,ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+st.db+dm+pd+ctb,
+let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];let xtra=0,xs=0;
+if(brB(S)&&(S.stn=='Exacting'||S.stn=='Aggressive')){
+if(!A||(tk[1]&&!B2))bnt.push('ไม่มีรายละเอียดลูกเต๋า ข้ามผล '+S.stn);
+else if(S.stn=='Exacting'){let c=0;A=A.map(v=>v==1?(c++,s1):v);if(B2)B2=B2.map(v=>v==1?(c++,s2):v);if(c)bnt.push('Exacting: 1→max ×'+c);sum=A.reduce((a,b)=>a+b,0)}
+else{xs=s2||s1;const xv=(await rollRows([['X',xs,1]])).X,P=[...A.map(v=>({v,t:1})),...(B2||[]).map(v=>({v,t:2})),{v:xv,t:3}],mi=P.reduce((m,x,k)=>x.v<P[m].v?k:m,0),dr=P.splice(mi,1)[0];A=P.filter(x=>x.t==1).map(x=>x.v);if(B2)B2=P.filter(x=>x.t==2).map(x=>x.v);xtra=P.filter(x=>x.t==3).reduce((a,x)=>a+x.v,0);sum=A.reduce((a,b)=>a+b,0);bnt.push('ตัดลูกต่ำสุด '+dr.v)}}
+const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+st.db+dm+pd+ctb,
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
-log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${d2}`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
+log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${b0&&B2&&b0.join()!=B2.join()?'['+b0.join(', ')+'] → ['+B2.join(', ')+'] = ':''}${d2}`:''}${xtra?` + ${xtra} (Aggressive +d${xs})`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} ${bnt.length?'('+bnt.join(' · ')+')':''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
 if(w.n){const st=wst(w),au=autoTxt(w);
 b=(w.tsel&&!(w.k=='spell'&&sct())?`<div class='row'><b style='min-width:78px'>Trait</b><select onchange='W2(${i},"kk",this.value)'>${T.map(t=>`<option value='${t[0]}'${t[0]==(w.kk||'str')?' selected':''}>${t[1]}</option>`).join('')}</select></div>`:'')
@@ -629,7 +634,7 @@ return h+'</div>'}
 function view(s){const Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
 tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf')+dru(s).pf,w=(s.w||[]).filter(x=>x.n),
-ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0)+dru(s).ev,
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0)+dru(s).ev+brw(s).ev,
 ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+trs(s,k)+(dru(s).tr[k]||0)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
 C=k=>s.c[k][0]+'/'+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 tM=(+s.ar.ma||0)+s.lv+wx(s,'th')+aex(s),tS=(+s.ar.se||0)+s.lv+wx(s,'th')+wx(s,'se')+fsum(s,'se')+4*trs(s,'sev')+aex(s),sp=cn('sc'),cd=FD[s.cl],sd=cd&&cd.s&&cd.s[s.sc],
@@ -687,7 +692,7 @@ function stauto(){if(!Object.keys(FD).length)return;const t=fsum(S,'st'),h=fsum(
 if(t!=S.stA){S.c.st[1]=Math.max(1,Math.min(12,S.c.st[1]+t-S.stA));S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);S.stA=t}
 if(h!=S.hpA){S.c.hp[1]=Math.max(1,Math.min(12,S.c.hp[1]+h-S.hpA));S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.hpA=h}}
 function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);lur();feats();calc()}
-function atk(i,fm){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0)+(w.k=='spell'?(S.ar.sp||0):0);if(w.slot=='Primary')secs().forEach(x=>m+=+x.pa||0);duo(st.k,w.n+(fm?' Attack of Opportunity':' Attack'),m,fm)}
+function atk(i,fm){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0)+(w.k=='spell'?(S.ar.sp||0):0)+brw(S).atk;if(w.slot=='Primary')secs().forEach(x=>m+=+x.pa||0);duo(st.k,w.n+(fm?' Attack of Opportunity':' Attack'),m,fm)}
 function aoo(){const i=S.w.findIndex(w=>w.slot=='Primary'&&w.n);if(i<0){modal('\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e2d\u0e32\u0e27\u0e38\u0e18\u0e2b\u0e25\u0e31\u0e01 (Primary)');return}atk(i,'r')}
 function fyc(){return Math.max(1,fmax(S,'fy'))}
 async function fyf(){const n=fyc(),R=await rollRows([['FearDie',10,n]]);log(`Face Your Fear: ${n}d10 [${(R.FearDie_a||[R.FearDie]).join(', ')}] = <b>${R.FearDie}</b> magic`)}
@@ -801,5 +806,79 @@ if(e.t=='Earth')x+=`<div class='row' style='margin-top:6px'><span class='sm'>HP 
 if(f.btn=='regen')x+=B('regen()','ทอย Regeneration (1d4)');if(f.btn=='wprot')x+=B('wprot()',"ทอย Warden's Protection (1d4)");
 return x?h.slice(0,-6)+x+'</div>':h}}
 {const r2=rst;rst=function(l){if(l>=1&&S.el&&S.el.on){S.el.on=false;S.aura=false}r2(l)}}
+/* ===== Brawler: Combo / Focus / Stance Fighter ===== */
+const FOMAX=10,SNC=[[1, "Favored", "ได้เปรียบเป็นพิเศษ", "ได้รับโบนัสให้กับผลทอยความเสียหาย (Damage Rolls) เท่ากับค่าคุณสมบัติ (Trait) ที่คุณเลือก"], [1, "Invigorating", "เติมพลัง", "เมื่อโจมตีสำเร็จ ให้ทอย d4 หากได้ผลเป็น 4 คุณจะได้รับ Focus 1 แต้ม"], [1, "Quick", "รวดเร็ว", "เมื่อคุณโจมตี คุณสามารถ ใช้ Focus 1 แต้ม หรือ ทำเครื่องหมาย Stress 1 แต้ม เพื่อเลือกสิ่งมีชีวิตอีกหนึ่งตัวที่อยู่ในระยะโจมตี เป็นเป้าหมายเพิ่มเติมของการโจมตีครั้งนั้น"], [1, "Reliable", "แม่นยำเชื่อถือได้", "ได้รับโบนัส +1 ให้กับผลทอยโจมตี (Attack Rolls)"], [2, "Aggressive", "ดุดัน", "ลดค่า Evasion ของคุณลง 1 แต้ม เมื่อโจมตีสำเร็จ ให้ทอยลูกเต๋าความเสียหาย (Damage Die) เพิ่มอีก 1 ลูก แล้วทิ้งผลทอยที่ต่ำที่สุด"], [2, "Anchored", "มั่นคงดุจศิลา", "เพิ่มค่า Damage Thresholds ของคุณขึ้น 2 แต้ม ขณะที่อยู่ในกระบวนท่านี้ คุณจะไม่สามารถถูกเคลื่อนย้ายตำแหน่งโดยขัดต่อเจตจำนงของคุณได้"], [2, "Defensive", "ตั้งรับ", "การทอยโจมตีที่มุ่งเป้าใส่คุณจากระยะ Melee จะได้รับ Disadvantage เว้นแต่ผู้โจมตีจะทำเครื่องหมาย Stress 1 แต้ม เพื่อยกเลิก Disadvantage ดังกล่าว"], [2, "Otherworldly", "เหนือสามัญ", "เมื่อโจมตีสำเร็จ คุณสามารถเลือกสร้างความเสียหายได้ทั้งแบบ กายภาพ (Physical) หรือ เวทมนตร์ (Magic)"], [3, "Grappling", "จับล็อก", "เมื่อโจมตีสำเร็จในระยะ Melee คุณสามารถ ใช้ Focus 1 แต้ม หรือ ทำเครื่องหมาย Stress 1 แต้ม เพื่อเลือกทำอย่างใดอย่างหนึ่งต่อไปนี้\n* ทำให้เป้าหมายติดสถานะ Restrained เป็นการชั่วคราว\n* ขว้างเป้าหมายออกไปได้ไกลสุดในระยะ Close"], [3, "Scary", "น่าสะพรึงกลัว", "เมื่อโจมตีสำเร็จ เป้าหมายต้องทำเครื่องหมาย Stress 1 แต้ม"], [3, "Stable", "มั่นคง", "คุณสามารถ ใช้ Focus 1 แต้ม แทนการใช้ช่องเกราะ (Armor Slot) เพื่อลดความเสียหายได้"], [3, "Vigilant", "ตื่นตัวระแวดระวัง", "เมื่อคุณตกเป็นเป้าหมายของการโจมตี คุณสามารถ ทำเครื่องหมาย Stress 1 แต้ม เพื่อรับโบนัส d6 ให้กับค่า Evasion สำหรับการโจมตีครั้งนั้น"], [4, "Crushing", "บดขยี้", "เมื่อคุณสร้างความเสียหายระดับ Severe คุณสามารถ ใช้ Hope 1 แต้ม เพื่อบังคับให้เป้าหมายทำเครื่องหมาย Hit Point เพิ่มอีก 1 แต้ม"], [4, "Exacting", "แม่นยำถึงที่สุด", "เมื่อคุณทอยได้ผล 1 บนลูกเต๋าความเสียหาย (Damage Die) คุณสามารถนับผลนั้นเป็น ค่าสูงสุดของลูกเต๋าลูกนั้น แทนได้"], [4, "Honed", "ลับคม", "ใช้ Focus 1 แต้ม ก่อนทอยโจมตี (Attack Roll) เพื่อรับโบนัส +1 Proficiency สำหรับการโจมตีครั้งนั้น"], [4, "Isolating", "ตัดขาดจากพวกพ้อง", "คุณได้รับ Advantage ในการทอยโจมตี (Attack Rolls) เมื่อไม่มีสิ่งมีชีวิตอื่นอยู่ในระยะ Very Close จากตัวคุณหรือจากเป้าหมายของคุณ"]],brB=s=>s.cl=='Brawler';
+S.fo=+S.fo||0;S.stl=Array.isArray(S.stl)?S.stl:[];while(S.stl.length<11)S.stl.push('');S.stn=S.stn||'';S.hn=!!S.hn;
+function brw(s){const o={ev:0,th:0,atk:0};if(!brB(s)||!s.stn)return o;if(s.stn=='Reliable')o.atk=1;if(s.stn=='Aggressive')o.ev=-1;if(s.stn=='Anchored')o.th=2;return o}
+function brHon(){return brB(S)&&S.stn=='Honed'&&!!S.hn}
+function brR(c){if($('stmo'))stR();feats();if(c)calc();else save()}
+const cbD=()=>'d'+ND[Math.min(ND.length-1,ND.indexOf(4)+bn('cb'))];
+const stAl=()=>Math.min(11,S.lv+1),stFull=()=>S.c.st[1]>0&&S.c.st[0]>=S.c.st[1];
+const foBar=()=>`<div class='row' style='margin-top:6px'><b style='min-width:60px'>Focus</b><button class='s' onclick='foAdj(-1)'>−</button><span class='v'>${S.fo||0} / ${FOMAX}</span><button class='s' onclick='foAdj(1)'>+</button></div>`;
+function foAdj(d){S.fo=Math.max(0,Math.min(FOMAX,(+S.fo||0)+d));brR()}
+async function foRoll(){if((S.ft['Focus']||[])[0]){modal(`ใช้ Focus ในการพักนี้แล้ว<br><span class='sm'>เอาติ๊ก "ใช้แล้ว" ออกก่อน ถ้าต้องการทอยใหม่</span>`);return}
+const n=Math.max(0,eff('ins')),R=n?await rollRows([['Focus',6,n]]):{Focus:0,Focus_a:[]},a=R.Focus_a&&R.Focus_a.length?R.Focus_a:(n?[R.Focus]:[]),v=Math.min(FOMAX,a.length?Math.max(...a):0);
+S.fo=v;S.ft['Focus']=[true];S.ftu['Focus']='Rest';log(`Focus: ${n}d6 [${a.join(', ')}] → เลือกสูงสุด <b>${v}</b> (Focus = ${v})`);brR()}
+function cbStart(){const fl=fsum(S,'fls')>0,cs=!stFull(),cf=(S.fo||0)>=1;
+if(fl&&cs&&cf){modal(`<b>เริ่ม Combo Strike (${cbD()})</b><div class='sm'>เลือกค่าใช้จ่าย (Flow State)</div>`,`<button onclick="cbRun('s')">Mark Stress 1</button> <button onclick="cbRun('f')">ใช้ Focus 1</button> <button class='o' onclick="$('md').remove()">ยกเลิก</button>`);return}
+if(cs)return cbRun('s');if(fl&&cf)return cbRun('f');
+modal(fl?'Stress เต็มและไม่มี Focus — เริ่ม Combo ไม่ได้':'Stress เต็ม — Mark Stress เพื่อเริ่ม Combo ไม่ได้')}
+async function cbRun(how){const m=$('md');if(m)m.remove();if(how=='f')S.fo=Math.max(0,(S.fo||0)-1);else stm(1);
+const d=+cbD().slice(1),rs=[];let prev=0,g=0;
+while(g++<40){const v=(await rollRows([['Combo',d,1]])).Combo;rs.push(v);if(rs.length>1&&v<prev)break;prev=v}
+const tot=rs.reduce((a,b)=>a+b,0);
+log(`Combo Strike (${how=='f'?'Focus':'Stress'} 1): ${cbD()} [${rs.join(', ')}] = <b>${tot}</b> ความเสียหายเพิ่มเติม`);brR(1)}
+async function fcnRoll(){if((S.fo||0)<1){modal('Focus ไม่พอ (ต้องใช้ 1 แต้ม)');return}S.fo--;brR();duo('ins','Focus Cannon — Instinct Roll',0)}
+async function fcnDmg(){const n=Math.max(1,S.pf),R=await rollRows([['Cannon',20,n]]),a=R.Cannon_a&&R.Cannon_a.length?R.Cannon_a:[R.Cannon];log(`Focus Cannon Damage: ${n}d20 [${a.join(', ')}] + 3 = <b>${a.reduce((x,y)=>x+y,0)+3}</b> magic`)}
+async function invRoll(){const R=await rollRows([['Inv',4,1]]),v=R.Inv;let t=`Invigorating: d4 [${v}]`;if(v==4){S.fo=Math.min(FOMAX,(+S.fo||0)+1);t+=' → <b>Focus +1</b>'}else t+=' → ไม่ได้ Focus';log(t);brR()}
+async function vigRoll(){const R=await rollRows([['Vig',6,1]]);log(`Vigilant: d6 [${R.Vig}] = <b>+${R.Vig}</b> Evasion (เฉพาะการโจมตีนี้)`)}
+function honT(v){if(v){if((S.fo||0)<1){modal('Focus ไม่พอ (ต้องใช้ 1 แต้ม)');brR();return}S.fo--;S.hn=true}else{if(S.hn)S.fo=Math.min(FOMAX,(S.fo||0)+1);S.hn=false}brR()}
+function stPay(how,n){const m=$('md');if(m)m.remove();
+if(how=='f'){if((S.fo||0)<1){modal('Focus ไม่พอ');return}S.fo--}else{if(stFull()){modal('Stress เต็ม — Mark ไม่ได้');return}stm(1)}
+S.stn=n;S.hn=false;brR(1)}
+function stGo(n){if(S.stn==n){S.stn='';S.hn=false;brR(1);return}
+const fl=fsum(S,'fls')>0,cf=(S.fo||0)>=1,cs=!stFull();
+if(fl&&cf&&cs){modal(`<b>เปลี่ยนเข้า ${X(n)}</b><div class='sm'>เลือกค่าใช้จ่าย (Flow State)</div>`,`<button onclick="stPay('f','${n}')">ใช้ Focus 1</button> <button onclick="stPay('s','${n}')">Mark Stress 1</button> <button class='o' onclick="$('md').remove()">ยกเลิก</button>`);return}
+if(cf)return stPay('f',n);if(fl&&cs)return stPay('s',n);
+modal(fl?'Focus หมดและ Stress เต็ม — เปลี่ยนท่าไม่ได้':'Focus ไม่พอ (ต้องใช้ 1 แต้ม)')}
+function stSet(i,v){const old=S.stl[i];S.stl[i]=v;if(old&&S.stn==old&&old!=v){S.stn='';S.hn=false}brR(1)}
+function stEnd(){S.stn='';S.hn=false;brR(1)}
+function stAct(){const B=(f,l)=>`<button style='margin-top:6px;margin-right:4px' onclick='${f}'>${l}</button>`,N=t=>`<div class='sm' style='margin-top:6px'>${t}</div>`;
+switch(S.stn){
+case 'Invigorating':return B('invRoll()','ทอย 1d4 (ได้ 4 → Focus +1)');
+case 'Vigilant':return B('vigRoll()','ทอย 1d6 (โบนัส Evasion)');
+case 'Honed':return `<label style='display:block;margin-top:6px'><input type='checkbox' style='width:auto' ${S.hn?'checked':''} onchange='honT(this.checked)'> ใช้ Honed (หัก Focus 1) → +1 Proficiency <span class='sm'>(ติ๊กหายหลังทอยดาเมจ)</span></label>`;
+case 'Reliable':return N('+1 Attack Roll (อัตโนมัติ)');
+case 'Aggressive':return N('−1 Evasion · ดาเมจเพิ่ม 1 ลูก ตัดต่ำสุด (อัตโนมัติ)');
+case 'Anchored':return N('+2 Damage Thresholds (อัตโนมัติ)');
+case 'Exacting':return N('ลูกเต๋าดาเมจที่ออก 1 → ค่าสูงสุดของลูกนั้น (อัตโนมัติ)');
+}return ''}
+function stCur(){if(!S.stn)return `<div class='sm' style='margin-top:6px'>กระบวนท่าที่ใช้อยู่: — ไม่มี —</div>`;
+const t=SNC.find(x=>x[1]==S.stn);return `<div class='ft' style='margin-top:6px;border-color:var(--ac)'><b>● ${X(S.stn)}</b> <span class='sm'>${X(t[2])}</span><div class='fx'>${fmt(t[3])}</div>${stAct()}</div>`}
+function stOpen(){let o=$('stmo');if(!o){o=document.createElement('div');o.id='stmo';o.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:46;overflow:auto;padding:10px;box-sizing:border-box';document.body.appendChild(o)}stR()}
+function stClose(){const o=$('stmo');if(o)o.remove()}
+function stR(){const o=$('stmo');if(!o)return;const al=stAl(),tier=tierOf(S),have=S.stl.slice(0,al);
+o.innerHTML=`<div class='row'><b style='flex:1'>Stance Fighter</b><button class='o' onclick='stEnd()' ${S.stn?'':'disabled'}>จบฉาก / ออกจากท่า</button><button class='o' onclick='stClose()'>ปิด</button></div>`
++foBar()
++`<div class='sm'>Focus เหลือ <b>${S.fo||0}</b> · กำลังใช้: <b>${S.stn?X(S.stn):'— ไม่มี —'}</b> · เรียนแล้ว ${have.filter(Boolean).length} / ${al}</div>`
++stCur()
++`<h2 style='margin-top:10px'>กระบวนท่าที่เรียน</h2>`
++Array.from({length:11},(_,i)=>{
+if(i>=al)return `<div class='ft sm' style='opacity:.5'>แถว ${i+1} 🔒 ปลดล็อกที่เลเวล ${Math.max(1,i)}</div>`;
+const v=S.stl[i]||'',on=!!v&&S.stn==v,t=SNC.find(x=>x[1]==v);
+const gr=[1,2,3,4].filter(k=>k<=tier).map(k=>`<optgroup label='Tier ${k}'>`+SNC.filter(x=>x[0]==k&&(x[1]==v||!have.some((n,j)=>j!=i&&n==x[1]))).map(x=>`<option value='${x[1]}'${x[1]==v?' selected':''}>${x[1]} (${x[2]})</option>`).join('')+`</optgroup>`).join('');
+return `<div class='ft' style='border-color:${on?'var(--ac)':'var(--line)'}'><div class='row'><button class='${on?'':'o'}' style='min-width:96px' ${v?'':'disabled'} onclick="stGo('${v}')">${on?'● กำลังใช้':'ใช้ท่านี้'}</button><select style='flex:1;width:auto;min-width:0' onchange='stSet(${i},this.value)'><option value=''>— เลือกกระบวนท่า (${i+1}) —</option>${gr}</select></div>${t?`<div class='sm'><b>${X(t[1])}</b> · ${X(t[2])} · Tier ${t[0]}</div><div class='fx'>${fmt(t[3])}</div>`:''}</div>`}).join('')}
+{const fh3=fh;fh=function(f,lock){const h=fh3(f,lock);if(!f||lock)return h;let x='';
+if(f.cmb)x+=`<div class='sm' style='margin-top:6px'><b>Combo Die ปัจจุบัน: ${cbD()}</b></div>`+BT('cbStart()',`เริ่ม Combo Strike (${cbD()}) — Mark Stress 1`);
+if(f.fcs)x+=foBar()+BT('foRoll()','ทอย Focus (d6 × Instinct เลือกสูงสุด)');
+if(f.stf)x+=`<div class='sm' style='margin-top:6px'>Focus ${S.fo||0}/${FOMAX} · เรียนแล้ว ${S.stl.slice(0,stAl()).filter(Boolean).length} / ${stAl()}</div>`+stCur()+BT('stOpen()','เปิดแผ่น Stance Fighter');
+if(f.fcn)x+=BT('fcnRoll()','ทอย Instinct Roll (ใช้ Focus 1)')+' '+BT('fcnDmg()',`ทอยดาเมจ ${Math.max(1,S.pf)}d20+3 (Magic)`);
+return x?h.slice(0,-6)+x+'</div>':h}}
+{const a1=aex;aex=function(s){return a1(s)+brw(s).th}}
+{const d1=dmg;dmg=async function(i){const u=brHon();await d1(i);if(u){S.hn=false;brR()}}}
+{const m1=mark;mark=function(n){const had=brB(S)&&S.stn;m1(n);if(had&&(n>=3||stFull_hp())){S.stn='';S.hn=false;modal('กระบวนท่าสิ้นสุด<br><span class="sm">ได้รับ Severe Damage / ทำเครื่องหมาย HP ช่องสุดท้าย</span>');brR(1)}}}
+function stFull_hp(){return S.c.hp[1]>0&&S.c.hp[0]>=S.c.hp[1]}
+{const r3=rst;rst=function(l){S.fo=0;S.stn='';S.hn=false;r3(l);if($('stmo'))stR()}}
+
 tabs();dcr();feats();rw();modes();calc();
 </script></body></html>
