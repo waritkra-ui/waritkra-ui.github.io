@@ -310,7 +310,10 @@ function TP(k,i,v){S.tm[k]=S.tm[k]||['',''];S.tm[k][i]=v;lur();calc()}
 function TC(s){S.tcl[s]=!S.tcl[s];lur();save()}
 function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];
 S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));lur();calc()}
-function LBc(k,j,v){const o=k.split('_')[1];if(v&&wt(o)==2){modal(`ตัวเลือกนี้นับเป็น <b>2 Marks</b> นะ`,`<button onclick="$('md').remove();LB('${k}',${j},true)">ยืนยัน</button> <button class='o' onclick="$('md').remove();lur()">ยกเลิก</button>`);return}LB(k,j,v)}
+function LBc(k,j,v){const o=k.split('_')[1];
+if(v){const s=+k.split('_')[0],t=LT2.find(x=>x[0]==s);if(t){const earn=2*Math.max(0,Math.min(S.lv,t[1])-s+1);let u=0;Object.entries(S.lb).forEach(([kk,a])=>{const p=kk.split('_');if(+p[0]==s)u+=a.filter(Boolean).length*wt(p[1])});
+if(u+wt(o)>earn){modal(`⚠ <b>Marks ของ ${t[2]} ไม่พอ</b><br>ใช้ไปแล้ว ${u} / ${earn} Marks<br>ตัวเลือกนี้ต้องใช้ ${wt(o)} Mark(s) จึงเลือกเพิ่มไม่ได้<br><span class='sm'>ยกเลิกตัวเลือกอื่นก่อน หรือเพิ่มเลเวล</span>`);lur();return}}}
+if(v&&wt(o)==2){modal(`ตัวเลือกนี้นับเป็น <b>2 Marks</b> นะ`,`<button onclick="$('md').remove();LB('${k}',${j},true)">ยืนยัน</button> <button class='o' onclick="$('md').remove();lur()">ยกเลิก</button>`);return}LB(k,j,v)}
 function lur(){let tu=0,te=0,h='';
 LT2.forEach(([s,e,t,r,tx],ti)=>{const earn=2*Math.max(0,Math.min(S.lv,e)-s+1),lock=S.lv<s;let u=0;
 const rows=OP2.filter(o=>o[3]<=ti).map(([o,x,n])=>{const k=s+'_'+o,a=S.lb[k]=(S.lb[k]||[]).slice(0,n);while(a.length<n)a.push(0);u+=a.filter(Boolean).length*wt(o);
@@ -388,11 +391,11 @@ if(ok)fin(o);else{log('Dice+ summary: '+X(sm||JSON.stringify(m).slice(0,200)));f
 u2=OBR.broadcast.onMessage(SRC+'/roll-error',e=>{if(e.data&&e.data.rollId===id)fin(loc())});
 to=setTimeout(()=>fin(loc()),20000);
 OBR.broadcast.sendMessage('dice-plus/roll-request',{rollId:id,playerId:ME,playerName:S.name||'Player',rollTarget:'everyone',diceNotation:nt,showResults:false,timestamp:Date.now(),source:SRC},{destination:'LOCAL'})})}
-async function duo(k,label,mod,fm){mod=mod||0;const c=M=='c',em=fm||(c?$('cm').value:M),hd=c?+$('hd').value:12,fd=c?+$('fd').value:12,xn=c?+$('xd').value:6,
+async function duo(k,label,mod,fm,dc){mod=mod||0;const c=M=='c',em=fm||(c?$('cm').value:M),hd=c?+$('hd').value:12,fd=c?+$('fd').value:12,xn=c?+$('xd').value:6,
 ad=em=='a'?1:em=='d'?-1:0,b=+$('bonus').value||0,t=eff(k),rows=[['Hope',hd],['Fear',fd]];if(ad)rows.push(['Adv',xn]);
 const R=await rollRows(rows),H=R.Hope,F=R.Fear,x=ad?ad*R.Adv:0,xs=ad>0?` + Adv ${x}`:ad<0?` \u2212 Dis ${-x}`:'';
 const spx=fsum(S,'spt')>0&&+S.spn>0&&(H==+S.spn||F==+S.spn),tot=H+F+t+mod+b+x,res=em=='r'?'Reaction':H==F?'Critical Success':H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
-log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b>${tot}</b> ${res}${spx?' (Strange Patterns)':''}`)}
+log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b>${tot}</b> ${dc&&H!=F?(tot>=dc?'Success with ':'Failure with '):''}${res}${dc?` (DC ${dc})`:''}${spx?' (Strange Patterns)':''}`)}
 async function dmg(i){const w=S.w[i],m=(w.dice||'d8').match(/d(\d+)/),s=m?+m[1]:8,n=S.pf,R=await rollRows([['Damage',s,n]]),tot=R.Damage+(+w.db||0);
 log(`${w.n||'Weapon'} Damage: ${n}d${s} = ${R.Damage}${w.db?` + ${w.db}`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':'physical'}`)}
 const sT=(id,v)=>{const e=$(id);if(e)e.textContent=v},sH=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
@@ -409,7 +412,7 @@ function chData(id){try{return JSON.parse(localStorage.getItem('dh3_c_'+id))||{}
 function pkUI(){pk.style.display='block';pk.innerHTML=`<h2 style='font-size:16px'>Characters</h2>`+IDX.list.map(c=>{const d=c.id==IDX.cur?S:chData(c.id);
 return `<div class='card'><b>${X(d.name||c.name||'\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23\u0e44\u0e21\u0e48\u0e21\u0e35\u0e0a\u0e37\u0e48\u0e2d')}</b>${c.id==IDX.cur?" <span class='sm'>(\u0e25\u0e48\u0e32\u0e2a\u0e38\u0e14)</span>":''}<div class='sm'>${X(d.cl||'-')}${d.sc?' ('+X(d.sc)+')':''} \u00b7 Lv ${X(d.lv||1)} \u00b7 ${X(d.an||'-')}</div><div class='row'><button onclick="pkGo('${c.id}')">\u0e40\u0e25\u0e48\u0e19\u0e15\u0e31\u0e27\u0e19\u0e35\u0e49</button><button class='o' onclick="pkDel('${c.id}')">\u0e25\u0e1a</button></div></div>`}).join('')+`<button onclick='pkNew()'>+ \u0e2a\u0e23\u0e49\u0e32\u0e07\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23\u0e43\u0e2b\u0e21\u0e48</button>`}
 function pkGo(id){IDX.cur=id;try{localStorage.setItem('dh3_idx',JSON.stringify(IDX));sessionStorage.setItem('dh3_skip','1')}catch(e){}location.reload()}
-function pkNew(){const id='c'+Date.now().toString(36);IDX.list.push({id,name:''});pkGo(id)}
+function pkNew(){if(IDX.list.length>=4){modal('สร้างตัวละครได้สูงสุด <b>4 ตัว</b><br>ลบตัวที่ไม่ใช้ก่อนจึงจะสร้างใหม่ได้');return}const id='c'+Date.now().toString(36);IDX.list.push({id,name:''});pkGo(id)}
 function pkDel(id){if(IDX.list.length<2){modal('\u0e15\u0e49\u0e2d\u0e07\u0e40\u0e2b\u0e25\u0e37\u0e2d\u0e2d\u0e22\u0e48\u0e32\u0e07\u0e19\u0e49\u0e2d\u0e22 1 \u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23');return}
 const c=IDX.list.find(x=>x.id==id),n=id==IDX.cur?S.name:chData(id).name;modal(`\u0e25\u0e1a <b>${X(n||c.name||'\u0e15\u0e31\u0e27\u0e25\u0e30\u0e04\u0e23\u0e19\u0e35\u0e49')}</b> \u0e43\u0e0a\u0e48\u0e44\u0e2b\u0e21?<br><span class='sm'>\u0e25\u0e1a\u0e41\u0e25\u0e49\u0e27\u0e01\u0e39\u0e49\u0e04\u0e37\u0e19\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49</span>`,`<button onclick="pkDel2('${id}')">\u0e25\u0e1a</button> <button class='o' onclick="$('md').remove()">\u0e22\u0e01\u0e40\u0e25\u0e34\u0e01</button>`)}
 function pkDel2(id){$('md').remove();const was=id==IDX.cur;IDX.list=IDX.list.filter(x=>x.id!=id);try{localStorage.removeItem('dh3_c_'+id)}catch(e){}
@@ -466,14 +469,14 @@ const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
 if(w.sc)A=A.map(v=>v==1?w.sc:v);if(fsum(S,'sr')>0&&(st.rg=='Melee'||st.rg=='Very Close')){const c={};A.forEach(v=>c[v]=(c[v]||0)+1);A=A.map(v=>c[v]>1?v*2:v)}sum=A.reduce((a,b)=>a+b,0)}
-let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];let xtra=0,xs=0;
+let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];let xtra=0,xs=0,lwv=0;const bd=brw(S).dmg||0;if(S.lw&&brLW())lwv=(await rollRows([['Leech',6,1]])).Leech;
 if(brB(S)&&(S.stn=='Exacting'||S.stn=='Aggressive')){
 if(!A||(tk[1]&&!B2))bnt.push('ไม่มีรายละเอียดลูกเต๋า ข้ามผล '+S.stn);
 else if(S.stn=='Exacting'){let c=0;A=A.map(v=>v==1?(c++,s1):v);if(B2)B2=B2.map(v=>v==1?(c++,s2):v);if(c)bnt.push('Exacting: 1→max ×'+c);sum=A.reduce((a,b)=>a+b,0)}
 else{xs=s2||s1;const xv=(await rollRows([['X',xs,1]])).X,P=[...A.map(v=>({v,t:1})),...(B2||[]).map(v=>({v,t:2})),{v:xv,t:3}],mi=P.reduce((m,x,k)=>x.v<P[m].v?k:m,0),dr=P.splice(mi,1)[0];A=P.filter(x=>x.t==1).map(x=>x.v);if(B2)B2=P.filter(x=>x.t==2).map(x=>x.v);xtra=P.filter(x=>x.t==3).reduce((a,x)=>a+x.v,0);sum=A.reduce((a,b)=>a+b,0);bnt.push('ตัดลูกต่ำสุด '+dr.v)}}
-const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+st.db+dm+pd+ctb,
+const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+lwv+bd+st.db+dm+pd+ctb,
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
-log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${b0&&B2&&b0.join()!=B2.join()?'['+b0.join(', ')+'] → ['+B2.join(', ')+'] = ':''}${d2}`:''}${xtra?` + ${xtra} (Aggressive +d${xs})`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} ${bnt.length?'('+bnt.join(' · ')+')':''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
+log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${b0&&B2&&b0.join()!=B2.join()?'['+b0.join(', ')+'] → ['+B2.join(', ')+'] = ':''}${d2}`:''}${xtra?` + ${xtra} (Aggressive +d${xs})`:''}${lwv?` + ${lwv} (Leech Weed d6)`:''}${bd?` + ${bd} (${brw(S).dn})`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} ${bnt.length?'('+bnt.join(' · ')+')':''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
 if(w.n){const st=wst(w),au=autoTxt(w);
 b=(w.tsel&&!(w.k=='spell'&&sct())?`<div class='row'><b style='min-width:78px'>Trait</b><select onchange='W2(${i},"kk",this.value)'>${T.map(t=>`<option value='${t[0]}'${t[0]==(w.kk||'str')?' selected':''}>${t[1]}</option>`).join('')}</select></div>`:'')
@@ -814,7 +817,12 @@ return x?h.slice(0,-6)+x+'</div>':h}}
 /* ===== Brawler: Combo / Focus / Stance Fighter ===== */
 const FOMAX=10,SNC=[[1, "Favored", "ได้เปรียบเป็นพิเศษ", "ได้รับโบนัสให้กับผลทอยความเสียหาย (Damage Rolls) เท่ากับค่าคุณสมบัติ (Trait) ที่คุณเลือก"], [1, "Invigorating", "เติมพลัง", "เมื่อโจมตีสำเร็จ ให้ทอย d4 หากได้ผลเป็น 4 คุณจะได้รับ Focus 1 แต้ม"], [1, "Quick", "รวดเร็ว", "เมื่อคุณโจมตี คุณสามารถ ใช้ Focus 1 แต้ม หรือ ทำเครื่องหมาย Stress 1 แต้ม เพื่อเลือกสิ่งมีชีวิตอีกหนึ่งตัวที่อยู่ในระยะโจมตี เป็นเป้าหมายเพิ่มเติมของการโจมตีครั้งนั้น"], [1, "Reliable", "แม่นยำเชื่อถือได้", "ได้รับโบนัส +1 ให้กับผลทอยโจมตี (Attack Rolls)"], [2, "Aggressive", "ดุดัน", "ลดค่า Evasion ของคุณลง 1 แต้ม เมื่อโจมตีสำเร็จ ให้ทอยลูกเต๋าความเสียหาย (Damage Die) เพิ่มอีก 1 ลูก แล้วทิ้งผลทอยที่ต่ำที่สุด"], [2, "Anchored", "มั่นคงดุจศิลา", "เพิ่มค่า Damage Thresholds ของคุณขึ้น 2 แต้ม ขณะที่อยู่ในกระบวนท่านี้ คุณจะไม่สามารถถูกเคลื่อนย้ายตำแหน่งโดยขัดต่อเจตจำนงของคุณได้"], [2, "Defensive", "ตั้งรับ", "การทอยโจมตีที่มุ่งเป้าใส่คุณจากระยะ Melee จะได้รับ Disadvantage เว้นแต่ผู้โจมตีจะทำเครื่องหมาย Stress 1 แต้ม เพื่อยกเลิก Disadvantage ดังกล่าว"], [2, "Otherworldly", "เหนือสามัญ", "เมื่อโจมตีสำเร็จ คุณสามารถเลือกสร้างความเสียหายได้ทั้งแบบ กายภาพ (Physical) หรือ เวทมนตร์ (Magic)"], [3, "Grappling", "จับล็อก", "เมื่อโจมตีสำเร็จในระยะ Melee คุณสามารถ ใช้ Focus 1 แต้ม หรือ ทำเครื่องหมาย Stress 1 แต้ม เพื่อเลือกทำอย่างใดอย่างหนึ่งต่อไปนี้\n* ทำให้เป้าหมายติดสถานะ Restrained เป็นการชั่วคราว\n* ขว้างเป้าหมายออกไปได้ไกลสุดในระยะ Close"], [3, "Scary", "น่าสะพรึงกลัว", "เมื่อโจมตีสำเร็จ เป้าหมายต้องทำเครื่องหมาย Stress 1 แต้ม"], [3, "Stable", "มั่นคง", "คุณสามารถ ใช้ Focus 1 แต้ม แทนการใช้ช่องเกราะ (Armor Slot) เพื่อลดความเสียหายได้"], [3, "Vigilant", "ตื่นตัวระแวดระวัง", "เมื่อคุณตกเป็นเป้าหมายของการโจมตี คุณสามารถ ทำเครื่องหมาย Stress 1 แต้ม เพื่อรับโบนัส d6 ให้กับค่า Evasion สำหรับการโจมตีครั้งนั้น"], [4, "Crushing", "บดขยี้", "เมื่อคุณสร้างความเสียหายระดับ Severe คุณสามารถ ใช้ Hope 1 แต้ม เพื่อบังคับให้เป้าหมายทำเครื่องหมาย Hit Point เพิ่มอีก 1 แต้ม"], [4, "Exacting", "แม่นยำถึงที่สุด", "เมื่อคุณทอยได้ผล 1 บนลูกเต๋าความเสียหาย (Damage Die) คุณสามารถนับผลนั้นเป็น ค่าสูงสุดของลูกเต๋าลูกนั้น แทนได้"], [4, "Honed", "ลับคม", "ใช้ Focus 1 แต้ม ก่อนทอยโจมตี (Attack Roll) เพื่อรับโบนัส +1 Proficiency สำหรับการโจมตีครั้งนั้น"], [4, "Isolating", "ตัดขาดจากพวกพ้อง", "คุณได้รับ Advantage ในการทอยโจมตี (Attack Rolls) เมื่อไม่มีสิ่งมีชีวิตอื่นอยู่ในระยะ Very Close จากตัวคุณหรือจากเป้าหมายของคุณ"]],brB=s=>s.cl=='Brawler';
 S.fo=+S.fo||0;S.stl=Array.isArray(S.stl)?S.stl:[];while(S.stl.length<11)S.stl.push('');S.stn=S.stn||'';S.hn=!!S.hn;
-function brw(s){const o={ev:0,th:0,atk:0};if(!brB(s)||!s.stn)return o;if(s.stn=='Reliable')o.atk=1;if(s.stn=='Aggressive')o.ev=-1;if(s.stn=='Anchored')o.th=2;return o}
+function brw(s){const o={ev:0,th:0,atk:0,dmg:0,dn:''};
+if(brB(s)&&s.stn){if(s.stn=='Reliable')o.atk=1;if(s.stn=='Aggressive')o.ev=-1;if(s.stn=='Anchored')o.th=2}
+if(s.cl=='Witch'){if(s.cpw&&fsum(s,'cop')>0){o.th+=2;o.atk+=2;o.ev+=2}
+if(s.lun&&fsum(s,'lun')>0){const v=s.lun;if(v==2||v==3){o.dmg=2;o.dn='Waxing Moon'}else if(v==4)o.th+=3;else if(v>=5)o.ev+=1}}
+return o}
+const brLW=()=>S.cl=='Assassin'&&fsum(S,'tox')>0;
 function brHon(){return brB(S)&&S.stn=='Honed'&&!!S.hn}
 function brR(c){if($('stmo'))stR();feats();if(c)calc();else save()}
 const cbD=()=>'d'+ND[Math.min(ND.length-1,ND.indexOf(4)+bn('cb'))];
@@ -880,10 +888,60 @@ if(f.stf)x+=`<div class='sm' style='margin-top:6px'>Focus ${S.fo||0}/${FOMAX} ·
 if(f.fcn)x+=BT('fcnRoll()','ทอย Instinct Roll (ใช้ Focus 1)')+' '+BT('fcnDmg()',`ทอยดาเมจ ${Math.max(1,S.pf)}d20+3 (Magic)`);
 return x?h.slice(0,-6)+x+'</div>':h}}
 {const a1=aex;aex=function(s){return a1(s)+brw(s).th}}
-{const d1=dmg;dmg=async function(i){const u=brHon();await d1(i);if(u){S.hn=false;brR()}}}
+{const d1=dmg;dmg=async function(i){const u=brHon(),lw=S.lw&&brLW();await d1(i);if(u)S.hn=false;if(lw)S.lw=false;if(u||lw)brR()}}
 {const m1=mark;mark=function(n){const had=brB(S)&&S.stn;m1(n);if(had&&(n>=3||stFull_hp())){S.stn='';S.hn=false;modal('กระบวนท่าสิ้นสุด<br><span class="sm">ได้รับ Severe Damage / ทำเครื่องหมาย HP ช่องสุดท้าย</span>');brR(1)}}}
 function stFull_hp(){return S.c.hp[1]>0&&S.c.hp[0]>=S.c.hp[1]}
-{const r3=rst;rst=function(l){S.fo=0;S.stn='';S.hn=false;r3(l);if($('stmo'))stR()}}
+{const r3=rst;rst=function(l){S.fo=0;S.stn='';S.hn=false;S.tkn=S.tkn||{};S.tkn['Enchanted Talisman']=0;S.tkn['Circle of Power']=0;S.cpw=false;
+if(l>=1){S.tkn['Toxic Concoctions']=0;S.lw=false}if(l==2)S.lun=0;
+r3(l);if($('stmo'))stR()}}
+
+/* ===== Assassin / Witch ===== */
+S.tkn=S.tkn||{};S.lun=+S.lun||0;S.cpw=!!S.cpw;S.lw=!!S.lw;S.psn=S.psn||'';
+const tkC=(id,max,lab)=>{const v=+S.tkn[id]||0;return `<div class='row' style='margin-top:6px'><b style='min-width:60px'>${lab||'โทเคน'}</b><button class='s' onclick='tkAdj("${id}",-1,${max})'>−</button><span class='v'>${v}${max?' / '+max:''}</span><button class='s' onclick='tkAdj("${id}",1,${max})'>+</button></div>`};
+function tkAdj(id,d,max){const v=Math.max(0,Math.min(max||999,(+S.tkn[id]||0)+d));S.tkn[id]=v;if(id=='Circle of Power'&&v==0)S.cpw=false;brR(1)}
+/* Assassin */
+async function mfdRoll(){const t=tierOf(S),d=Math.max(4,fmax(S,'mfd')),R=await rollRows([['MfD',d,t]]),a=R.MfD_a&&R.MfD_a.length?R.MfD_a:[R.MfD];log(`Marked for Death: ${t}d${d} [${a.join(', ')}] = <b>${a.reduce((x,y)=>x+y,0)}</b> ความเสียหายเพิ่มเติม`)}
+const PSN=[['Ghost Petal','กลีบดอกไม้วิญญาณ','เป้าหมายติดสถานะ Vulnerable ชั่วคราว',0],['Grave Spore','สปอร์สุสาน','เป้าหมายต้องทำเครื่องหมาย 1 Stress เพิ่มเติม',0],['Leech Weed','วัชพืชปลิง','การโจมตีนี้ได้รับโบนัสความเสียหาย +1d6',0],
+['Midnight Vine','เถาวัลย์รัตติกาล','เป้าหมายได้รับ Disadvantage ในการทอย Attack Roll จนกว่าเป้าหมายจะทำเครื่องหมาย Stress 1 ช่อง เพื่อล้างสถานะนี้',1],['Gorgon Root','รากกอร์กอน','เป้าหมายติดสถานะ Restrained ชั่วคราว',1],
+['Blight Seed','เมล็ดพันธุ์โรคร้าย','เป้าหมายได้รับโทษ −3 ให้กับ Damage Thresholds จนกว่าจะสิ้นสุดฉาก (End of the Scene) ผลนี้ไม่สามารถซ้อนทับกันได้',2],['Fear Leaf','ใบไม้แห่งความหวาดกลัว','การโจมตีครั้งนี้สร้างความเสียหายเพิ่มเติมเท่ากับผลที่ทอยได้จาก Fear Die ของคุณ',2],['Corpse Thorn','หนามศพ','เป้าหมายได้รับ Disadvantage ในการทอย Reaction Roll จนกว่าจะสิ้นสุดฉาก (End of the Scene)',2]];
+const psnK=()=>PSN.filter(p=>p[3]==0||(p[3]==1&&fsum(S,'pc')>0)||(p[3]==2&&fsum(S,'vn')>0));
+async function toxRoll(){if(stFull()){modal('Stress เต็ม — Mark Stress ไม่ได้');return}stm(1);const R=await rollRows([['Tox',4,1]]),v=R.Tox+1;S.tkn['Toxic Concoctions']=(+S.tkn['Toxic Concoctions']||0)+v;log(`Toxic Concoctions (Stress 1): d4 [${R.Tox}] + 1 = <b>${v}</b> โทเคน (รวม ${S.tkn['Toxic Concoctions']})`);brR(1)}
+function psnSet(v){S.psn=v;brR()}
+function lwT(v){S.lw=v;brR()}
+function toxUI(){const k=psnK(),p=k.find(x=>x[0]==S.psn);return tkC('Toxic Concoctions',0)+BT('toxRoll()','Mark Stress 1 → ทอย 1d4+1 โทเคน')
++`<label style='display:block;margin-top:6px'><input type='checkbox' style='width:auto' ${S.lw?'checked':''} onchange='lwT(this.checked)'> Leech Weed: +1d6 ใน Damage Roll ถัดไป <span class='sm'>(ติ๊กหายหลังทอยดาเมจ)</span></label>`
++`<select style='margin-top:6px;width:100%' onchange='psnSet(this.value)'><option value=''>— พิษที่รู้จัก (${k.length}) —</option>${k.map(x=>`<option value='${x[0]}'${x[0]==S.psn?' selected':''}>${x[0]} (${x[1]})</option>`).join('')}</select>`
++(p?`<div class='sm' style='margin-top:4px'><b>${X(p[0])}</b> · ${X(p[1])}</div><div class='fx'>${X(p[2])}</div>`:'')}
+/* Witch */
+function spDC(label,dc){const k=sct();if(!k){modal('ไม่มี Spellcast Trait');return}duo(k,label,+S.ar.sp||0,undefined,dc)}
+const spV=()=>{const k=sct();return k?Math.max(0,eff(k)):0};
+const CMN=['คุณรับรู้รสชาติ กลิ่น หรือสัมผัสทางกายบางอย่างที่เกี่ยวข้องกับคำตอบ','คุณได้ยินเสียงหรือเห็นภาพนิมิตที่เกี่ยวข้องกับคำตอบ','คุณสัมผัสประสบการณ์ทางจิต (Psychically Experience) กับเหตุการณ์หนึ่งที่เกี่ยวข้องกับคำตอบ ราวกับว่าคุณอยู่ในเหตุการณ์นั้นด้วยตัวเอง'];
+async function cmnRoll(){if(!sct()){modal('ไม่มี Spellcast Trait');return}
+if((S.ft['Commune']||[])[0]){modal(`ใช้ Commune ใน Long Rest นี้แล้ว<br><span class='sm'>เอาติ๊ก "ใช้แล้ว" ออกก่อน ถ้าต้องการทอยใหม่</span>`);return}
+const n=spV();if(!n){modal('ค่า Spellcast = 0 — ไม่มีลูกเต๋าให้ทอย');return}
+const R=await rollRows([['Commune',6,n]]),a=R.Commune_a&&R.Commune_a.length?R.Commune_a:[R.Commune],v=Math.max(...a),t=CMN[v<=3?0:v<=5?1:2];
+S.ft['Commune']=[true];S.ftu['Commune']='Long Rest';
+log(`Commune: ${n}d6 [${a.join(', ')}] → เลือก <b>${v}</b> (${v<=3?'1–3':v<=5?'4–5':'6'}): ${t}`);
+modal(`<b>Commune</b><div class='sm'>${n}d6 [${a.join(', ')}] → เลือก <b>${v}</b></div><div class='fx' style='margin-top:6px'>${X(t)}</div>`);brR()}
+const wbwGo=()=>spDC('Walk Between Worlds — Spellcast Roll',13),glmGo=()=>spDC("Night's Glamour — Spellcast Roll",13);
+function cpwT(v){S.cpw=v;brR(1)}
+const LUN=v=>v==1?['New Moon','จันทร์ดับ','ใช้ Hope 1 แต้ม เพื่อลด Minor Damage ให้กลายเป็น None ได้เสมอ']:v<=3?['Waxing Moon','ข้างขึ้น','+2 Damage Rolls (อัตโนมัติ)']:v==4?['Full Moon','พระจันทร์เต็มดวง','+3 Damage Thresholds (อัตโนมัติ)']:['Waning Moon','ข้างแรม','+1 Evasion (อัตโนมัติ)'];
+async function lunRoll(){const v=(await rollRows([['Lunar',6,1]])).Lunar;S.lun=v;log(`Lunar Phases: d6 [${v}] → <b>${LUN(v)[0]}</b> (${LUN(v)[2]})`);brR(1);lunAsk()}
+function lunAsk(){if(!S.lun)return;if((S.ft['Lunar Phases']||[])[0]){modal(`ใช้การปรับด้วย Hope ใน Rest นี้แล้ว<br><span class='sm'>เอาติ๊ก "ใช้แล้ว" ออกก่อนถ้าต้องการปรับอีก</span>`);return}
+const v=S.lun,h=S.c.hope[0],up=v%6+1,dn=v==1?6:v-1;
+modal(`<b>Lunar Phases: ${v} — ${LUN(v)[0]}</b><div class='sm'>ใช้ Hope 1 แต้ม เพื่อปรับค่าบนลูกเต๋า ±1 ไหม? (1 ครั้ง/Rest) · Hope เหลือ ${h}</div>`,
+h>=1?`<button onclick="lunAdj(1)">+1 → ${up} (${LUN(up)[0]})</button> <button onclick="lunAdj(-1)">−1 → ${dn} (${LUN(dn)[0]})</button> <button class='o' onclick="$('md').remove()">ไม่ใช้</button>`:`<button class='o' onclick="$('md').remove()">ปิด (Hope ไม่พอ)</button>`)}
+function lunAdj(d){const m=$('md');if(m)m.remove();if(S.c.hope[0]<1)return;S.c.hope[0]--;const o=S.lun;S.lun=d>0?o%6+1:(o==1?6:o-1);S.ft['Lunar Phases']=[true];S.ftu['Lunar Phases']='Rest';log(`Lunar Phases: ใช้ Hope 1 ปรับ ${o} → <b>${S.lun}</b> (${LUN(S.lun)[0]})`);brR(1)}
+{const fh4=fh;fh=function(f,lock){const h=fh4(f,lock);if(!f||lock)return h;let x='';
+if(f.mfdb)x+=`<div class='sm' style='margin-top:6px'><b>ลูกเต๋าปัจจุบัน: ${tierOf(S)}d${Math.max(4,fmax(S,'mfd'))}</b></div>`+BT('mfdRoll()',`ทอย Marked for Death (${tierOf(S)}d${Math.max(4,fmax(S,'mfd'))})`);
+if(f.tox)x+=toxUI();
+if(f.cmn)x+=BT('cmnRoll()','ทอย Commune (d6 × Spellcast เลือกสูงสุด)');
+if(f.tal)x+=tkC('Enchanted Talisman',6);
+if(f.wbw)x+=`<div class='sm' style='margin-top:6px'>โทเคนบนการ์ด: <b>${spV()}</b> (เท่าค่า Spellcast)</div>`+BT('wbwGo()','Spellcast Roll (13)');
+if(f.cop)x+=tkC('Circle of Power',10)+`<label style='display:block;margin-top:6px'><input type='checkbox' style='width:auto' ${S.cpw?'checked':''} onchange='cpwT(this.checked)'> อยู่ใน Circle of Power (+2 Thresholds / Attack / Evasion)</label>`;
+if(f.glm)x+=BT('glmGo()','Spellcast Roll (13)');
+if(f.lun)x+=(S.lun?`<div class='ft' style='margin-top:6px;border-color:var(--ac)'><b>${S.lun} — ${LUN(S.lun)[0]}</b> <span class='sm'>${LUN(S.lun)[1]}</span><div class='sm'>${LUN(S.lun)[2]}</div></div>`:`<div class='sm' style='margin-top:6px'>ยังไม่ได้ทอยในเซสชันนี้</div>`)+BT('lunRoll()','ทอย d6 (เริ่มเซสชัน)')+(S.lun?' '+BT('lunAsk()','ปรับด้วย Hope ±1'):'');
+return x?h.slice(0,-6)+x+'</div>':h}}
 
 tabs();dcr();feats();rw();modes();calc();
 
@@ -908,8 +966,10 @@ $('dt').focus()}
 function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=lim()){fullDC();return}
 S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,ty:dty,t:g('dt')});
 ['dn','dt'].forEach(i=>$(i).value='');$('dr').value=0;dty='';$('dsel').textContent='';$('dt').style.height='';dcr();save()}
-function dcr(){const n=nA();
-$('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('');dpr()}
+function dcr(){const n=nA();S.dcl=S.dcl||{};
+$('dcl').innerHTML=DK.map(([k,t])=>{const L=S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k),cl=!!S.dcl[k];
+return `<div class='sm' style='margin-top:8px;cursor:pointer;user-select:none' onclick="dTog('${k}')">${cl?'\u25b8':'\u25be'} <b>${t}</b> ${k=='A'?n+'/'+lim():L.length}</div>`+(cl?'':(L.map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`))}).join('');dpr()}
+function dTog(k){S.dcl=S.dcl||{};S.dcl[k]=!S.dcl[k];dcr();save()}
 function dEdit(i){const el=$('dfx'+i);if(el.firstChild&&el.firstChild.tagName=='TEXTAREA'){dcr();return}
 el.innerHTML='<textarea rows="3"></textarea>';const t=el.firstChild;t.value=S.dc[i].t||'';dTA(t);t.addEventListener('input',()=>{S.dc[i].t=t.value;save()});t.focus()}
 function dTA(t){const g=()=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};t.addEventListener('input',g);
