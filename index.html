@@ -469,14 +469,14 @@ const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
 if(w.sc)A=A.map(v=>v==1?w.sc:v);if(fsum(S,'sr')>0&&(st.rg=='Melee'||st.rg=='Very Close')){const c={};A.forEach(v=>c[v]=(c[v]||0)+1);A=A.map(v=>c[v]>1?v*2:v)}sum=A.reduce((a,b)=>a+b,0)}
-let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];let xtra=0,xs=0,lwv=0;const bd=brw(S).dmg||0;if(S.lw&&brLW())lwv=(await rollRows([['Leech',6,1]])).Leech;
+let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];let xtra=0,xs=0,lwv=0;const bd=brw(S).dmg||0;if(S.lw&&brLW())lwv=(await rollRows([['Leech',6,1]])).Leech;let pfy=0,pfn=0;if(S.pfu&&S.cl=='Warlock'&&fsum(S,'pfu')>0){pfn=tierOf(S);pfy=(await rollRows([['Fury',patD(),pfn]])).Fury}
 if(brB(S)&&(S.stn=='Exacting'||S.stn=='Aggressive')){
 if(!A||(tk[1]&&!B2))bnt.push('ไม่มีรายละเอียดลูกเต๋า ข้ามผล '+S.stn);
 else if(S.stn=='Exacting'){let c=0;A=A.map(v=>v==1?(c++,s1):v);if(B2)B2=B2.map(v=>v==1?(c++,s2):v);if(c)bnt.push('Exacting: 1→max ×'+c);sum=A.reduce((a,b)=>a+b,0)}
 else{xs=s2||s1;const xv=(await rollRows([['X',xs,1]])).X,P=[...A.map(v=>({v,t:1})),...(B2||[]).map(v=>({v,t:2})),{v:xv,t:3}],mi=P.reduce((m,x,k)=>x.v<P[m].v?k:m,0),dr=P.splice(mi,1)[0];A=P.filter(x=>x.t==1).map(x=>x.v);if(B2)B2=P.filter(x=>x.t==2).map(x=>x.v);xtra=P.filter(x=>x.t==3).reduce((a,x)=>a+x.v,0);sum=A.reduce((a,b)=>a+b,0);bnt.push('ตัดลูกต่ำสุด '+dr.v)}}
-const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+lwv+bd+st.db+dm+pd+ctb,
+const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+lwv+bd+pfy+st.db+dm+pd+ctb,
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
-log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${b0&&B2&&b0.join()!=B2.join()?'['+b0.join(', ')+'] → ['+B2.join(', ')+'] = ':''}${d2}`:''}${xtra?` + ${xtra} (Aggressive +d${xs})`:''}${lwv?` + ${lwv} (Leech Weed d6)`:''}${bd?` + ${bd} (${brw(S).dn})`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} ${bnt.length?'('+bnt.join(' · ')+')':''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
+log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${b0&&B2&&b0.join()!=B2.join()?'['+b0.join(', ')+'] → ['+B2.join(', ')+'] = ':''}${d2}`:''}${xtra?` + ${xtra} (Aggressive +d${xs})`:''}${lwv?` + ${lwv} (Leech Weed d6)`:''}${bd?` + ${bd} (${brw(S).dn})`:''}${pfy?` + ${pfy} (Patron's Fury ${pfn}d${patD()})`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} ${bnt.length?'('+bnt.join(' · ')+')':''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
 if(w.n){const st=wst(w),au=autoTxt(w);
 b=(w.tsel&&!(w.k=='spell'&&sct())?`<div class='row'><b style='min-width:78px'>Trait</b><select onchange='W2(${i},"kk",this.value)'>${T.map(t=>`<option value='${t[0]}'${t[0]==(w.kk||'str')?' selected':''}>${t[1]}</option>`).join('')}</select></div>`:'')
@@ -819,6 +819,7 @@ const FOMAX=10,SNC=[[1, "Favored", "ได้เปรียบเป็นพ�
 S.fo=+S.fo||0;S.stl=Array.isArray(S.stl)?S.stl:[];while(S.stl.length<11)S.stl.push('');S.stn=S.stn||'';S.hn=!!S.hn;
 function brw(s){const o={ev:0,th:0,atk:0,dmg:0,dn:''};
 if(brB(s)&&s.stn){if(s.stn=='Reliable')o.atk=1;if(s.stn=='Aggressive')o.ev=-1;if(s.stn=='Anchored')o.th=2}
+if(s.cl=='Warlock'&&s.pmt&&fsum(s,'pm')>0)o.th+=tierOf(s);
 if(s.cl=='Witch'){if(s.cpw&&fsum(s,'cop')>0){o.th+=2;o.atk+=2;o.ev+=2}
 if(s.lun&&fsum(s,'lun')>0){const v=s.lun;if(v==2||v==3){o.dmg=2;o.dn='Waxing Moon'}else if(v==4)o.th+=3;else if(v>=5)o.ev+=1}}
 return o}
@@ -942,6 +943,29 @@ if(f.cop)x+=tkC('Circle of Power',10)+`<label style='display:block;margin-top:6p
 if(f.glm)x+=BT('glmGo()','Spellcast Roll (13)');
 if(f.lun)x+=(S.lun?`<div class='ft' style='margin-top:6px;border-color:var(--ac)'><b>${S.lun} — ${LUN(S.lun)[0]}</b> <span class='sm'>${LUN(S.lun)[1]}</span><div class='sm'>${LUN(S.lun)[2]}</div></div>`:`<div class='sm' style='margin-top:6px'>ยังไม่ได้ทอยในเซสชันนี้</div>`)+BT('lunRoll()','ทอย d6 (เริ่มเซสชัน)')+(S.lun?' '+BT('lunAsk()','ปรับด้วย Hope ±1'):'');
 return x?h.slice(0,-6)+x+'</div>':h}}
+
+/* ===== Warlock ===== */
+S.pat=S.pat||'';S.pmt=!!S.pmt;S.pfu=!!S.pfu;S.pdc=S.pdc||{};S.pdr=S.pdr||{};
+const patD=()=>S.lv>=5?8:6;
+async function patRoll(){const d=patD(),v=(await rollRows([['Patron',d,1]])).Patron;log(`Patron Die: d${d} [${v}] = <b>+${v}</b> (บวกเข้าผลรวมการทอย)`)}
+function pmT(v){S.pmt=v;brR(1)}
+function pfT(v){S.pfu=v;brR()}
+function pdSet(id,v){S.pdc[id]=Math.max(1,Math.min(99,Math.floor(+v)||1))}
+async function pdCount(id){const n=Math.max(1,Math.min(99,+S.pdc[id]||1)),d=patD(),R=await rollRows([['Patron',d,n]]),a=R.Patron_a&&R.Patron_a.length?R.Patron_a:[R.Patron],c=a.filter(v=>v>=4).length;
+S.pdr[id]={a,c,n,d};
+log(id=='dle'?`Deathless Embrace: ${n}d${d} [${a.join(', ')}] → ผล 4+ ได้ ${c} ลูก = ฟื้นฟู <b>${c}</b> HP`:`Deadly Vengeance: ${n}d${d} [${a.join(', ')}] → ผล 4+ ได้ ${c} ลูก = ผู้โจมตีทำเครื่องหมาย HP เพิ่ม <b>${c}</b> แต้ม`);brR()}
+const pdUI=(id,btn)=>{const r=S.pdr[id];return `<div class='row' style='margin-top:6px'><span class='sm'>จำนวนเต๋า</span><input type='number' min='1' max='99' style='width:70px' value='${+S.pdc[id]||1}' onchange="pdSet('${id}',this.value)"><button onclick="pdCount('${id}')">${btn}</button></div>`
++(r?`<div class='sm' style='margin-top:4px'>ผลล่าสุด: ${r.n}d${r.d} [${r.a.join(', ')}] → <b>${r.c}</b> ลูกที่ได้ 4+</div>`:'')};
+{const fh5=fh;fh=function(f,lock){const h=fh5(f,lock);if(!f||lock)return h;let x='';
+if(f.pat)x+=`<input style='margin-top:6px;width:100%' placeholder='ชื่อผู้อุปถัมภ์ (เทพเจ้า / เฟย์ / ปีศาจ)' value="${X(S.pat)}" onchange="S.pat=this.value;save()">`+`<div class='sm' style='margin-top:6px'><b>Patron Die ปัจจุบัน: d${patD()}</b> ${S.lv>=5?'':'(d8 ที่เลเวล 5)'}</div>`+BT('patRoll()',`ทอย Patron Die (d${patD()})`);
+if(f.fav){if(S.tkn.Favor===undefined)S.tkn.Favor=3;x+=tkC('Favor',99,'Favor')}
+if(f.pm)x+=`<label style='display:block;margin-top:6px'><input type='checkbox' style='width:auto' ${S.pmt?'checked':''} onchange='pmT(this.checked)'> เปิด Patron's Mantle (+${tierOf(S)} Damage Thresholds)</label>`;
+if(f.dle)x+=pdUI('dle','ทอย Patron Dice');
+if(f.pfu)x+=`<label style='display:block;margin-top:6px'><input type='checkbox' style='width:auto' ${S.pfu?'checked':''} onchange='pfT(this.checked)'> เปิด Patron's Fury (ดาเมจ + ${tierOf(S)}d${patD()})</label>`;
+if(f.dvg)x+=pdUI('dvg','ทอย Patron Dice');
+return x?h.slice(0,-6)+x+'</div>':h}}
+{const m2=mark;mark=function(n){const had=S.cl=='Warlock'&&S.pmt;m2(n);if(had&&n>=3){S.pmt=false;modal(`Patron's Mantle สิ้นสุด<br><span class='sm'>ได้รับ Severe Damage</span>`);brR(1)}}}
+{const r4=rst;rst=function(l){S.pmt=false;S.pfu=false;r4(l)}}
 
 tabs();dcr();feats();rw();modes();calc();
 
