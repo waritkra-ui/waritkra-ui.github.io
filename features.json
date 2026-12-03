@@ -875,6 +875,85 @@
    }
   }
  },
+ "Summoner": {
+  "c": [
+   {
+    "n": "Summon Entity",
+    "t": "คุณสามารถอัญเชิญ Entity จากต่างมิติได้ ได้แก่ Fate Spirit และ Entity อื่น ๆ จากซับคลาสของคุณ โดย Entity แต่ละชนิดจะสังกัด Summoning Circle ตามที่ระบุไว้ด้านล่าง\n\nทำเครื่องหมาย 1 Stress เพื่ออัญเชิญ Entity ของคุณเป็นจำนวนเท่ากับ Tier และนำพวกมันไปไว้ใน Summoning Circle ที่เหมาะสม คุณสามารถมี Entity ได้พร้อมกันสูงสุดเท่ากับ Level ของคุณ\n\nEntity ที่ถูกอัญเชิญจะอยู่ภายในระยะ Very Close สามารถทำงานที่ไม่ก่อให้เกิดอันตรายภายในระยะนั้นได้ และไม่สามารถตกเป็นเป้าหมายของการโจมตีได้ หากการกระทำใดต้องใช้การทอยแอ็กชัน ให้ทำ Spellcast Roll เพื่อสั่งการ Entity"
+   },
+   {
+    "n": "First Circle — Fate Spirit",
+    "t": "หลังจากศัตรูภายในระยะ Very Close ทอยโจมตีสำเร็จ คุณสามารถสั่ง Fate Spirit ให้บังคับศัตรูตัวนั้นทอยการโจมตีใหม่ จากนั้น Fate Spirit จะหายไป"
+   },
+   null
+  ],
+  "s": {
+   "Necromancy": {
+    "f": [
+     {
+      "n": "Second Circle — Shambling Corpse",
+      "t": "คุณสามารถอัญเชิญ Shambling Corpse ได้โดยใช้ Second Circle\n\n* Hunger of the Grave: ทำ Spellcast Roll ใส่เป้าหมายภายในระยะ Far เมื่อสำเร็จ Shambling Corpse ของคุณจะเคลื่อนที่เข้าโจมตีเป้าหมาย สร้างความเสียหายกายภาพ 5 ต่อ Shambling Corpse 1 ตน ก่อนจะกลับมาหาคุณ จากนั้น Shambling Corpse 1 ตนจะหายไป"
+     },
+     {
+      "n": "Grim Harvest",
+      "t": "เมื่อศัตรูภายในระยะ Far ทำเครื่องหมาย Hit Point ช่องสุดท้ายของตน คุณสามารถอัญเชิญ Shambling Corpse 1 ตนได้ โดยไม่ต้องทำเครื่องหมาย Stress"
+     }
+    ],
+    "s": [
+     {
+      "n": "Third Circle — Ghost",
+      "t": "คุณสามารถอัญเชิญ Ghost ได้โดยใช้ Third Circle\n\n* Ghostly Protectors: ตราบใดที่คุณมี Ghost ถูกอัญเชิญอยู่ คุณจะได้รับโบนัส +1 ต่อ Evasion เพราะเหล่าวิญญาณจะโคจรปกป้องคุณ"
+     },
+     {
+      "n": "Scorpion's Poise",
+      "t": "ทำ Spellcast Roll ใส่เป้าหมายภายในระยะ Far เมื่อสำเร็จ Ghost 1 ตนของคุณจะบินไปหลอกหลอนเป้าหมาย ทำให้เป้าหมายทำเครื่องหมาย 1 Stress จากนั้น Ghost ตนนั้นจะหายไป"
+     }
+    ],
+    "m": [
+     {
+      "n": "Fourth Circle — Death Knight",
+      "t": "คุณสามารถอัญเชิญ Death Knight ได้ครั้งละ 1 ตน โดยใช้ Fourth Circle\n\n* Deathly Warrior: เมื่อคุณทอยโจมตีสำเร็จพร้อม Hope คุณสามารถเลือกให้เป็นการสำเร็จพร้อม Fear แทน เพื่อให้ Death Knight ของคุณพุ่งเข้าโจมตีเป้าหมาย เพิ่มความเสียหายของการโจมตีนั้น 2d12 แล้วกลับมาหาคุณ"
+     },
+     {
+      "n": "Knightly Bulwark",
+      "t": "เมื่อคุณได้รับความเสียหายระดับ Severe Death Knight จะรับความเสียหาย Hit Point แทนคุณ 1 ช่อง จากนั้น Death Knight จะหายไป"
+     }
+    ]
+   },
+   "Theurgy": {
+    "f": [
+     {
+      "n": "Second Circle — Angel",
+      "t": "คุณสามารถอัญเชิญ Angel ได้โดยใช้ Second Circle\n\n* Angelic Presence: ตราบใดที่คุณมี Angel ถูกอัญเชิญอยู่ คุณจะได้รับ Advantage ในการทอย Presence เพื่อโน้มน้าวหรือมีอิทธิพลต่อผู้อื่น เพราะพลังของเหล่าเทวทูตรอบตัวคุณสร้างทั้งความเลื่อมใสและความหวาดเกรง"
+     },
+     {
+      "n": "Hopeful Strike",
+      "t": "เมื่อคุณทอยโจมตีสำเร็จพร้อม Hope คุณสามารถสั่ง Angel 1 ตนให้สร้างความเสียหายเวทมนตร์เพิ่มเติม 1d10 แก่เป้าหมาย จากนั้น Angel ตนนั้นจะหายไป"
+     }
+    ],
+    "s": [
+     {
+      "n": "Third Circle — Archangel",
+      "t": "คุณสามารถอัญเชิญ Archangel ได้โดยใช้ Third Circle\n\n* Divine Commander: ตราบใดที่คุณมี Archangel ถูกอัญเชิญอยู่ ความเสียหายเพิ่มเติมจาก Hopeful Strike ของคุณจะเป็น 1d12 แทน 1d10"
+     },
+     {
+      "n": "Heavenly Aid",
+      "t": "คุณสามารถสั่ง Archangel ให้ทำอย่างใดอย่างหนึ่งต่อไปนี้\n\n* พาคุณหรือพันธมิตร 1 คนภายในระยะ Very Close บินไปยังตำแหน่งภายในระยะ Far\n* ช่วยเหลือพันธมิตร 1 คนภายในระยะ Close โดยไม่ต้องใช้ Hope\n\nจากนั้น Archangel จะหายไป"
+     }
+    ],
+    "m": [
+     {
+      "n": "Fourth Circle — Divine Manifestation",
+      "t": "คุณสามารถอัญเชิญ Divine Manifestation ได้ครั้งละ 1 ตน โดยใช้ Fourth Circle"
+     },
+     {
+      "n": "Hallowed Hope",
+      "t": "เมื่อคุณอัญเชิญ Divine Manifestation ให้วาง Hope Die เพิ่มเติม 3 ลูก บนการ์ดนี้\n\nเมื่อคุณทอย Action Roll หรือ Reaction Roll คุณสามารถทอยและใช้ Hope Die จากการ์ดนี้ 1 ลูก พร้อมกับ Hope Die ปกติของคุณ แล้วเลือกใช้ผลของ Hope Die ที่มีค่ามากกว่า\n\nเมื่อไม่มี Hope Die เหลืออยู่บนการ์ดนี้ Divine Manifestation จะหายไป"
+     }
+    ]
+   }
+  }
+ },
  "Warlock": {
   "c": [
    {
