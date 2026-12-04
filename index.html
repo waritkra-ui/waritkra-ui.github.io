@@ -32,6 +32,13 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 .nocl>h2:first-child::after{content:none!important}.nocl>h2:first-child{cursor:default}
 .pip{width:12px;height:12px;border-radius:50%;border:2px solid var(--ac);display:inline-block;box-sizing:border-box}.pip.on{background:var(--ac)}
 .fx{white-space:pre-line}.nocl>h2:first-child::after{content:none!important}
+.avn{font-size:19px;font-weight:800;text-transform:uppercase;letter-spacing:.3px;border:0;border-bottom:1px dashed var(--line);background:transparent;border-radius:0;padding:2px 0}
+.avi{font-style:italic}
+.avbox{border:1px solid var(--line);border-radius:6px;padding:8px;margin:8px 0;background:var(--bg)}
+.avf{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.avf>b{min-width:0}
+.avnum{width:52px!important;text-align:center}
+.avp{display:flex;flex-wrap:wrap;gap:6px;flex:1}
 </style>
 <script type="module">import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";window.OBR=OBR;window.startOBR()</script>
 </head><body>
@@ -57,6 +64,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card"><h2>Traits</h2>
 <div class="modes" id="modes"></div>
 <div class="g3" id="cust" style="display:none;margin-bottom:6px"><div><label>Hope Die</label><select id="hd"></select></div><div><label>Fear Die</label><select id="fd"></select></div><div><label>Roll Type</label><select id="cm"><option value="n">Normal</option><option value="a">Advantage</option><option value="d">Disadvantage</option><option value="r">Reaction</option></select></div><div><label>Adv/Dis Die</label><select id="xd"></select></div></div>
+<div id="cdw" style="display:none;margin-bottom:6px"><div class="row"><b style="min-width:50px">Custom</b><input id="cdx" placeholder="เช่น 2d10+2 · d20+3 · 1d8+1d6-1" style="flex:1;width:auto" onkeydown="if(event.key=='Enter')cdRoll()"><button onclick="cdRoll()">Roll</button></div><div class="sm" id="cdh"></div></div>
 <div class="row"><b style="min-width:50px">Bonus</b><input type="number" id="bonus" value="0"><span class="sm">เช่น Experience (บวกเข้าทุกการทอย)</span></div>
 <label style="margin:6px 0"><input type="checkbox" id="d3" onchange="S.d3=this.checked;save();if(this.checked)dpCheck()" style="width:auto"> 3D dice (Dice+) <span class="sm" id="dps"></span></label>
 <div class="tr" id="tr"></div></div>
@@ -91,6 +99,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div id="p3" style="display:none"><div class="card nocl"><h2>Level Up</h2><div class="sm">ติ๊กช่องตามตัวเลือก · HP / Stress max และ Evasion คำนวณให้อัตโนมัติ · Trait / Experience / Domain Card ปรับเองที่หน้าอื่น</div><div id="lul"></div></div></div>
 <div id="p4" style="display:none"><div class="card"><h2>Gold</h2><div id="gld"></div></div><div class="card"><h2>Inventory (20 slots)</h2><div class="g2" id="itl"></div></div></div>
 <div id="p5" style="display:none"><div id="pty"></div></div>
+<div id="p6" style="display:none"><div class="card nocl"><h2>Note</h2><div class="sm">เขียนอะไรก็ได้ · บันทึกอัตโนมัติ · เป็นส่วนตัว (GM มองไม่เห็น)</div><textarea id="nt" rows="18" style="margin-top:6px;min-height:320px;resize:vertical" placeholder="จดอะไรก็ได้ที่นี่..." oninput="ntIn(this)"></textarea><div class="sm" id="ntc"></div></div></div>
 <div class="sm c">Daggerheart SRD © Critical Role, LLC · DPCGL · <span id="obs">Owlbear: ไม่ได้เชื่อม</span></div>
 <div class="sm c" style="display:none">Daggerheart SRD © Critical Role, LLC · DPCGL</div>
 
@@ -1345,4 +1354,331 @@ Object.assign(DCFX,{
 'Unyielding Armor':[{t:'roll',l:'Unyielding Armor',c:'pf',s:6}]
 });
 dcr();calc();
+</script>
+<script>
+(function(){
+const AV_TYPES=['Bruiser','Horde','Leader','Minion','Ranged','Skulk','Social','Solo','Standard','Support'];
+const AV_KEY='dh3_adv',AVS_KEY='dh3_advs',NUMF=['diff','tmaj','tsev','hp','st','atk','tier'];
+const GMF=/[?&]gm=1/.test(location.search);
+let ADV=[],AVS={mode:'n',hide:true},GMT='p',RPX={},RPR='',EXF='character.json';
+try{const v=JSON.parse(localStorage.getItem(AV_KEY));if(Array.isArray(v))ADV=v}catch(e){}
+try{const v=JSON.parse(localStorage.getItem(AVS_KEY));if(v&&typeof v.hide=='boolean')AVS.hide=v.hide}catch(e){}
+const avSave=()=>{try{localStorage.setItem(AV_KEY,JSON.stringify(ADV))}catch(e){}};
+const avSaveS=()=>{try{localStorage.setItem(AVS_KEY,JSON.stringify({hide:AVS.hide}))}catch(e){}};
+const num=(v,d=0)=>{v=+v;return isFinite(v)?v:d};
+const rnd=n=>1+Math.floor(Math.random()*n);
+const uid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const sgn=n=>n<0?'\u2212'+(-n):'+'+n;
+
+/* ---------- dice parser: 2d10+2, d20+3, 1d8+1d6-1 ---------- */
+function roll(str){
+ const s=String(str||'').replace(/\s+/g,'').toLowerCase();
+ if(!s||!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(s))return null;
+ let tot=0;const parts=[];
+ for(const t of s.match(/[+-]?(\d*d\d+|\d+)/g)){
+  const sg=t[0]=='-'?-1:1,b=t.replace(/^[+-]/,'');
+  if(b.includes('d')){
+   const [a,m]=b.split('d'),n=a===''?1:+a,f=+m;
+   if(n<1||n>100||f<1||f>1000)return null;
+   const rs=[];let sum=0;for(let i=0;i<n;i++){const v=rnd(f);rs.push(v);sum+=v}
+   tot+=sg*sum;parts.push({sg,txt:`${n}d${f} [${rs.join(', ')}]`});
+  }else{const c=+b;tot+=sg*c;parts.push({sg,txt:String(c)})}
+ }
+ const txt=parts.map((p,i)=>(i?(p.sg<0?' \u2212 ':' + '):(p.sg<0?'\u2212':''))+p.txt).join('');
+ return {tot,txt,s};
+}
+
+/* ---------- 2. Custom die (Traits > Custom) ---------- */
+function cdRoll(){
+ const h=$('cdh'),o=roll($('cdx').value);
+ if(!o){h.textContent='สูตรไม่ถูกต้อง — ลองแบบ 2d10+2 / d20+3 / 1d8+1d6-1';return}
+ h.textContent='';
+ log(`Custom ${X(o.s)}: ${o.txt} = <b>${o.tot}</b>`);
+}
+function modes2(){
+ $('modes').innerHTML=MO.map(m=>`<button class="${M==m[0]?'':'o'}" onclick="M='${m[0]}';modes()">${m[1]}</button>`).join('');
+ $('cust').style.display=M=='c'?'grid':'none';
+ $('cdw').style.display=M=='c'?'block':'none';
+}
+
+/* ---------- Note tab ---------- */
+function ntIn(el){S.note=el.value;save();$('ntc').textContent=el.value.length+' ตัวอักษร'}
+
+/* ---------- tabs (Party moved into GM Tools) ---------- */
+function tabs2(){
+ const L=[[1,'Sheet'],[2,'Features'],[4,'Equipment'],[3,'Level Up'],[6,'Note']];
+ $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('')+`<button class='o' onclick='pkUI()' title='Characters' style='flex:0 0 auto'>\ud83d\udc65</button>`;
+ [1,2,3,4,5,6].forEach(n=>{const e=$('p'+n);if(e)e.style.display=P==n?'block':'none'});
+}
+
+/* ---------- pub: keep Note private (not sent to GM) ---------- */
+function pub2(){
+ if(!ME)return;clearTimeout(pt);
+ pt=setTimeout(()=>{try{const o=Object.assign({},S);delete o.note;OBR.player.setMetadata({[KEY]:o})}catch(e){}},400);
+}
+function startOBR2(){
+ OBR.onReady(async()=>{
+  ME=await OBR.player.getId();ISGM=(await OBR.player.getRole())=='GM';
+  $('obs').textContent='Owlbear: '+(ISGM?'GM':'Player');
+  tabs();pub();dpCheck();
+  if(ISGM){setPL(await OBR.party.getPlayers());OBR.party.onChange(setPL)}
+  if(pk.style.display!=='none')pkUI();
+ });
+}
+function setPL2(ps){
+ PL=ps.filter(p=>p.metadata&&p.metadata[KEY]).map(p=>({id:p.id,name:p.name,s:p.metadata[KEY]}));
+ if(gmEl.style.display!=='none'&&GMT=='p')party();
+}
+
+/* ---------- 1. Character picker + Export / Import ---------- */
+const isChar=d=>d&&typeof d=='object'&&!Array.isArray(d)&&typeof d.cl=='string'&&d.tr&&typeof d.tr=='object'&&d.c&&typeof d.c=='object'&&Array.isArray(d.c.hp);
+function pkUI2(){
+ pk.style.display='block';
+ pk.innerHTML=`<h2 style='font-size:16px'>Characters</h2>`
+ +((ISGM||GMF)?`<button style='width:100%;margin-bottom:10px' onclick='gmOpen()'>\ud83d\udee0 GM Tools</button>`:'')
+ +IDX.list.map(c=>{const d=c.id==IDX.cur?S:chData(c.id);
+  return `<div class='card'><b>${X(d.name||c.name||'ตัวละครไม่มีชื่อ')}</b>${c.id==IDX.cur?" <span class='sm'>(ล่าสุด)</span>":''}<div class='sm'>${X(d.cl||'-')}${d.sc?' ('+X(d.sc)+')':''} \u00b7 Lv ${X(d.lv||1)} \u00b7 ${X(d.an||'-')}</div><div class='row' style='flex-wrap:wrap'><button onclick="pkGo('${c.id}')">เล่นตัวนี้</button><button class='o' onclick="exOut('${c.id}')">Export</button><button class='o' onclick="pkDel('${c.id}')">ลบ</button></div></div>`}).join('')
+ +`<button onclick='pkNew()'>+ สร้างตัวละครใหม่</button>
+ <div class='card nocl' style='margin-top:12px'><h2>Import / Backup</h2><div class='row' style='flex-wrap:wrap'><button class='o' onclick='exIn()'>Import (ตัวละคร / Backup)</button><button class='o' onclick='exAll()'>Backup ทั้งหมด</button></div><div class='sm'>Backup รวมตัวละครทุกตัว + Adversary · Import จะสร้างเป็นตัวใหม่เสมอ ไม่ทับของเดิม (สูงสุด 4 ตัว)</div></div>`;
+}
+function exBox(inner){
+ let o=$('xo');if(o)o.remove();
+ o=document.createElement('div');o.id='xo';
+ o.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+ o.innerHTML=`<div style='background:var(--card);color:var(--fg);border-radius:12px;padding:14px;max-width:420px;width:100%;max-height:92vh;overflow:auto'>${inner}</div>`;
+ document.body.appendChild(o);
+}
+function exShow(title,json,fn){
+ EXF=fn;
+ exBox(`<b>${X(title)}</b><textarea id='xot' readonly rows='8' style='margin:8px 0;font-size:12px;font-family:monospace'></textarea><div class='row' style='flex-wrap:wrap'><button onclick='exCopy()'>Copy</button><button class='o' onclick='exDl()'>ดาวน์โหลดไฟล์</button><button class='o' onclick="$('xo').remove()">ปิด</button></div><div class='sm' id='xos'>ถ้าไฟล์ดาวน์โหลดไม่ได้ (Owlbear อาจบล็อก) ให้กด Copy แล้ววางเก็บเป็นไฟล์ .json เอง</div>`);
+ $('xot').value=json;
+}
+const slug=n=>String(n||'').replace(/[^\w\u0E00-\u0E7F-]+/g,'_').replace(/^_+|_+$/g,'')||'character';
+function exOut(id){
+ const d=id==IDX.cur?S:chData(id);
+ exShow('Export: '+(d.name||'ตัวละคร'),JSON.stringify({app:'dh3',kind:'character',v:1,data:d}),'daggerheart-'+slug(d.name)+'.json');
+}
+function exAll(){
+ const chars=IDX.list.map(c=>({id:c.id,data:c.id==IDX.cur?S:chData(c.id)}));
+ exShow('Backup ทั้งหมด ('+chars.length+' ตัวละคร, '+ADV.length+' Adversary)',JSON.stringify({app:'dh3',kind:'backup',v:1,date:new Date().toISOString(),chars,adv:ADV}),'daggerheart-backup.json');
+}
+function exDl(){
+ const st=$('xos');
+ try{const b=new Blob([$('xot').value],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');
+  a.href=u;a.download=EXF;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);
+  st.textContent='สั่งดาวน์โหลดแล้ว — ถ้าไม่มีไฟล์ขึ้น ให้ใช้ Copy แทน'}
+ catch(e){st.textContent='ดาวน์โหลดไม่ได้ — ใช้ Copy แทน'}
+}
+function exCopy(){
+ const t=$('xot'),st=$('xos');t.focus();t.select();
+ const fb=()=>{let ok=false;try{ok=document.execCommand('copy')}catch(e){}st.textContent=ok?'คัดลอกแล้ว \u2713':'คัดลอกไม่ได้ — เลือกข้อความแล้วคัดลอกเอง'};
+ try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>{st.textContent='คัดลอกแล้ว \u2713'},fb);return}}catch(e){}
+ fb();
+}
+function exIn(){
+ exBox(`<b>Import</b><div class='sm'>วางข้อความ JSON หรือเลือกไฟล์ .json (ตัวละคร 1 ตัว หรือ Backup ทั้งหมด)</div><textarea id='xit' rows='7' style='margin:8px 0;font-size:12px;font-family:monospace' placeholder='{"app":"dh3",...}'></textarea><input type='file' accept='.json,application/json' onchange='exFile(this)' style='margin-bottom:8px'><div class='row' style='flex-wrap:wrap'><button onclick='exDo()'>Import</button><button class='o' onclick="$('xo').remove()">ปิด</button></div><div class='sm' id='xis'></div>`);
+}
+function exFile(inp){
+ const f=inp.files&&inp.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{$('xit').value=rd.result;$('xis').textContent='อ่านไฟล์แล้ว: '+f.name+' — กด Import'};
+ rd.onerror=()=>{$('xis').textContent='อ่านไฟล์ไม่ได้ — ลองวางข้อความ JSON แทน'};
+ rd.readAsText(f);
+}
+function exDo(){
+ const st=$('xis');let o;
+ try{o=JSON.parse($('xit').value,(k,v)=>k==='__proto__'?undefined:v)}catch(e){st.textContent='ข้อความไม่ใช่ JSON ที่ถูกต้อง';return}
+ let chars=[],advs=[];
+ if(o&&o.kind=='backup'&&Array.isArray(o.chars)){chars=o.chars.map(x=>x&&x.data).filter(isChar);advs=Array.isArray(o.adv)?o.adv:[]}
+ else if(o&&o.kind=='character'&&isChar(o.data))chars=[o.data];
+ else if(isChar(o))chars=[o];
+ else{st.textContent='ไม่ใช่ข้อมูลตัวละคร/Backup ของชีทนี้';return}
+ let add=0,skip=0,ad=0;
+ chars.forEach(d=>{
+  if(IDX.list.length>=4){skip++;return}
+  const id='c'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+  try{localStorage.setItem('dh3_c_'+id,JSON.stringify(d))}catch(e){skip++;return}
+  IDX.list.push({id,name:String(d.name||'')});add++;
+ });
+ advs.forEach(a=>{if(a&&typeof a=='object'&&!Array.isArray(a)){ADV.push(avFix(Object.assign({},a,{id:uid()})));ad++}});
+ if(ad)avSave();
+ try{localStorage.setItem('dh3_idx',JSON.stringify(IDX))}catch(e){}
+ pkUI();
+ st.textContent=`นำเข้าตัวละคร ${add} ตัว`+(ad?` · Adversary ${ad} ใบ`:'')+(skip?` · ข้าม ${skip} ตัว (เต็ม 4 ตัว — ลบตัวที่ไม่ใช้ก่อน)`:'');
+}
+
+/* ---------- GM Tools overlay ---------- */
+const gmEl=document.createElement('div');gmEl.id='gm';
+gmEl.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:42;overflow:auto;padding:12px;padding-top:calc(12px + env(safe-area-inset-top,0px));box-sizing:border-box;display:none';
+gmEl.innerHTML=`<div class='row' style='margin-top:0'><b style='flex:1;font-size:16px'>GM Tools</b><button class='o' onclick='gmClose()'>\u2190 กลับ</button></div>
+<div class='modes' id='gmt'></div>
+<div id='gpty'></div>
+<div id='gadv' style='display:none'>
+ <div id='avbar' style='position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line)'>
+  <div class='modes' id='avmodes'></div>
+  <div class='row'><input id='avcx' placeholder='ทอยเอง เช่น 1d20+3 / 2d6+2' style='flex:1;width:auto' onkeydown="if(event.key=='Enter')avCustom()"><button onclick='avCustom()'>Roll</button></div>
+  <div class='row'><button class='o' id='avhide' onclick='avHide()'></button></div>
+  <div id='alast' class='sm' style='min-height:18px'></div>
+ </div>
+ <div class='sm' style='margin:8px 0'>HP / Stress: จุดที่เติม = ช่องที่มาร์กแล้ว · Minion HP = 1 เสมอ · Horde สลับดาเมจเมื่อ HP ที่เหลือ \u2264 ครึ่งหนึ่ง (ปัดขึ้น)</div>
+ <button onclick='avNew()' style='width:100%'>+ สร้าง Adversary</button>
+ <div id='alist' style='margin-top:8px'></div>
+ <div class='card nocl'><h2>Adversary Roll Log</h2><button class='o' onclick="$('alog').innerHTML='';$('alast').innerHTML=''" style='margin-bottom:6px'>Clear Log</button><div id='alog' style='max-height:220px;overflow:auto'></div></div>
+</div>`;
+document.body.appendChild(gmEl);
+function gmOpen(t){if(t)GMT=t;gmEl.style.display='block';gmTabs()}
+function gmClose(){gmEl.style.display='none'}
+function gmTab(k){GMT=k;gmTabs()}
+function gmTabs(){
+ $('gmt').innerHTML=[['p','Party'],['a','Adversary']].map(([k,l])=>`<button class='${GMT==k?'':'o'}' onclick="gmTab('${k}')">${l}</button>`).join('');
+ $('gpty').style.display=GMT=='p'?'block':'none';
+ $('gadv').style.display=GMT=='a'?'block':'none';
+ if(GMT=='p')party();else{avModes();avHideUI();avRender()}
+}
+
+/* ---------- Party (moved) + random PC ---------- */
+const pcName=p=>`${p.s.name||p.name||'-'} (${p.s.cl||'-'} ${p.s.lv||''})`.trim();
+function rpToggle(id,on){if(on)delete RPX[id];else RPX[id]=1}
+function rpGo(){
+ const pool=PL.filter(p=>!RPX[p.id]),show=t=>{const e=$('rpr');if(e)e.textContent=t};
+ if(!pool.length){RPR='ยังไม่ได้เลือกผู้เล่น';show(RPR);return}
+ let n=0;
+ const iv=setInterval(()=>{
+  const q=pool[Math.floor(Math.random()*pool.length)];
+  if(++n>=10){clearInterval(iv);RPR='\ud83c\udfb2 '+pcName(q)}else RPR=pcName(q);
+  show(RPR);
+ },70);
+}
+function party2(){
+ const el=$('gpty');if(!el)return;
+ if(!PL.length){el.innerHTML="<div class='card sm'>ยังไม่มีผู้เล่นที่เปิดชีทอยู่ในห้อง</div>";return}
+ const p=PL.find(x=>x.id==SEL)||(SEL=PL[0].id,PL[0]);
+ const rp=`<div class='card nocl'><h2>สุ่มตัวละคร</h2>${PL.map(q=>`<label style='display:flex;align-items:center;gap:6px;font-size:14px;opacity:1;margin:3px 0'><input type='checkbox' style='width:auto' data-id='${X(q.id)}' ${RPX[q.id]?'':'checked'} onchange='rpToggle(this.dataset.id,this.checked)'>${X(q.s.name||q.name)} <span class='sm'>(${X(q.s.cl)} ${X(q.s.lv)})</span></label>`).join('')}<div class='row'><button onclick='rpGo()'>\ud83c\udfb2 สุ่ม</button><b id='rpr' style='min-width:0'>${X(RPR)}</b></div></div>`;
+ el.innerHTML=rp+`<select onchange='SEL=this.value;party()'>${PL.map(x=>`<option value='${X(x.id)}'${x.id==SEL?' selected':''}>${X(x.s.name||x.name)} (${X(x.s.cl)} ${X(x.s.lv)})</option>`).join('')}</select>${view(p.s)}`;
+}
+
+/* ---------- 5-6. Adversary cards ---------- */
+const avDef=()=>({id:uid(),name:'',type:'Standard',tier:1,desc:'',mt:'',diff:10,tmaj:5,tsev:10,hp:3,hm:0,st:2,sm:0,atk:0,sa:{n:'',rg:'Melee',d:'1d6',t:'phy'},h2:'',exp:[],ft:[],cl:false});
+function avFix(a){
+ const d=avDef();for(const k in d)if(a[k]===undefined)a[k]=d[k];
+ if(!/^[a-z0-9]+$/i.test(String(a.id)))a.id=uid();
+ a.sa=Object.assign(d.sa,a.sa||{});
+ if(!AV_TYPES.includes(a.type))a.type='Standard';
+ a.exp=Array.isArray(a.exp)?a.exp:[];a.ft=Array.isArray(a.ft)?a.ft:[];
+ a.tier=Math.max(1,Math.min(4,Math.round(num(a.tier,1))));
+ a.hp=Math.max(1,Math.min(99,Math.round(num(a.hp,1))));if(a.type=='Minion')a.hp=1;
+ a.hm=Math.max(0,Math.min(a.hp,Math.round(num(a.hm))));
+ a.st=Math.max(0,Math.min(99,Math.round(num(a.st))));
+ a.sm=Math.max(0,Math.min(a.st,Math.round(num(a.sm))));
+ return a;
+}
+ADV.forEach(avFix);
+const avF=id=>ADV.find(a=>a.id==id);
+const avAtkTot=a=>num(a.atk)+a.exp.reduce((s,e)=>s+(e.on?num(e.v):0),0);
+const avHalf=a=>Math.ceil(a.hp/2);
+const avLow=a=>a.type=='Horde'&&a.hp-a.hm<=avHalf(a)&&String(a.h2||'').trim()!=='';
+const avDmgF=a=>avLow(a)?a.h2:a.sa.d;
+
+function avCard(a){
+ const id=a.id,mn=a.type=='Minion',hd=a.type=='Horde',tot=avAtkTot(a);
+ const opt=(arr,sel)=>arr.map(x=>`<option${x==sel?' selected':''}>${X(x)}</option>`).join('');
+ const head=`<div class='row' style='margin:0'><input class='avn' style='flex:1;width:auto' value="${X(a.name)}" placeholder='ADVERSARY NAME' oninput="avS('${id}','name',this.value)"><button class='s o' onclick="avCl('${id}')">${a.cl?'\u25b8':'\u25be'}</button></div>`;
+ const sub=`<div class='avi'>Tier <select style='width:auto' onchange="avS('${id}','tier',this.value,1)">${[1,2,3,4].map(n=>`<option${n==a.tier?' selected':''}>${n}</option>`).join('')}</select> <select style='width:auto' onchange="avType('${id}',this.value)">${opt(AV_TYPES,a.type)}</select>${a.cl?` <span class='sm' style='font-style:normal'>\u00b7 HP ${a.hm}/${a.hp} \u00b7 Stress ${a.sm}/${a.st}</span>`:''}</div>`;
+ if(a.cl)return `<div class='card'>${head}${sub}</div>`;
+ const nI=(f,v)=>`<input type='number' class='avnum' value="${X(v)}" onchange="avS('${id}','${f}',this.value,1)">`;
+ const pips=(k,t,m)=>Array.from({length:Math.min(t,40)},(_,i)=>`<span class='pip${i<m?' on':''}' style='width:20px;height:20px;cursor:pointer' onclick="avPip('${id}','${k}',${i})"></span>`).join('');
+ const row1=`<div class='avf'><span><b>Difficulty:</b> ${nI('diff',a.diff)}</span><span class='sm'>|</span><span><b>Thresholds:</b> ${nI('tmaj',a.tmaj)} <b>/</b> ${nI('tsev',a.tsev)}</span><span class='sm'>|</span><span><b>HP:</b> <input type='number' class='avnum' value='${a.hp}' ${mn?'disabled':''} onchange="avS('${id}','hp',this.value,1)"></span><span class='sm'>|</span><span><b>Stress:</b> ${nI('st',a.st)}</span></div>`;
+ const row2=`<div class='avf' style='margin-top:8px;align-items:flex-start'><b style='min-width:48px'>HP</b><span class='avp'>${pips('h',a.hp,a.hm)}</span></div>`+(a.st?`<div class='avf' style='margin-top:6px;align-items:flex-start'><b style='min-width:48px'>Stress</b><span class='avp'>${pips('s',a.st,a.sm)}</span></div>`:'');
+ const sa=mn?`<span class='sm'>Minion: ไม่มี Standard Attack</span>`
+  :`<span class='sm'>|</span><input class='avtx' style='width:90px' placeholder='Daggers' value="${X(a.sa.n)}" oninput="avSa('${id}','n',this.value)"><b>:</b><input class='avtx' style='width:70px' placeholder='Melee' value="${X(a.sa.rg)}" oninput="avSa('${id}','rg',this.value)"><span class='sm'>|</span><input class='avtx' style='width:72px' placeholder='1d8+1' value="${X(a.sa.d)}" onchange="avSa('${id}','d',this.value,1)"><select style='width:auto' onchange="avSa('${id}','t',this.value)"><option value='phy'${a.sa.t!='mag'?' selected':''}>phy</option><option value='mag'${a.sa.t=='mag'?' selected':''}>mag</option></select><button onclick="avDmg('${id}')">Dmg ${X(avDmgF(a))} \ud83c\udfb2</button>`;
+ const row3=`<div class='avf' style='margin-top:10px'><button onclick="avAtk('${id}')">ATK ${sgn(tot)} \ud83c\udfb2</button><span class='sm'>Mod</span>${nI('atk',a.atk)}${sa}</div>`;
+ const hrow=hd?`<div class='avf' style='margin-top:8px'><span class='sm'>Horde: เมื่อ HP เหลือ \u2264 ${avHalf(a)} (ครึ่งหนึ่ง ปัดขึ้น) เปลี่ยน Standard Attack เป็น</span><input class='avtx' style='width:80px' placeholder='1d6' value="${X(a.h2)}" oninput="avS('${id}','h2',this.value)" onchange="avRender()"><span class='sm'>${avLow(a)?'\u26a0 ใช้ค่านี้อยู่':''}</span></div>`:'';
+ const exps=a.exp.map((e,i)=>`<div class='avf' style='margin:4px 0'><label style='display:flex;align-items:center;gap:4px;margin:0;font-size:inherit;opacity:1'><input type='checkbox' style='width:auto' ${e.on?'checked':''} onchange="avExpS('${id}',${i},'on',this.checked,1)"> ใช้</label><input class='avtx' style='flex:1;width:auto;min-width:90px' placeholder='Thief' value="${X(e.n)}" oninput="avExpS('${id}',${i},'n',this.value)"><b>+</b><input type='number' class='avnum' value="${X(e.v)}" onchange="avExpS('${id}',${i},'v',this.value,1)"><button class='s o' onclick="avExpDel('${id}',${i})">\u00d7</button></div>`).join('');
+ const exp=`<div style='margin-top:10px'><b>Experience:</b>${exps}<button class='o' style='padding:2px 8px;font-size:13px' onclick="avExpAdd('${id}')">+ Experience</button> ${a.exp.some(e=>e.on)?`<span class='sm'>ติ๊กแล้ว = บวกเข้า ATK (รวม ${sgn(tot)})</span>`:''}</div>`;
+ const fts=a.ft.map((f,i)=>`<div class='w'><div class='avf'><input class='avtx' style='flex:1;width:auto;min-width:100px;font-weight:700;font-style:italic' placeholder='Climber' value="${X(f.n)}" oninput="avFtS('${id}',${i},'n',this.value)"><select style='width:auto' onchange="avFtS('${id}',${i},'k',this.value)">${opt(['Passive','Action','Reaction'],f.k)}</select><button class='s o' onclick="avFtDel('${id}',${i})">\u00d7</button></div><textarea rows='2' style='margin-top:4px' placeholder='ข้อความ Feature' oninput="avFtS('${id}',${i},'t',this.value)">${X(f.t)}</textarea></div>`).join('');
+ return `<div class='card'>${head}${sub}
+ <textarea class='avi' rows='2' style='margin-top:4px;font-size:13px' placeholder='คำอธิบาย (ไม่บังคับ)' oninput="avS('${id}','desc',this.value)">${X(a.desc)}</textarea>
+ <div class='avf' style='margin:6px 0'><b>Motives &amp; Tactics:</b><input style='flex:1;width:auto;min-width:150px' value="${X(a.mt)}" placeholder='Escape, profit, steal...' oninput="avS('${id}','mt',this.value)"></div>
+ <div class='avbox'>${row1}${row2}${row3}${hrow}${exp}</div>
+ <h2 style='margin:10px 0 4px'>Features</h2>${fts}<button class='o' style='margin-top:6px' onclick="avFtAdd('${id}')">+ Feature</button>
+ <div class='row' style='margin-top:10px;flex-wrap:wrap'><button class='o' onclick="avDup('${id}')">Duplicate</button><button class='o' onclick="avReset('${id}')">Reset HP/Stress/Exp</button><button class='o' onclick="avDel('${id}')">ลบ</button></div></div>`;
+}
+function avRender(){
+ const el=$('alist');if(!el)return;
+ el.innerHTML=ADV.length?ADV.map(avCard).join(''):`<div class='card sm'>ยังไม่มี Adversary — กด "+ สร้าง Adversary"</div>`;
+}
+function avS(id,f,v,re){const a=avF(id);if(!a)return;a[f]=NUMF.includes(f)?num(v):v;avFix(a);avSave();if(re)avRender()}
+function avSa(id,f,v,re){const a=avF(id);if(!a)return;a.sa[f]=v;avSave();if(re)avRender()}
+function avType(id,t){const a=avF(id);if(!a)return;a.type=t;avFix(a);avSave();avRender()}
+function avPip(id,k,i){const a=avF(id);if(!a)return;const f=k=='h'?'hm':'sm';a[f]=a[f]==i+1?i:i+1;avSave();avRender()}
+function avCl(id){const a=avF(id);if(!a)return;a.cl=!a.cl;avSave();avRender()}
+function avNew(){ADV.unshift(avDef());avSave();avRender()}
+function avDup(id){const i=ADV.findIndex(a=>a.id==id);if(i<0)return;const c=avFix(Object.assign(JSON.parse(JSON.stringify(ADV[i])),{id:uid(),name:(ADV[i].name||'')+' (copy)'}));ADV.splice(i+1,0,c);avSave();avRender()}
+function avDel(id){const a=avF(id);if(!a)return;modal(`ลบ <b>${X(a.name||'Adversary นี้')}</b> ใช่ไหม?`,`<button onclick="avDel2('${id}')">ลบ</button> <button class='o' onclick="$('md').remove()">ยกเลิก</button>`)}
+function avDel2(id){$('md').remove();ADV=ADV.filter(a=>a.id!=id);avSave();avRender()}
+function avReset(id){const a=avF(id);if(!a)return;a.hm=0;a.sm=0;a.exp.forEach(e=>e.on=false);avSave();avRender()}
+function avExpAdd(id){const a=avF(id);if(!a)return;a.exp.push({n:'',v:2,on:false});avSave();avRender()}
+function avExpS(id,i,f,v,re){const a=avF(id);if(!a||!a.exp[i])return;a.exp[i][f]=f=='v'?num(v):v;avSave();if(re)avRender()}
+function avExpDel(id,i){const a=avF(id);if(!a)return;a.exp.splice(i,1);avSave();avRender()}
+function avFtAdd(id){const a=avF(id);if(!a)return;a.ft.push({n:'',k:'Passive',t:''});avSave();avRender()}
+function avFtS(id,i,f,v){const a=avF(id);if(!a||!a.ft[i])return;a.ft[i][f]=v;avSave()}
+function avFtDel(id,i){const a=avF(id);if(!a)return;a.ft.splice(i,1);avSave();avRender()}
+
+/* ---------- 7. Adversary rolls (adv/dis, custom, hide toggle) ---------- */
+function avModes(){
+ const el=$('avmodes');if(!el)return;
+ el.innerHTML=[['n','Normal'],['a','Advantage'],['d','Disadvantage']].map(([k,l])=>`<button class='${AVS.mode==k?'':'o'}' onclick="avMode('${k}')">${l}</button>`).join('');
+}
+function avMode(k){AVS.mode=k;avModes()}
+function avHideUI(){
+ const b=$('avhide');if(!b)return;
+ b.textContent=AVS.hide?'\ud83d\ude48 ซ่อนผลทอย (GM เห็นคนเดียว) — กดเพื่อแสดง':'\ud83d\udc41 ส่งผลทอยให้ผู้เล่นเห็น — กดเพื่อซ่อน';
+}
+function avHide(){AVS.hide=!AVS.hide;avSaveS();avHideUI()}
+function avLog(who,html,kind,local){
+ const hid=AVS.hide||local;
+ const line=`<div style='border-bottom:1px solid var(--line);padding:4px 0'><span>${hid?'\ud83d\ude48':'\ud83d\udc41'}</span> <b>${X(who)}</b> \u2014 ${html}</div>`;
+ const lg=$('alog'),ls=$('alast');
+ if(lg){lg.insertAdjacentHTML('afterbegin',line);while(lg.children.length>30)lg.lastChild.remove()}
+ if(ls)ls.innerHTML=line;
+ if(!hid&&ME&&typeof OBR!=='undefined'){
+  const t=document.createElement('div');t.innerHTML=html;
+  try{OBR.broadcast.sendMessage(CH,{who,text:t.textContent,kind:kind||'dmg'},{destination:'ALL'})}catch(e){}
+ }
+}
+function avAtk(id){
+ const a=avF(id);if(!a)return;
+ const m=AVS.mode,d1=rnd(20),d2=m=='n'?null:rnd(20);
+ const use=d2==null?d1:(m=='a'?Math.max(d1,d2):Math.min(d1,d2));
+ let t='ATK '+(d2==null?`d20 <b>${use}</b>`:`2d20 ${m=='a'?'Adv':'Dis'} [${d1}, ${d2}] \u2192 <b>${use}</b>`);
+ const add=(v,l)=>{t+=` ${v<0?'\u2212':'+'} ${Math.abs(v)}${l?` (${X(l)})`:''}`};
+ if(num(a.atk))add(num(a.atk));
+ a.exp.forEach(e=>{if(e.on&&num(e.v))add(num(e.v),e.n||'Exp')});
+ t+=` = <b>${use+avAtkTot(a)}</b>${use==20?' \u00b7 Natural 20!':''}`;
+ avLog(a.name||'Adversary',t,use==20?'crit':'dmg');
+}
+function avDmg(id){
+ const a=avF(id);if(!a||a.type=='Minion')return;
+ const f=avDmgF(a),o=roll(f);
+ if(!o){avLog(a.name||'Adversary',`ดาเมจ: สูตรไม่ถูกต้อง "${X(f)}"`,'info',true);return}
+ avLog(a.name||'Adversary',`${X(a.sa.n||'Attack')} damage ${X(o.s)}: ${o.txt} = <b>${o.tot}</b> ${a.sa.t=='mag'?'magic':'physical'}${avLow(a)?' (Horde ครึ่ง HP)':''}`,'dmg');
+}
+function avCustom(){
+ const o=roll($('avcx').value);
+ if(!o){avLog('GM','สูตรไม่ถูกต้อง — ลอง 1d20+3 หรือ 2d6+2','info',true);return}
+ avLog('GM',`Custom ${X(o.s)}: ${o.txt} = <b>${o.tot}</b>`,'dmg');
+}
+
+/* ---------- wire up ---------- */
+Object.assign(window,{
+ tabs:tabs2,modes:modes2,pub:pub2,startOBR:startOBR2,setPL:setPL2,pkUI:pkUI2,party:party2,
+ cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
+ gmOpen,gmClose,gmTab,rpToggle,rpGo,
+ avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
+ avRender,avMode,avHide,avAtk,avDmg,avCustom
+});
+$('nt').value=S.note||'';$('ntc').textContent=($('nt').value.length)+' ตัวอักษร';
+modes();tabs();
+if(pk.style.display!=='none')pkUI();
+})();
 </script></body></html>
