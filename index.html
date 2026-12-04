@@ -469,12 +469,12 @@ const R=await rollRows(rows);let A=R.Damage_a?R.Damage_a.slice():null;const o0=A
 if(A){if(w.xd){const e=(await rollRows([['X',s1,1]])).X;A.push(e);A.splice(A.indexOf(Math.min(...A)),1)}
 if(w.br||w.rc){let n=A.filter(v=>v==s1).length,g=0;while(n>0&&g<10){const E=(await rollRows([['X',s1,n]])).X_a||[];A.push(...E);n=w.rc?E.filter(v=>v==s1).length:0;g++}}
 if(w.sc)A=A.map(v=>v==1?w.sc:v);if(fsum(S,'sr')>0&&(st.rg=='Melee'||st.rg=='Very Close')){const c={};A.forEach(v=>c[v]=(c[v]||0)+1);A=A.map(v=>c[v]>1?v*2:v)}sum=A.reduce((a,b)=>a+b,0)}
-let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];if(B2&&dxNge()&&s2>2)await dxRr(B2,s2);if(dxRC)bnt.push('Not Good Enough: reroll \u00d7'+dxRC);dxRC=0;if(dxB().dm)bnt.push('Domain +'+dxB().dm);let xtra=0,xs=0,lwv=0;const bd=brw(S).dmg||0;if(S.lw&&brLW())lwv=(await rollRows([['Leech',6,1]])).Leech;let pfy=0,pfn=0;if(S.pfu&&S.cl=='Warlock'&&fsum(S,'pfu')>0){pfn=tierOf(S);pfy=(await rollRows([['Fury',patD(),pfn]])).Fury}
+let B2=R.Damage2_a?R.Damage2_a.slice():null;const b0=B2&&B2.slice(),bnt=[];if(B2&&dxNge()&&s2>2)await dxRr(B2,s2);if(dxRC)bnt.push('Not Good Enough: reroll \u00d7'+dxRC);dxRC=0;if(dxB().dm)bnt.push('Domain +'+dxB().dm);if(dxMel(st))bnt.push('Body Basher +'+dxMel(st));let xtra=0,xs=0,lwv=0;const bd=brw(S).dmg||0;if(S.lw&&brLW())lwv=(await rollRows([['Leech',6,1]])).Leech;let pfy=0,pfn=0;if(S.pfu&&S.cl=='Warlock'&&fsum(S,'pfu')>0){pfn=tierOf(S);pfy=(await rollRows([['Fury',patD(),pfn]])).Fury}
 if(brB(S)&&(S.stn=='Exacting'||S.stn=='Aggressive')){
 if(!A||(tk[1]&&!B2))bnt.push('ไม่มีรายละเอียดลูกเต๋า ข้ามผล '+S.stn);
 else if(S.stn=='Exacting'){let c=0;A=A.map(v=>v==1?(c++,s1):v);if(B2)B2=B2.map(v=>v==1?(c++,s2):v);if(c)bnt.push('Exacting: 1→max ×'+c);sum=A.reduce((a,b)=>a+b,0)}
 else{xs=s2||s1;const xv=(await rollRows([['X',xs,1]])).X,P=[...A.map(v=>({v,t:1})),...(B2||[]).map(v=>({v,t:2})),{v:xv,t:3}],mi=P.reduce((m,x,k)=>x.v<P[m].v?k:m,0),dr=P.splice(mi,1)[0];A=P.filter(x=>x.t==1).map(x=>x.v);if(B2)B2=P.filter(x=>x.t==2).map(x=>x.v);xtra=P.filter(x=>x.t==3).reduce((a,x)=>a+x.v,0);sum=A.reduce((a,b)=>a+b,0);bnt.push('ตัดลูกต่ำสุด '+dr.v)}}
-const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+lwv+bd+pfy+st.db+dm+pd+ctb+dxB().dm,
+const d2=B2?B2.reduce((a,b)=>a+b,0):(R.Damage2||0),ctb=fsum(S,'ct')>0&&w.dt!='mag'?S.lv:0,dm=w.dm=='agi'?eff('agi'):w.dm=='lv'?S.lv:0,tot=sum+d2+xtra+lwv+bd+pfy+st.db+dm+pd+ctb+dxB().dm+dxMel(st),
 ds=A?`[${o0.join(', ')}]${A.join()!=o0.join()?' \u2192 ['+A.join(', ')+']':''}`:sum;
 log(`${w.n} Damage: ${cnt}d${s1}${tk[1]?'+'+cnt+tk[1]:''} ${ds}${d2?` + ${b0&&B2&&b0.join()!=B2.join()?'['+b0.join(', ')+'] → ['+B2.join(', ')+'] = ':''}${d2}`:''}${xtra?` + ${xtra} (Aggressive +d${xs})`:''}${lwv?` + ${lwv} (Leech Weed d6)`:''}${bd?` + ${bd} (${brw(S).dn})`:''}${pfy?` + ${pfy} (Patron's Fury ${pfn}d${patD()})`:''}${st.db?` + ${st.db}`:''}${dm?` + ${dm} (${w.dm=='agi'?'Agility':'Level'})`:''}${pd?` + ${pd} (${nt.join(', ')})`:''}${ctb?` + ${ctb} (Combat Training)`:''} ${bnt.length?'('+bnt.join(' · ')+')':''} = <b>${tot}</b> ${w.dt=='mag'?'magic':w.dt=='both'?'physical/magic':'physical'}`)}
 function rw(){$('ws').innerHTML=S.w.map((w,i)=>{const c=w.slot,col=WC[c];let b='';
@@ -1099,7 +1099,7 @@ function dcRst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long 
 Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[],st=S.dx[n];F.forEach(it=>{if(it.t=='use'&&A.includes(it.r))st.u=false;if(it.t=='tg')st[it.k]=false;if(it.t=='frz'&&A.includes('Long Rest')){st.u=false;st.on=false}});
 if(l==2&&F.some(it=>it.t=='tok')){st.tk=spV();st.k=1}});dcr();save()}
 {const f0=fsum;fsum=function(s,k){return f0(s,k)+(s===S&&(k=='hp'||k=='st'||k=='se')?dxB()[k]:0)}}
-{const w0=wsum;wsum=function(k){return w0(k)+(k=='th'?dxB().th:0)}}
+{const w0=wsum;wsum=function(k){return w0(k)+(k=='th'?dxB().th:k=='ar'?dxB().ar:0)}}
 function dxSync(){if(!dxReady||!S.c||!S.c.hp)return;const sig=JSON.stringify(dxB());if(sig==(S._dxs||'{"hp":0,"st":0,"th":0,"se":0,"atk":0,"dm":0,"pf":0}'))return;S._dxs=sig;
 S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);
 S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);calc();save()}
@@ -1140,16 +1140,22 @@ function dxHeld(n){return (S.dc||[]).some(c=>(c.k||'A')!='B'&&c.n==n)}
 function boneOn(){return dxAct('Bone-Touched')&&S.dc.filter(c=>(c.k||'A')=='A'&&c.d=='Bone').length>=4}
 function dxAg(){return boneOn()?1:0}
 function dxInit(it){return it.init=='sp'?spV():it.init=='sage'?S.dc.filter(c=>c.d=='Sage'&&(c.k||'A')!='B').length:it.init=='pre'?Math.max(0,eff('pre')):it.init=='kno'?Math.max(1,eff('kno')):(+it.init||0)}
-function dxB(){const b={hp:0,st:0,th:0,se:0,atk:0,dm:0,pf:0,ev:0,ag:0,pfs:0};if(!S||!S.dc||dxLk)return b;dxLk=1;try{
+function dxB(){const b={hp:0,st:0,th:0,se:0,atk:0,dm:0,pf:0,ev:0,ag:0,pfs:0,ar:0,fs:0,au:0};if(!S||!S.dc||dxLk)return b;dxLk=1;try{
 Object.keys(DXP).forEach(n=>{if(dxHeld(n))for(const k in DXP[n])b[k]+=DXP[n][k]});
 if(bladeOn()){b.atk+=2;b.se+=4}if(dxOn('Frenzy')){b.dm+=10;b.se+=8}if(dxOn('Deadly Focus'))b.pf+=1;if(dxOn('Deathrun'))b.pf+=1;
 if(codexOn()&&dxOn('Codex-Touched'))b.pfs+=1;b.ag=dxAg();
+if(dxAct('Voice Of Reason')&&S.c&&S.c.st&&S.c.st[1]>0&&S.c.st[0]>=S.c.st[1])b.pf+=1;
+if(dxAct('Rise Up'))b.se+=(+S.pf||0);
+if(dxTouch('Splendor-Touched','Splendor'))b.se+=3;
+if(dxAct('Armorer')&&!dxAct('Bare Bones'))b.ar+=1;
+if(dxTouch('Valor-Touched','Valor'))b.ar+=1;
+if(dxOn('Full Surge'))b.fs=1;if(dxOn('Overwhelming Aura'))b.au=1;
 if(dxAct('Untouchable'))b.ev+=Math.ceil(Math.max(0,eff('agi'))/2);
 if(dxAct('Ferocity'))b.ev+=Math.min(4,(S.dx&&S.dx.Ferocity&&S.dx.Ferocity.tk)||0);
 if(dxAct('Eldritch Flesh'))b.th+=(S.c&&S.c.st&&S.c.st[0])||0}finally{dxLk=0}return b}
 function dxCnt(it,st,j){return it.c=='half'?Math.ceil((+S.pf||1)/2):it.c=='sp'?spV():it.c=='pf'?((+S.pf||1)+dxB().pf+(it.fear&&st.fear?1:0)+(it.ty=='mag'?dxB().pfs:0)):it.c=='sel'?(+st['n'+j]||1):it.c}
 async function dxPlain(l,n,s,b){const R=await rollRows([['Roll',s,n]]),a=R.Roll_a&&R.Roll_a.length==n?R.Roll_a:null,tot=R.Roll+(b||0);
-log(`${l}: ${n}d${s}${b?'+'+b:''}${a?' ['+a.join(', ')+']':''}${b?' + '+b:''} = <b>${tot}</b>`)}
+log(`${l}: ${n}d${s}${b?'+'+b:''}${a?' ['+a.join(', ')+']':''}${b?' + '+b:''} = <b>${tot}</b>`);return tot}
 function dxGo(it,n){return it.hi?dxHi(it.l,n,it.s): (it.ty||it.dmg)?dxDmg(it.l,n,it.s,it.b||0,it.ty):dxPlain(it.l,n,it.s,it.b||0)}
 function dxConsume(){if(dxOn('Deathrun')){dxs('Deathrun').on=false;dcr();save()}}
 function dxFl(i,k,v){dxs(S.dc[i].n)[k]=v;dcr();save()}
@@ -1157,11 +1163,11 @@ async function dxSix(i,j){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const it
 st.am=(hit?'มี '+it.s+' — '+it.ok+'! ':'ไม่มี '+it.s+' ')+'['+a.join(', ')+']';
 log(`${it.l}: ${n}d${it.s} [${a.join(', ')}] → ${hit?'<b>'+it.ok+'</b>':'ไม่มี '+it.s}`);dcr();save()}
 async function dxRoll(i,j){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const it=DCFX[c.n][j],st=dxs(c.n);
-if(it.t=='roll'){const n=dxCnt(it,st,j);if(!n||n<1){modal('ค่า Spellcast = 0 — ไม่มีลูกเต๋าให้ทอย');return}await dxGo(it,n);if(it.c=='pf'&&(it.ty||it.dmg))dxConsume()}
+if(it.t=='roll'){const n=dxCnt(it,st,j);if(!n||n<1){modal('ค่า Spellcast = 0 — ไม่มีลูกเต๋าให้ทอย');return}const rr=await dxGo(it,n);if(it.c=='pf'&&(it.ty||it.dmg))dxConsume();dxPost(c,it,rr)}
 else if(it.t=='tok'){const k=Math.min(Math.max(1,+st.k||1),st.tk||0);if(k<1)return;st.tk-=k;st.k=Math.min(st.k||1,Math.max(1,st.tk));dcr();save();await dxGo(it,k)}}
-function dxTk(i,d){const c=S.dc[i],it=DCFX[c.n].find(x=>x.t=='tok'),st=dxs(c.n),mx=dxMax(it);st.tk=d==99?mx:Math.max(0,Math.min(mx,(st.tk||0)+d));dcr();save()}
+function dxTk(i,d){const c=S.dc[i],it=DCFX[c.n].find(x=>x.t=='tok'),st=dxs(c.n),mx=dxMax(it);st.tk=d==99?mx:Math.max(it.min||0,Math.min(mx,(st.tk||0)+d));dcr();save()}
 function dcRst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.dx=S.dx||{};
-Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[],st=S.dx[n];F.forEach(it=>{if(it.t=='use'&&(A.includes(it.r)||it.r=='Scene'))st.u=false;if(it.t=='tg'||it.t=='cx'||it.t=='tgc')st[it.k||'on']=false;if(it.t=='frz'&&A.includes('Long Rest')){st.u=false;st.on=false}
+Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[],st=S.dx[n];F.forEach(it=>{if(it.t=='use'&&(A.includes(it.r)||it.r=='Scene'))st.u=false;if((it.t=='tg'||it.t=='cx'||it.t=='tgc')&&(!it.r||A.includes(it.r)))st[it.k||'on']=false;if(it.t=='frz'&&A.includes('Long Rest')){st.u=false;st.on=false}
 if(it.t=='tok'&&it.rs)Object.keys(it.rs).forEach(r=>{if(A.includes(r)){st.tk=it.rs[r]=='i'?dxInit(it):0;st.k=1}})})});dcr();save()}
 function dxH(c,i){if(dxTchOff(c))return `<div class='sm' style='margin-top:6px'>ใช้ไม่ได้: ต้องมีการ์ด ${X(c.d)} ใน Loadout ครบ 4 ใบ (ตอนนี้ ${S.dc.filter(z=>(z.k||'A')=='A'&&z.d==c.d).length}/4)</div>`;const F=typeof DCFX!='undefined'&&DCFX&&DCFX[c.n];if(!F)return'';const st=dxs(c.n),act=(c.k||'A')=='A';
 const bt=(t,f,d,g)=>`<button class='${g?'':'o'}' style='margin-top:6px'${d?' disabled':''} onclick='${f}'>${t}</button>`,sm=`style='width:auto;margin:6px 6px 0 0'`,
@@ -1188,13 +1194,14 @@ else if(it.t=='cx')h+=sg(`Codex ใน Loadout: ${S.dc.filter(z=>(z.k||'A')=='A'
 else if(it.t=='rs'){const sd=+st['s'+j]||it.o[0];h+=`<select style='width:auto;margin:6px 6px 0 0' onchange='dxSd(${i},${j},this.value)'>${it.o.map(x=>`<option value='${x}'${x==sd?' selected':''}>1d${x}</option>`).join('')}</select>`+bt(`ทอย 1d${sd}`,`dxRs(${i},${j})`,false,true)}
 else if(it.t=='tbl')h+=bt(`ทอย 1d${it.list.length}`,`dxTbl(${i},${j})`,false,true)+(st.am?sg(X(st.am)):'');
 else if(it.t=='tgc'){const n=S.dc.filter(z=>(z.k||'A')=='A'&&z.d==it.d).length;h+=sg(`${it.d} ใน Loadout: ${n}/4 (นับรวมใบนี้) \u2014 ${n>=4?'<b>ใช้งานได้</b>':'ยังไม่ทำงาน'}`)+bt(`${st.on?'\u2713 เปิดอยู่ \u2014 ':'เปิด '}${it.l}`,`dxTg(${i},"on")`,n<4,st.on)+sg('ปิดอัตโนมัติเมื่อพัก')}
+else if(it.t=='sx'){const n=+st.xn||1;h+=`<select style='width:auto;margin:6px 6px 0 0' onchange='dxXn(${i},this.value)'>${dxOpt(it.mx,n)}</select>`+bt(`ทอย ${n}d${it.s}`,`dxSx(${i},${j})`,false,true)+(st.am?sg(X(st.am)):'')}
 else if(it.t=='six')h+=bt(`ทอย ${Math.max(1,+S.pf||1)}d${it.s} (ตาม Proficiency)`,`dxSix(${i},${j})`,false,true)+(st.am?sg(X(st.am)):'')});
 return h?`<div class='dcx' style='margin-top:4px'>${h}</div>`:''}
 {const f1=fsum;fsum=function(s,k){return f1(s,k)+(s===S&&k=='ev'?dxB().ev:0)}}
-{const t0=trs;trs=function(s,k){return t0(s,k)+(s===S&&k=='agi'?dxAg():0)}}
+{const t0=trs;trs=function(s,k){return t0(s,k)+(s===S&&T.some(t=>t[0]==k)?dxTr(k):0)}}
 {const m0=mark;mark=function(n){m0(n);if(n>0&&dxAct('Ferocity')){const st=dxs('Ferocity');if(st.tk){st.tk=0;dcr();save()}}}}
 {const d0=dmg;dmg=async function(i){await d0(i);dxConsume()}}
-function dxSync(){if(!dxReady||!S.c||!S.c.hp)return;const sig=JSON.stringify(dxB());if(sig==(S._dxs||'{"hp":0,"st":0,"th":0,"se":0,"atk":0,"dm":0,"pf":0,"ev":0,"ag":0,"pfs":0}'))return;S._dxs=sig;
+function dxSync(){if(!dxReady||!S.c||!S.c.hp)return;const sig=JSON.stringify(dxB());if(sig==(S._dxs||'{"hp":0,"st":0,"th":0,"se":0,"atk":0,"dm":0,"pf":0,"ev":0,"ag":0,"pfs":0,"ar":0,"fs":0,"au":0}'))return;S._dxs=sig;
 S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);
 S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);calc();save()}
 dcr();
@@ -1291,4 +1298,51 @@ Object.assign(DCFX,{
 'Plant Dominion':[{t:'use',r:'Long Rest'}]
 });
 dcr();spl();
+
+/* ===== Splendor + Valor ===== */
+var dxAL=0;
+function dxTouch(n,d){return dxAct(n)&&S.dc.filter(c=>(c.k||'A')=='A'&&c.d==d).length>=4}
+function dxAura(){if(!dxOn('Overwhelming Aura')||dxAL)return 0;dxAL=1;try{const k=sct();if(!k||k=='pre')return 0;return eff(k)-eff('pre')}finally{dxAL=0}}
+function dxTr(k){return (k=='agi'?dxAg():0)+(dxOn('Full Surge')?2:0)+(k=='pre'?dxAura():0)}
+function dxMel(st){return dxAct('Body Basher')&&/melee/i.test((st&&st.rg)||'')?(eff('str')||0):0}
+function dxPost(c,it,r){if(r==null||(!it.heal&&it.mv==null))return;
+if(it.heal){S.c.hp[0]=Math.max(0,S.c.hp[0]-r);log(`${c.n}: เคลียร์ HP ${r} ช่อง`)}
+if(it.mv!=null&&r<=it.mv){c.k='V';log(`${c.n}: ย้ายไป Vault`)}
+calc();dcr();save()}
+function dxXn(i,v){dxs(S.dc[i].n).xn=+v;dcr();save()}
+async function dxSx(i,j){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const it=DCFX[c.n][j],st=dxs(c.n),n=Math.max(1,+st.xn||1),R=await rollRows([['Sx',it.s,n]]),a=R.Sx_a&&R.Sx_a.length?R.Sx_a:[R.Sx],hit=a.includes(it.s);
+st.am=(hit?'มี '+it.s+' \u2014 '+it.ok+'! ':'ไม่มี '+it.s+' ')+'['+a.join(', ')+']';
+log(`${it.l}: ${n}d${it.s} [${a.join(', ')}] \u2192 ${hit?'<b>'+it.ok+'</b>':'ไม่มี '+it.s}`);dcr();save()}
+Object.assign(DCFX,{
+'Bolt Beacon':[{t:'roll',l:'Bolt Beacon',c:'pf',s:8,b:2,ty:'mag'}],
+'Reassurance':[{t:'use',r:'Rest'}],
+'Mending Touch':[{t:'use',r:'Long Rest'}],
+'Second Wind':[{t:'use',r:'Rest'}],
+'Voice Of Reason':[{t:'pas',f:()=>`ทำงานอัตโนมัติ: เมื่อ Stress เต็ม ได้ +1 Proficiency กับ Damage Roll ทั้งหมด \u2014 ${(S.c&&S.c.st&&S.c.st[1]>0&&S.c.st[0]>=S.c.st[1])?'<b>ทำงานอยู่</b>':'ยังไม่ทำงาน'}`}],
+'Divination':[{t:'use',r:'Long Rest'}],
+'Life Ward':[{t:'txt',k:'who',p:'มอบให้ใคร'},{t:'use',r:'Long Rest'}],
+'Smite':[{t:'use',r:'Rest'}],
+'Restoration':[{t:'tok',init:'sp',rs:{'Long Rest':'i'}}],
+'Zone Of Protection':[{t:'use',r:'Long Rest'},{t:'tok',init:1,min:1,max:6,msg:'Zone of Protection ได้จบลง'}],
+'Splendor-Touched':[tchSt('Splendor'),{t:'use',r:'Long Rest'}],
+'Stunning Sunlight':[{t:'roll',l:'Stunning Sunlight (3d20+3)',c:3,s:20,b:3},{t:'roll',l:'Stunning Sunlight (4d20+5)',c:4,s:20,b:5}],
+'Overwhelming Aura':[{t:'tg',k:'on',l:'Overwhelming Aura: Presence = Spellcast Trait',r:'Long Rest',n:'ปิดอัตโนมัติเมื่อ Long Rest'}],
+'Invigoration':[{t:'sx',l:'Invigoration',s:6,mx:6,ok:'Invigoration ทำงาน'}],
+'Resurrection':[{t:'roll',l:'Resurrection',c:1,s:6}],
+'Forceful Push':[{t:'roll',l:'Forceful Push',c:1,s:6}],
+'Bold Presence':[{t:'use',r:'Rest'}],
+'Body Basher':[{t:'pas',x:'ทำงานอัตโนมัติ: อาวุธระยะ Melee บวกดาเมจเท่าค่า Strength'}],
+'Critical Inspiration':[{t:'use',r:'Rest'}],
+'Lean On Me':[{t:'use',r:'Long Rest'}],
+'Armorer':[{t:'pas',f:()=>dxAct('Bare Bones')?'ไม่ได้รับ +1 Armor Score เพราะมี Bare Bones ใน Loadout':'ทำงานอัตโนมัติ: +1 Armor Score'}],
+'Rousing Strike':[{t:'use',r:'Rest'}],
+'Rise Up':[{t:'pas',f:()=>`ทำงานอัตโนมัติ: Severe Threshold +${+S.pf||0} (เท่า Proficiency)`}],
+'Shrug It Off':[{t:'roll',l:'Shrug It Off',c:1,s:6,mv:3}],
+'Valor-Touched':[tchSt('Valor')],
+'Full Surge':[{t:'use',r:'Long Rest'},{t:'tg',k:'on',l:'Full Surge: +2 ทุก Trait',r:'Rest',n:'ปิดอัตโนมัติเมื่อพัก'}],
+'Ground Pound':[{t:'roll',l:'Ground Pound',c:4,s:10,b:8}],
+'Unbreakable':[{t:'roll',l:'Unbreakable',c:1,s:6,heal:1,mv:99}],
+'Unyielding Armor':[{t:'roll',l:'Unyielding Armor',c:'pf',s:6}]
+});
+dcr();calc();
 </script></body></html>
