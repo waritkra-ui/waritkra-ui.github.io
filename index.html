@@ -1050,13 +1050,13 @@ async function dxRoll(i,j){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const i
 if(it.t=='roll'){const n=dxCnt(it,st,j);if(!n||n<1){modal('ค่า Spellcast = 0 — ไม่มีลูกเต๋าให้ทอย');return}await dxDmg(it.l,n,it.s,it.b,it.ty)}
 else if(it.t=='tok'){const k=Math.min(Math.max(1,+st.k||1),st.tk||0);if(k<1)return;st.tk-=k;st.k=Math.min(st.k||1,Math.max(1,st.tk));dcr();save();await dxDmg(it.l,k,it.s,0,it.ty)}}
 async function dxFlt(i){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const k=sct();if(!k){modal('ไม่มี Spellcast Trait');return}
-await duo(k,'Flight \u2014 Spellcast Roll',(+S.ar.sp||0)+(atOn()?1:0),undefined,15);
+await duo(k,'Flight \u2014 Spellcast Roll',(+S.ar.sp||0)+dxSp(),undefined,15);
 const e=$('log').firstElementChild;if(e&&/Success/.test(e.textContent)){const a=eff('agi'),m=a>0?a:1;dxs(c.n).f={tk:m,max:m};dcr();save()}}
 async function dxAr(i){const c=S.dc[i];if(!c||(c.k||'A')!='A')return;const st=dxs(c.n),n=Math.max(1,+st.an||1),R=await rollRows([['ArcRef',6,n]]),a=R.ArcRef_a&&R.ArcRef_a.length?R.ArcRef_a:[R.ArcRef],hit=a.includes(6);
 st.am=(hit?'มี 6 \u2014 Arcane Reflection ทำงาน! ':'ไม่มี 6 ')+'['+a.join(', ')+']';
 log(`Arcane Reflection: ${n}d6 [${a.join(', ')}] \u2192 ${hit?'<b>มี 6 \u2014 Arcane Reflection ทำงาน</b>':'ไม่มี 6'}`);dcr();save()}
-spcast=function(){const k=sct();if(k)duo(k,'Spellcast Roll',(+S.ar.sp||0)+(atOn()?1:0))};
-{const s0=spl;spl=function(){s0();const k=sct(),b=$('scb');if(k&&b&&atOn())b.textContent+=' +1 Arcana-Touched'}}
+spcast=function(){const k=sct();if(k)duo(k,'Spellcast Roll',(+S.ar.sp||0)+dxSp())};
+{const s0=spl;spl=function(){s0();const k=sct(),b=$('scb');if(k&&b&&dxSp())b.textContent+=' +'+dxSp()+' (Domain)'}}
 function dcRst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.dx=S.dx||{};
 Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[];F.forEach(it=>{if(it.t=='use'&&A.includes(it.r))S.dx[n].u=false});if(l==2&&F.some(it=>it.t=='tok')){S.dx[n].tk=spV();S.dx[n].k=1}});dcr();save()}
 {const r1=rst;rst=function(l){r1(l);dcRst(l)}}
@@ -1139,7 +1139,7 @@ Object.assign(DCFX,{
 function dxHeld(n){return (S.dc||[]).some(c=>(c.k||'A')!='B'&&c.n==n)}
 function boneOn(){return dxAct('Bone-Touched')&&S.dc.filter(c=>(c.k||'A')=='A'&&c.d=='Bone').length>=4}
 function dxAg(){return boneOn()?1:0}
-function dxInit(it){return it.init=='sp'?spV():it.init=='pre'?Math.max(0,eff('pre')):it.init=='kno'?Math.max(1,eff('kno')):(+it.init||0)}
+function dxInit(it){return it.init=='sp'?spV():it.init=='sage'?S.dc.filter(c=>c.d=='Sage'&&(c.k||'A')!='B').length:it.init=='pre'?Math.max(0,eff('pre')):it.init=='kno'?Math.max(1,eff('kno')):(+it.init||0)}
 function dxB(){const b={hp:0,st:0,th:0,se:0,atk:0,dm:0,pf:0,ev:0,ag:0,pfs:0};if(!S||!S.dc||dxLk)return b;dxLk=1;try{
 Object.keys(DXP).forEach(n=>{if(dxHeld(n))for(const k in DXP[n])b[k]+=DXP[n][k]});
 if(bladeOn()){b.atk+=2;b.se+=4}if(dxOn('Frenzy')){b.dm+=10;b.se+=8}if(dxOn('Deadly Focus'))b.pf+=1;if(dxOn('Deathrun'))b.pf+=1;
@@ -1161,7 +1161,7 @@ if(it.t=='roll'){const n=dxCnt(it,st,j);if(!n||n<1){modal('ค่า Spellcast =
 else if(it.t=='tok'){const k=Math.min(Math.max(1,+st.k||1),st.tk||0);if(k<1)return;st.tk-=k;st.k=Math.min(st.k||1,Math.max(1,st.tk));dcr();save();await dxGo(it,k)}}
 function dxTk(i,d){const c=S.dc[i],it=DCFX[c.n].find(x=>x.t=='tok'),st=dxs(c.n),mx=dxMax(it);st.tk=d==99?mx:Math.max(0,Math.min(mx,(st.tk||0)+d));dcr();save()}
 function dcRst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.dx=S.dx||{};
-Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[],st=S.dx[n];F.forEach(it=>{if(it.t=='use'&&(A.includes(it.r)||it.r=='Scene'))st.u=false;if(it.t=='tg'||it.t=='cx')st[it.k||'on']=false;if(it.t=='frz'&&A.includes('Long Rest')){st.u=false;st.on=false}
+Object.keys(S.dx).forEach(n=>{const F=DCFX[n]||[],st=S.dx[n];F.forEach(it=>{if(it.t=='use'&&(A.includes(it.r)||it.r=='Scene'))st.u=false;if(it.t=='tg'||it.t=='cx'||it.t=='tgc')st[it.k||'on']=false;if(it.t=='frz'&&A.includes('Long Rest')){st.u=false;st.on=false}
 if(it.t=='tok'&&it.rs)Object.keys(it.rs).forEach(r=>{if(A.includes(r)){st.tk=it.rs[r]=='i'?dxInit(it):0;st.k=1}})})});dcr();save()}
 function dxH(c,i){if(dxTchOff(c))return `<div class='sm' style='margin-top:6px'>ใช้ไม่ได้: ต้องมีการ์ด ${X(c.d)} ใน Loadout ครบ 4 ใบ (ตอนนี้ ${S.dc.filter(z=>(z.k||'A')=='A'&&z.d==c.d).length}/4)</div>`;const F=typeof DCFX!='undefined'&&DCFX&&DCFX[c.n];if(!F)return'';const st=dxs(c.n),act=(c.k||'A')=='A';
 const bt=(t,f,d,g)=>`<button class='${g?'':'o'}' style='margin-top:6px'${d?' disabled':''} onclick='${f}'>${t}</button>`,sm=`style='width:auto;margin:6px 6px 0 0'`,
@@ -1173,7 +1173,7 @@ h+=sg((it.f?it.f():it.x?X(it.x):'ทำงานอัตโนมัติ: '+O
 else if(it.t=='use')h+=cb(`ใช้แล้ว <span class='sm'>(1 ครั้ง / ${it.r=='Scene'?'ฉาก · ล้างเมื่อกดพัก':it.r})</span>`,`dxUse(${i},this.checked)`,st.u);
 else if(it.t=='roll'){const n=dxCnt(it,st,j);h+=(it.c=='sel'?`<select ${sm} onchange='dxSel(${i},${j},this.value)'>${dxOpt(it.mx||12,n)}</select>`:'')+(it.fear?cb('With Fear (+1 Proficiency)',`dxFl(${i},"fear",this.checked)`,st.fear):'')+bt(`${it.bl?it.bl+' \u2014 ':'ทอย '}${n}d${it.s}${it.b?'+'+it.b:''}${it.ty?' '+it.ty:''}`,`dxRoll(${i},${j})`,false,true)}
 else if(it.t=='tok'){if(st.tk==null)st.tk=dxInit(it);const hint=Object.keys(it.rs||{}).map(r=>(r=='Session'?'New Session':r)+' \u2192 '+(it.rs[r]=='i'?dxInit(it):0)).join(' · ');
-h+=`<div class='row' style='margin-top:6px;gap:6px'><span class='sm'>โทเคน${it.max?' (สูงสุด '+dxMax(it)+')':''}</span><button ${sb} onclick='dxTk(${i},-1)'>\u2212</button><b>${st.tk}</b><button ${sb} onclick='dxTk(${i},1)'>+</button>${it.fill?`<button ${sb} onclick='dxTk(${i},99)'>เติมเต็ม</button>`:''}${hint?`<span class='sm'>(${hint})</span>`:''}</div>`;
+h+=`<div class='row' style='margin-top:6px;gap:6px'><span class='sm'>โทเคน${it.max?' (สูงสุด '+dxMax(it)+')':''}</span><button ${sb} onclick='dxTk(${i},-1)'>\u2212</button><b>${st.tk}</b><button ${sb} onclick='dxTk(${i},1)'>+</button>${it.fill?`<button ${sb} onclick='dxTk(${i},99)'>เติมเต็ม</button>`:''}${hint?`<span class='sm'>(${hint})</span>`:''}</div>`;if(it.msg&&st.tk>=dxMax(it))h+=sg('<b>\u26a0 '+X(it.msg)+'</b>');
 if(it.s){const k=Math.min(Math.max(1,+st.k||1),Math.max(1,st.tk));h+=`<select ${sm} onchange='dxK(${i},this.value)'>${dxOpt(Math.max(1,st.tk),k)}</select>`+bt(`ทอย ${k}d${it.s}${it.ty?' '+it.ty:''} (ใช้ ${k} โทเคน)`,`dxRoll(${i},${j})`,st.tk<1,true)}}
 else if(it.t=='flt'){h+=bt('ทอย Spellcast Roll (DC 15)',`dxFlt(${i})`,false,true);
 if(st.f)h+=`<div class='row' style='margin-top:6px;gap:6px'><span class='sm'>โทเคน Flight</span><button ${sb} onclick='dxFt(${i},-1)'>\u2212</button><b>${st.f.tk} / ${st.f.max}</b><button ${sb} onclick='dxFt(${i},1)'>+</button><button ${sb} onclick='dxFt(${i},0)'>ล้าง</button></div>`}
@@ -1187,6 +1187,7 @@ else if(it.t=='txt')h+=`<input style='margin-top:6px' placeholder="${dxEsc(it.p)
 else if(it.t=='cx')h+=sg(`Codex ใน Loadout: ${S.dc.filter(z=>(z.k||'A')=='A'&&z.d=='Codex').length}/4 (นับรวมใบนี้) \u2014 ${codexOn()?'<b>ใช้งานได้</b>':'ยังไม่ทำงาน'}`)+bt(`${st.on?'\u2713 เปิดอยู่ \u2014 ':'เปิด '}เสริมพลัง +1 Proficiency (Spellcast)`,`dxTg(${i},"on")`,!codexOn(),st.on)+sg('ปิดอัตโนมัติเมื่อพัก');
 else if(it.t=='rs'){const sd=+st['s'+j]||it.o[0];h+=`<select style='width:auto;margin:6px 6px 0 0' onchange='dxSd(${i},${j},this.value)'>${it.o.map(x=>`<option value='${x}'${x==sd?' selected':''}>1d${x}</option>`).join('')}</select>`+bt(`ทอย 1d${sd}`,`dxRs(${i},${j})`,false,true)}
 else if(it.t=='tbl')h+=bt(`ทอย 1d${it.list.length}`,`dxTbl(${i},${j})`,false,true)+(st.am?sg(X(st.am)):'');
+else if(it.t=='tgc'){const n=S.dc.filter(z=>(z.k||'A')=='A'&&z.d==it.d).length;h+=sg(`${it.d} ใน Loadout: ${n}/4 (นับรวมใบนี้) \u2014 ${n>=4?'<b>ใช้งานได้</b>':'ยังไม่ทำงาน'}`)+bt(`${st.on?'\u2713 เปิดอยู่ \u2014 ':'เปิด '}${it.l}`,`dxTg(${i},"on")`,n<4,st.on)+sg('ปิดอัตโนมัติเมื่อพัก')}
 else if(it.t=='six')h+=bt(`ทอย ${Math.max(1,+S.pf||1)}d${it.s} (ตาม Proficiency)`,`dxSix(${i},${j})`,false,true)+(st.am?sg(X(st.am)):'')});
 return h?`<div class='dcx' style='margin-top:4px'>${h}</div>`:''}
 {const f1=fsum;fsum=function(s,k){return f1(s,k)+(s===S&&k=='ev'?dxB().ev:0)}}
@@ -1272,4 +1273,22 @@ Object.assign(DCFX,{
 'Eclipse':[{t:'use',r:'Long Rest'}]
 });
 dcr();
+
+/* ===== Sage ===== */
+function sageOn(){return dxAct('Sage-Touched')&&S.dc.filter(c=>(c.k||'A')=='A'&&c.d=='Sage').length>=4&&!!(S.dx&&S.dx['Sage-Touched']&&S.dx['Sage-Touched'].on)}
+function dxSp(){return (atOn()?1:0)+(sageOn()?2:0)}
+Object.assign(DCFX,{
+'Vicious Entangle':[{t:'roll',l:'Vicious Entangle',c:1,s:8,b:1}],
+'Conjure Swarm':[{t:'hd',x:'Tekaira Armored Beetles'},{t:'hd',x:'Fire Flies'},{t:'roll',l:'Fire Flies',c:2,s:8,b:3}],
+'Towering Stalk':[{t:'use',r:'Rest'},{t:'roll',l:'Towering Stalk',c:'pf',s:8,ty:'phy'}],
+'Healing Field':[{t:'use',r:'Long Rest'}],
+'Thorn Skin':[{t:'use',r:'Rest'},{t:'tok',init:'sp',max:'sp'}],
+'Forager':[{t:'tbl',l:'Forager',list:['อาหารแปลกใหม่','ของโบราณอันงดงาม','รูนเวทมนตร์','ขวดยารักษา','เครื่องรางแห่งโชค','เลือกหนึ่งตัวเลือกจากด้านบน']}],
+'Sage-Touched':[{t:'tgc',d:'Sage',l:'+2 Spellcast Rolls'},{t:'use',r:'Rest'}],
+'Wild Surge':[{t:'use',r:'Long Rest'},{t:'tok',init:0,max:5,msg:'ร่างแปลงนี้จะสิ้นสุดลง และคุณต้อง ทำเครื่องหมาย Stress เพิ่มอีก 1 ช่อง'}],
+'Rejuvenation Barrier':[{t:'use',r:'Rest'}],
+'Fane Of The Wilds':[{t:'tok',init:'sage',rs:{'Long Rest':'i'}}],
+'Plant Dominion':[{t:'use',r:'Long Rest'}]
+});
+dcr();spl();
 </script></body></html>
