@@ -88,7 +88,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card"><h2>Roll Log</h2><button class="o" onclick="$('log').innerHTML=''" style="margin-bottom:6px">Clear Log</button><div id="log"></div></div>
 </div>
 <div id="p2" style="display:none">
-<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="rb rb1" onclick="rst(0)">☕ Rest</button><button class="rb rb2" onclick="rst(1)">🌙 Long Rest</button><button class="rb rb3" onclick="rst(2)">📅 New Session</button></div>
+<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="rb rb1" onclick="rsOpen(0)">☕ Rest</button><button class="rb rb2" onclick="rsOpen(1)">🌙 Long Rest</button><button class="rb rb3" onclick="rst(2)">📅 New Session</button></div>
 <div class="card"><h2>Ancestry</h2><label><input type="checkbox" id="mx" onchange="S.mx=this.checked;feats();save()" style="width:auto"> MIXED</label><label id="lan"></label><select id="an" data-p="an"></select><div id="an2w" style="display:none"><label>Bottom (ความสามารถที่ 2 ของเผ่า)</label><select id="an2" data-p="an2"></select></div><div id="fa"></div></div>
 <div class="card"><h2>Community</h2><select id="co" data-p="co"></select><div id="fc"></div><div id="cx"></div></div>
 <div class="card"><h2 id="hcf">Class Features</h2><div id="fcl"></div></div>
@@ -1783,12 +1783,40 @@ const ANC={
  'Luckbender':()=>ancOnce('anc_Luckbender','Session','Session ใหม่'),
  'Warning Call':()=>ancOnce('anc_WarningCall','Session','Session ใหม่'),
  'Danger Sense':()=>ancOnce('anc_DangerSense','Rest','Rest'),
+ 'Celestial Trance':()=>`<div class="sm" style="margin-top:6px">\ud83c\udf19 อัตโนมัติ: ตอนกด Rest / Long Rest จะเลือก Downtime Move ได้ 3 อย่างแทน 2</div>`,
  'Internal Compass':()=>`<div class="sm" style="margin-top:6px">\ud83e\udded อัตโนมัติ: เมื่อ Hope Die ออก 1 จะมีปุ่มทอย Hope Die ใหม่ใต้ผลทอยใน Roll Log</div>`
 };
 function ancUI(){
  const fa=$('fa');if(!fa)return;
  fa.querySelectorAll('.ft').forEach(el=>{const b=el.querySelector('b');if(!b)return;const f=ANC[b.textContent.trim()];if(f)el.insertAdjacentHTML('beforeend',f())});
 }
+
+/* ---------- Rest / Long Rest downtime moves ---------- */
+const tierOf=()=>S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
+const RS_OPT=[
+ [['Tend to Wounds','ดูแลบาดแผล',1],['Clear Stress','คลายความเครียด',1],['Repair Armor','ซ่อมแซมเกราะ',1],['Prepare','เตรียมตัว',0]],
+ [['Tend to All Wounds','รักษาบาดแผลทั้งหมด',0],['Clear All Stress','ลบ Stress ทั้งหมด',0],['Repair All Armor','ซ่อมเกราะทั้งหมด',0],['Prepare','เตรียมตัว',0],['Work on a Project','ทำโปรเจกต์',0]]
+];
+let RSL=0;
+function rsOpen(l){
+ RSL=l;const n=2+(hasAF('Celestial Trance')?1:0),t=tierOf();
+ exBox(`<b>${l?'\ud83c\udf19 Long Rest':'\u2615 Rest'} \u2014 เลือกได้ ${n} อย่าง</b>${n>2?`<div class='sm'>\ud83c\udf19 Celestial Trance: เลือก Downtime Move เพิ่มได้อีก 1 อย่าง</div>`:''}<div class='sm' id='rsc' style='margin:4px 0'>เลือกแล้ว 0/${n}</div>`
+ +RS_OPT[l].map((o,i)=>`<div class='row' style='align-items:center;margin:6px 0'><label style='display:flex;align-items:center;gap:8px;flex:1;margin:0;font-size:14px;opacity:1'><input type='checkbox' class='rsk' style='width:auto' onchange='rsPick(${n})'><span>${o[1]} <span class='sm'>(${o[0]})</span></span></label>${o[2]?`<button class='o' onclick="rsRoll(${i},this)">\ud83c\udfb2 d4 + Tier ${t}</button>`:''}</div>${o[2]?`<div class='sm' id='rsr${i}' style='margin:-2px 0 4px 28px'></div>`:''}`).join('')
+ +`<div class='row' style='flex-wrap:wrap;margin-top:10px'><button onclick='rsOk()'>ยืนยันการพัก</button><button class='o' onclick="$('xo').remove()">ยกเลิก</button></div><div class='sm' style='margin-top:6px'>ติ๊กเลือกเพื่อจดไว้เท่านั้น ไม่เปลี่ยนค่า HP / Stress / Armor ให้เอง · เมื่อยืนยัน ฟีเจอร์ที่ใช้ได้ต่อ ${l?'Rest / Long Rest':'Rest'} จะถูกรีเซ็ต</div>`);
+}
+function rsPick(n){
+ const k=[...document.querySelectorAll('#xo .rsk')],c=k.filter(x=>x.checked).length;
+ k.forEach(x=>{if(!x.checked)x.disabled=c>=n});
+ $('rsc').textContent=`เลือกแล้ว ${c}/${n}`;
+}
+async function rsRoll(i,btn){
+ if(btn)btn.disabled=true;
+ const o=RS_OPT[RSL][i],t=tierOf(),R=await rollRows([['Rest',4,1]]),v=R.Rest;
+ const txt=`d4 [${v}] + Tier ${t} = <b>${v+t}</b>`;
+ const e=$('rsr'+i);if(e)e.innerHTML=txt;
+ log(`${o[0]}: ${txt}`);
+}
+function rsOk(){const l=RSL;$('xo').remove();rst(l)}
 
 /* ---------- coloured roll html for the notification receiver ---------- */
 function dhHtml(root){
@@ -1810,7 +1838,7 @@ Object.assign(window,{
  cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
  gmOpen,gmClose,gmTab,rpToggle,rpGo,
  avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
- avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,dhHtml,
+ avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,dhHtml,rsOpen,rsPick,rsRoll,rsOk,
  icMk,icRe,hasAF,IC,ancDmg,ancUnsh,ancUse
 });
 {const f0=window.feats;window.feats=function(){f0.apply(this,arguments);ancUI()}}
