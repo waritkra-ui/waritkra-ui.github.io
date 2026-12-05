@@ -354,7 +354,7 @@ log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span cla
 gset(gt());gold();
 let ME=null,ISGM=false,PL=[],SEL=null,pt;const KEY='com.waritkra.daggerheart/sheet',CH='com.waritkra.daggerheart/roll';
 function pub(){if(!ME)return;clearTimeout(pt);pt=setTimeout(()=>{try{OBR.player.setMetadata({[KEY]:S})}catch(e){}},400)}
-function bc(l,t,k){if(!ME)return;try{OBR.broadcast.sendMessage(CH,{who:S.name||'Player',text:t,kind:k},{destination:'ALL'})}catch(e){}}
+function bc(l,t,k){if(!ME)return;try{OBR.broadcast.sendMessage(CH,{who:S.name||'Player',text:t,kind:k,html:l||undefined},{destination:'ALL'})}catch(e){}}
 function setPL(ps){PL=ps.filter(p=>p.metadata&&p.metadata[KEY]).map(p=>({id:p.id,name:p.name,s:p.metadata[KEY]}));if(P==5)party()}
 function startOBR(){OBR.onReady(async()=>{ME=await OBR.player.getId();ISGM=(await OBR.player.getRole())=='GM';$('obs').textContent='Owlbear: '+(ISGM?'GM':'Player');tabs();pub();dpCheck();
 if(ISGM){setPL(await OBR.party.getPlayers());OBR.party.onChange(setPL)}})}
@@ -384,7 +384,7 @@ ${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']]
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
 ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${X((s.gold||{}).b)} Bags \u00b7 ${X((s.gold||{}).c)} Chest</div>${(s.it||[]).filter(Boolean).map(x=>`<div class='sm'>\u2022 ${X(x)}</div>`).join('')}</div>`}
 function log(h){const d=document.createElement('div');d.innerHTML=h;$('log').prepend(d);while($('log').children.length>10)$('log').lastChild.remove();
-const cc=d.cloneNode(true);cc.querySelectorAll('button').forEach(b=>b.remove());const e=cc.lastElementChild,tx=cc.textContent.trim();bc('',tx,e&&e.matches('span.hope')?'hope':e&&e.matches('span.fear')?'fear':/Critical/.test(tx)?'crit':/Reaction/.test(tx)?'react':'dmg')}
+const cc=d.cloneNode(true);cc.querySelectorAll('button').forEach(b=>b.remove());const e=cc.lastElementChild,tx=cc.textContent.trim();bc(dhHtml(cc),tx,e&&e.matches('span.hope')?'hope':e&&e.matches('span.fear')?'fear':/Critical/.test(tx)?'crit':/Reaction/.test(tx)?'react':'dmg')}
 function avoid(){modal(`<h2>Avoid Death</h2><div class='big' id='sp'>\u2026</div><p id='sr'></p>`);
 spin('sp',12,v=>{let t=`d12 = ${v} \u00b7 Level ${S.lv}<br>`,m;if(v<=S.lv){S.c.hope[1]=Math.max(0,S.c.hope[1]-1);S.c.hope[0]=Math.min(S.c.hope[0],S.c.hope[1]);t+=`${nm()} \u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a Scar \u00b7 Max Hope \u22121 (\u0e40\u0e2b\u0e25\u0e37\u0e2d ${S.c.hope[1]})`;m=`${nm()} Avoid Death: d12 ${v} \u2264 Lv ${S.lv} \u2014 Scar, Max Hope \u22121`;if(!S.c.hope[1]){t+='<br><b>\u0e25\u0e32\u0e01\u0e48\u0e2d\u0e19\u0e01\u0e32\u0e23\u0e40\u0e14\u0e34\u0e19\u0e17\u0e32\u0e07\u0e17\u0e35\u0e48\u0e41\u0e2a\u0e19\u0e15\u0e37\u0e48\u0e19\u0e40\u0e15\u0e49\u0e19 \u0e02\u0e49\u0e32\u0e2b\u0e21\u0e14\u0e04\u0e27\u0e32\u0e21\u0e2b\u0e27\u0e31\u0e07\u0e43\u0e19\u0e01\u0e32\u0e23\u0e40\u0e14\u0e34\u0e19\u0e17\u0e32\u0e07\u0e04\u0e23\u0e31\u0e49\u0e07\u0e19\u0e35\u0e49\u0e41\u0e25\u0e49\u0e27</b>';m+=' \u2014 \u0e2b\u0e21\u0e14\u0e04\u0e27\u0e32\u0e21\u0e2b\u0e27\u0e31\u0e07'}}else{t+='\u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e14\u0e2d\u0e30\u0e44\u0e23\u0e02\u0e36\u0e49\u0e19';m=`Avoid Death: d12 ${v} > Lv ${S.lv} \u2014 \u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e14\u0e2d\u0e30\u0e44\u0e23\u0e02\u0e36\u0e49\u0e19`}$('sr').innerHTML=t;bc('',m,'info');calc()})}
 function risk(){modal(`<h2>Risk It All</h2><div style='display:flex;gap:16px;justify-content:center'><div><div class='sm'>Hope</div><div class='big' id='rh' style='background:#e6b800;color:#222;border-radius:8px;padding:8px 14px'>\u2026</div></div><div><div class='sm'>Fear</div><div class='big' id='rf' style='background:#7b2d8e;color:#fff;border-radius:8px;padding:8px 14px'>\u2026</div></div></div><p id='rr'></p>`);
@@ -1593,8 +1593,10 @@ function party2(){
 }
 
 /* ---------- 5-6. Adversary cards ---------- */
-const avDef=()=>({id:uid(),name:'',type:'Standard',tier:1,desc:'',mt:'',diff:10,tmaj:5,tsev:10,hp:3,hm:0,st:2,sm:0,atk:0,sa:{n:'',rg:'Melee',d:'1d6',t:'phy'},h2:'',exp:[],ft:[],cl:false});
+const avDef=()=>({id:uid(),name:'',type:'Standard',tier:1,desc:'',mt:'',diff:10,tmaj:5,tsev:10,hp:3,st:2,atk:0,sa:{n:'',rg:'Melee',d:'1d6',t:'phy'},h2:'',exp:[],ft:[],cl:false,inst:[{k:1,hm:0,sm:0}],nx:1});
 function avFix(a){
+ if(!Array.isArray(a.inst)&&(a.hm!==undefined||a.sm!==undefined))a.inst=[{k:1,hm:num(a.hm),sm:num(a.sm)}];
+ delete a.hm;delete a.sm;
  const d=avDef();for(const k in d)if(a[k]===undefined)a[k]=d[k];
  if(!/^[a-z0-9]+$/i.test(String(a.id)))a.id=uid();
  a.sa=Object.assign(d.sa,a.sa||{});
@@ -1602,41 +1604,55 @@ function avFix(a){
  a.exp=Array.isArray(a.exp)?a.exp:[];a.ft=Array.isArray(a.ft)?a.ft:[];
  a.tier=Math.max(1,Math.min(4,Math.round(num(a.tier,1))));
  a.hp=Math.max(1,Math.min(99,Math.round(num(a.hp,1))));if(a.type=='Minion')a.hp=1;
- a.hm=Math.max(0,Math.min(a.hp,Math.round(num(a.hm))));
  a.st=Math.max(0,Math.min(99,Math.round(num(a.st))));
- a.sm=Math.max(0,Math.min(a.st,Math.round(num(a.sm))));
+ a.inst=(Array.isArray(a.inst)?a.inst:[]).filter(i=>i&&typeof i=='object').slice(0,30);
+ if(!a.inst.length)a.inst=[{k:1,hm:0,sm:0}];
+ a.inst.forEach(i=>{i.k=Math.max(1,Math.round(num(i.k,1)));i.hm=Math.max(0,Math.min(a.hp,Math.round(num(i.hm))));i.sm=Math.max(0,Math.min(a.st,Math.round(num(i.sm))))});
+ a.nx=Math.max(Math.round(num(a.nx,1)),...a.inst.map(i=>i.k));
  return a;
 }
 ADV.forEach(avFix);
 const avF=id=>ADV.find(a=>a.id==id);
 const avAtkTot=a=>num(a.atk)+a.exp.reduce((s,e)=>s+(e.on?num(e.v):0),0);
 const avHalf=a=>Math.ceil(a.hp/2);
-const avLow=a=>a.type=='Horde'&&a.hp-a.hm<=avHalf(a)&&String(a.h2||'').trim()!=='';
-const avDmgF=a=>avLow(a)?a.h2:a.sa.d;
+const avLabel=(a,n)=>(a.inst.length>1||n.k>1)?`${a.name||'Adversary'} ${n.k}`:(a.name||'Adversary');
+const avLow=(a,n)=>a.type=='Horde'&&a.hp-n.hm<=avHalf(a)&&String(a.h2||'').trim()!=='';
+const avDmgF=(a,n)=>avLow(a,n)?a.h2:a.sa.d;
+
+function avInsts(a){
+ const id=a.id,mn=a.type=='Minion',tot=avAtkTot(a);
+ const pips=(ik,k,t,m)=>Array.from({length:Math.min(t,40)},(_,i)=>`<span class='pip${i<m?' on':''}' style='width:20px;height:20px;cursor:pointer' onclick="avPip('${id}',${ik},'${k}',${i})"></span>`).join('');
+ return a.inst.map((n,ik)=>{
+  const low=avLow(a,n);
+  return `<div class='avbox' style='margin:6px 0'><div class='avf'><b style='flex:1'>${X(avLabel(a,n))}</b>${low?`<span class='sm'>\u26a0 Horde ครึ่ง HP</span>`:''}${a.inst.length>1?`<button class='s o' onclick="avInstDel('${id}',${ik})">\u00d7</button>`:''}</div>
+<div class='avf' style='margin-top:6px;align-items:flex-start'><b style='min-width:48px'>HP</b><span class='avp'>${pips(ik,'h',a.hp,n.hm)}</span></div>${a.st?`<div class='avf' style='margin-top:6px;align-items:flex-start'><b style='min-width:48px'>Stress</b><span class='avp'>${pips(ik,'s',a.st,n.sm)}</span></div>`:''}
+<div class='avf' style='margin-top:8px'><button onclick="avAtk('${id}',${ik})">ATK ${sgn(tot)} \ud83c\udfb2</button>${mn?'':`<button onclick="avDmg('${id}',${ik})">Dmg ${X(avDmgF(a,n))} \ud83c\udfb2</button>`}</div></div>`;
+ }).join('')+`<button class='o' style='width:100%' onclick="avInstAdd('${id}')">+ เพิ่ม ${X(a.name||'ตัวเดียวกัน')} อีกตัว</button>`;
+}
+const avExpCompact=a=>a.exp.length?`<div class='avf' style='margin:4px 0'><b>Exp:</b>${a.exp.map((e,i)=>`<label style='display:flex;align-items:center;gap:4px;margin:0;font-size:13px;opacity:1'><input type='checkbox' style='width:auto' ${e.on?'checked':''} onchange="avExpS('${a.id}',${i},'on',this.checked,1)">${X(e.n||'Exp')} ${sgn(num(e.v))}</label>`).join('')}</div>`:'';
 
 function avCard(a){
  const id=a.id,mn=a.type=='Minion',hd=a.type=='Horde',tot=avAtkTot(a);
  const opt=(arr,sel)=>arr.map(x=>`<option${x==sel?' selected':''}>${X(x)}</option>`).join('');
  const head=`<div class='row' style='margin:0'><input class='avn' style='flex:1;width:auto' value="${X(a.name)}" placeholder='ADVERSARY NAME' oninput="avS('${id}','name',this.value)"><button class='s o' onclick="avCl('${id}')">${a.cl?'\u25b8':'\u25be'}</button></div>`;
- const sub=`<div class='avi'>Tier <select style='width:auto' onchange="avS('${id}','tier',this.value,1)">${[1,2,3,4].map(n=>`<option${n==a.tier?' selected':''}>${n}</option>`).join('')}</select> <select style='width:auto' onchange="avType('${id}',this.value)">${opt(AV_TYPES,a.type)}</select>${a.cl?` <span class='sm' style='font-style:normal'>\u00b7 HP ${a.hm}/${a.hp} \u00b7 Stress ${a.sm}/${a.st}</span>`:''}</div>`;
- if(a.cl)return `<div class='card'>${head}${sub}</div>`;
+ const sub=`<div class='avi'>Tier <select style='width:auto' onchange="avS('${id}','tier',this.value,1)">${[1,2,3,4].map(n=>`<option${n==a.tier?' selected':''}>${n}</option>`).join('')}</select> <select style='width:auto' onchange="avType('${id}',this.value)">${opt(AV_TYPES,a.type)}</select></div>`;
+ if(a.cl)return `<div class='card'>${head}${sub}${avExpCompact(a)}${avInsts(a)}</div>`;
  const nI=(f,v)=>`<input type='number' class='avnum' value="${X(v)}" onchange="avS('${id}','${f}',this.value,1)">`;
- const pips=(k,t,m)=>Array.from({length:Math.min(t,40)},(_,i)=>`<span class='pip${i<m?' on':''}' style='width:20px;height:20px;cursor:pointer' onclick="avPip('${id}','${k}',${i})"></span>`).join('');
  const row1=`<div class='avf'><span><b>Difficulty:</b> ${nI('diff',a.diff)}</span><span class='sm'>|</span><span><b>Thresholds:</b> ${nI('tmaj',a.tmaj)} <b>/</b> ${nI('tsev',a.tsev)}</span><span class='sm'>|</span><span><b>HP:</b> <input type='number' class='avnum' value='${a.hp}' ${mn?'disabled':''} onchange="avS('${id}','hp',this.value,1)"></span><span class='sm'>|</span><span><b>Stress:</b> ${nI('st',a.st)}</span></div>`;
- const row2=`<div class='avf' style='margin-top:8px;align-items:flex-start'><b style='min-width:48px'>HP</b><span class='avp'>${pips('h',a.hp,a.hm)}</span></div>`+(a.st?`<div class='avf' style='margin-top:6px;align-items:flex-start'><b style='min-width:48px'>Stress</b><span class='avp'>${pips('s',a.st,a.sm)}</span></div>`:'');
  const sa=mn?`<span class='sm'>Minion: ไม่มี Standard Attack</span>`
-  :`<span class='sm'>|</span><input class='avtx' style='width:90px' placeholder='Daggers' value="${X(a.sa.n)}" oninput="avSa('${id}','n',this.value)"><b>:</b><input class='avtx' style='width:70px' placeholder='Melee' value="${X(a.sa.rg)}" oninput="avSa('${id}','rg',this.value)"><span class='sm'>|</span><input class='avtx' style='width:72px' placeholder='1d8+1' value="${X(a.sa.d)}" onchange="avSa('${id}','d',this.value,1)"><select style='width:auto' onchange="avSa('${id}','t',this.value)"><option value='phy'${a.sa.t!='mag'?' selected':''}>phy</option><option value='mag'${a.sa.t=='mag'?' selected':''}>mag</option></select><button onclick="avDmg('${id}')">Dmg ${X(avDmgF(a))} \ud83c\udfb2</button>`;
- const row3=`<div class='avf' style='margin-top:10px'><button onclick="avAtk('${id}')">ATK ${sgn(tot)} \ud83c\udfb2</button><span class='sm'>Mod</span>${nI('atk',a.atk)}${sa}</div>`;
- const hrow=hd?`<div class='avf' style='margin-top:8px'><span class='sm'>Horde: เมื่อ HP เหลือ \u2264 ${avHalf(a)} (ครึ่งหนึ่ง ปัดขึ้น) เปลี่ยน Standard Attack เป็น</span><input class='avtx' style='width:80px' placeholder='1d6' value="${X(a.h2)}" oninput="avS('${id}','h2',this.value)" onchange="avRender()"><span class='sm'>${avLow(a)?'\u26a0 ใช้ค่านี้อยู่':''}</span></div>`:'';
+  :`<span class='sm'>|</span><input class='avtx' style='width:90px' placeholder='Daggers' value="${X(a.sa.n)}" oninput="avSa('${id}','n',this.value)"><b>:</b><input class='avtx' style='width:70px' placeholder='Melee' value="${X(a.sa.rg)}" oninput="avSa('${id}','rg',this.value)"><span class='sm'>|</span><input class='avtx' style='width:72px' placeholder='1d8+1' value="${X(a.sa.d)}" onchange="avSa('${id}','d',this.value,1)"><select style='width:auto' onchange="avSa('${id}','t',this.value)"><option value='phy'${a.sa.t!='mag'?' selected':''}>phy</option><option value='mag'${a.sa.t=='mag'?' selected':''}>mag</option></select>`;
+ const row3=`<div class='avf' style='margin-top:10px'><b>ATK Mod:</b>${nI('atk',a.atk)}<span class='sm'>(รวม Exp ${sgn(tot)})</span>${sa}</div>`;
+ const hrow=hd?`<div class='avf' style='margin-top:8px'><span class='sm'>Horde: เมื่อ HP เหลือ \u2264 ${avHalf(a)} (ครึ่งหนึ่ง ปัดขึ้น) เปลี่ยน Standard Attack เป็น</span><input class='avtx' style='width:80px' placeholder='1d6' value="${X(a.h2)}" oninput="avS('${id}','h2',this.value)" onchange="avRender()"></div>`:'';
  const exps=a.exp.map((e,i)=>`<div class='avf' style='margin:4px 0'><label style='display:flex;align-items:center;gap:4px;margin:0;font-size:inherit;opacity:1'><input type='checkbox' style='width:auto' ${e.on?'checked':''} onchange="avExpS('${id}',${i},'on',this.checked,1)"> ใช้</label><input class='avtx' style='flex:1;width:auto;min-width:90px' placeholder='Thief' value="${X(e.n)}" oninput="avExpS('${id}',${i},'n',this.value)"><b>+</b><input type='number' class='avnum' value="${X(e.v)}" onchange="avExpS('${id}',${i},'v',this.value,1)"><button class='s o' onclick="avExpDel('${id}',${i})">\u00d7</button></div>`).join('');
  const exp=`<div style='margin-top:10px'><b>Experience:</b>${exps}<button class='o' style='padding:2px 8px;font-size:13px' onclick="avExpAdd('${id}')">+ Experience</button> ${a.exp.some(e=>e.on)?`<span class='sm'>ติ๊กแล้ว = บวกเข้า ATK (รวม ${sgn(tot)})</span>`:''}</div>`;
  const fts=a.ft.map((f,i)=>`<div class='w'><div class='avf'><input class='avtx' style='flex:1;width:auto;min-width:100px;font-weight:700;font-style:italic' placeholder='Climber' value="${X(f.n)}" oninput="avFtS('${id}',${i},'n',this.value)"><select style='width:auto' onchange="avFtS('${id}',${i},'k',this.value)">${opt(['Passive','Action','Reaction'],f.k)}</select><button class='s o' onclick="avFtDel('${id}',${i})">\u00d7</button></div><textarea rows='2' style='margin-top:4px' placeholder='ข้อความ Feature' oninput="avFtS('${id}',${i},'t',this.value)">${X(f.t)}</textarea></div>`).join('');
  return `<div class='card'>${head}${sub}
  <textarea class='avi' rows='2' style='margin-top:4px;font-size:13px' placeholder='คำอธิบาย (ไม่บังคับ)' oninput="avS('${id}','desc',this.value)">${X(a.desc)}</textarea>
  <div class='avf' style='margin:6px 0'><b>Motives &amp; Tactics:</b><input style='flex:1;width:auto;min-width:150px' value="${X(a.mt)}" placeholder='Escape, profit, steal...' oninput="avS('${id}','mt',this.value)"></div>
- <div class='avbox'>${row1}${row2}${row3}${hrow}${exp}</div>
+ <div class='avbox'>${row1}${row3}${hrow}${exp}</div>
+ <h2 style='margin:10px 0 4px'>ตัวในสนาม</h2>${avInsts(a)}
  <h2 style='margin:10px 0 4px'>Features</h2>${fts}<button class='o' style='margin-top:6px' onclick="avFtAdd('${id}')">+ Feature</button>
- <div class='row' style='margin-top:10px;flex-wrap:wrap'><button class='o' onclick="avDup('${id}')">Duplicate</button><button class='o' onclick="avReset('${id}')">Reset HP/Stress/Exp</button><button class='o' onclick="avDel('${id}')">ลบ</button></div></div>`;
+ <div class='row' style='margin-top:10px;flex-wrap:wrap'><button class='o' onclick="avDup('${id}')">Duplicate การ์ด</button><button class='o' onclick="avReset('${id}')">Reset HP/Stress/Exp</button><button class='o' onclick="avDel('${id}')">ลบ</button></div></div>`;
 }
 function avRender(){
  const el=$('alist');if(!el)return;
@@ -1645,13 +1661,15 @@ function avRender(){
 function avS(id,f,v,re){const a=avF(id);if(!a)return;a[f]=NUMF.includes(f)?num(v):v;avFix(a);avSave();if(re)avRender()}
 function avSa(id,f,v,re){const a=avF(id);if(!a)return;a.sa[f]=v;avSave();if(re)avRender()}
 function avType(id,t){const a=avF(id);if(!a)return;a.type=t;avFix(a);avSave();avRender()}
-function avPip(id,k,i){const a=avF(id);if(!a)return;const f=k=='h'?'hm':'sm';a[f]=a[f]==i+1?i:i+1;avSave();avRender()}
+function avPip(id,ik,k,i){const a=avF(id);if(!a||!a.inst[ik])return;const n=a.inst[ik],f=k=='h'?'hm':'sm';n[f]=n[f]==i+1?i:i+1;avSave();avRender()}
+function avInstAdd(id){const a=avF(id);if(!a||a.inst.length>=30)return;a.nx++;a.inst.push({k:a.nx,hm:0,sm:0});avSave();avRender()}
+function avInstDel(id,ik){const a=avF(id);if(!a||a.inst.length<2||!a.inst[ik])return;a.inst.splice(ik,1);avSave();avRender()}
 function avCl(id){const a=avF(id);if(!a)return;a.cl=!a.cl;avSave();avRender()}
 function avNew(){ADV.unshift(avDef());avSave();avRender()}
 function avDup(id){const i=ADV.findIndex(a=>a.id==id);if(i<0)return;const c=avFix(Object.assign(JSON.parse(JSON.stringify(ADV[i])),{id:uid(),name:(ADV[i].name||'')+' (copy)'}));ADV.splice(i+1,0,c);avSave();avRender()}
 function avDel(id){const a=avF(id);if(!a)return;modal(`ลบ <b>${X(a.name||'Adversary นี้')}</b> ใช่ไหม?`,`<button onclick="avDel2('${id}')">ลบ</button> <button class='o' onclick="$('md').remove()">ยกเลิก</button>`)}
 function avDel2(id){$('md').remove();ADV=ADV.filter(a=>a.id!=id);avSave();avRender()}
-function avReset(id){const a=avF(id);if(!a)return;a.hm=0;a.sm=0;a.exp.forEach(e=>e.on=false);avSave();avRender()}
+function avReset(id){const a=avF(id);if(!a)return;a.inst.forEach(n=>{n.hm=0;n.sm=0});a.exp.forEach(e=>e.on=false);avSave();avRender()}
 function avExpAdd(id){const a=avF(id);if(!a)return;a.exp.push({n:'',v:2,on:false});avSave();avRender()}
 function avExpS(id,i,f,v,re){const a=avF(id);if(!a||!a.exp[i])return;a.exp[i][f]=f=='v'?num(v):v;avSave();if(re)avRender()}
 function avExpDel(id,i){const a=avF(id);if(!a)return;a.exp.splice(i,1);avSave();avRender()}
@@ -1678,13 +1696,13 @@ function avLog(who,html,kind,local){
  if(ls)ls.innerHTML=line;
  if(!hid&&ME&&typeof OBR!=='undefined'){
   const t=document.createElement('div');t.innerHTML=html;
-  try{OBR.broadcast.sendMessage(CH,{who,text:t.textContent,kind:kind||'dmg'},{destination:'ALL'})}catch(e){}
+  try{OBR.broadcast.sendMessage(CH,{who,text:t.textContent,kind:kind||'dmg',html:dhHtml(t)},{destination:'ALL'})}catch(e){}
  }
 }
 let avBusy=false;
 const avTarget=()=>AVS.hide?'self':'everyone';
-async function avAtk(id){
- const a=avF(id);if(!a||avBusy)return;avBusy=true;
+async function avAtk(id,ik){
+ const a=avF(id);if(!a||avBusy)return;const n=a.inst[ik||0];if(!n)return;avBusy=true;
  try{
   const m=AVS.mode,R=await gmRows(m=='n'?[['AtkA',20,1]]:[['AtkA',20,1],['AtkB',20,1]],avTarget());
   const d1=R.AtkA,d2=m=='n'?null:R.AtkB;
@@ -1694,15 +1712,15 @@ async function avAtk(id){
   if(num(a.atk))add(num(a.atk));
   a.exp.forEach(e=>{if(e.on&&num(e.v))add(num(e.v),e.n||'Exp')});
   t+=` = <b>${use+avAtkTot(a)}</b>${use==20?' \u00b7 Natural 20!':''}`;
-  avLog(a.name||'Adversary',t,use==20?'crit':'dmg');
+  avLog(avLabel(a,n),t,use==20?'crit':'dmg');
  }finally{avBusy=false}
 }
-async function avDmg(id){
- const a=avF(id);if(!a||a.type=='Minion'||avBusy)return;avBusy=true;
+async function avDmg(id,ik){
+ const a=avF(id);if(!a||a.type=='Minion'||avBusy)return;const n=a.inst[ik||0];if(!n)return;avBusy=true;
  try{
-  const f=avDmgF(a),o=await rollExpr(f,avTarget(),'Dmg');
-  if(!o){avLog(a.name||'Adversary',`ดาเมจ: สูตรไม่ถูกต้อง "${X(f)}"`,'info',true);return}
-  avLog(a.name||'Adversary',`${X(a.sa.n||'Attack')} damage ${X(o.s)}: ${o.txt} = <b>${o.tot}</b> ${a.sa.t=='mag'?'magic':'physical'}${avLow(a)?' (Horde ครึ่ง HP)':''}`,'dmg');
+  const f=avDmgF(a,n),o=await rollExpr(f,avTarget(),'Dmg');
+  if(!o){avLog(avLabel(a,n),`ดาเมจ: สูตรไม่ถูกต้อง "${X(f)}"`,'info',true);return}
+  avLog(avLabel(a,n),`${X(a.sa.n||'Attack')} damage ${X(o.s)}: ${o.txt} = <b>${o.tot}</b> ${a.sa.t=='mag'?'magic':'physical'}${avLow(a,n)?' (Horde ครึ่ง HP)':''}`,'dmg');
  }finally{avBusy=false}
 }
 async function avCustom(){
@@ -1772,13 +1790,27 @@ function ancUI(){
  fa.querySelectorAll('.ft').forEach(el=>{const b=el.querySelector('b');if(!b)return;const f=ANC[b.textContent.trim()];if(f)el.insertAdjacentHTML('beforeend',f())});
 }
 
+/* ---------- coloured roll html for the notification receiver ---------- */
+function dhHtml(root){
+ const st={dH:'display:inline-block;min-width:1.7em;text-align:center;padding:0 6px;border-radius:6px;font-weight:700;background:#f59e0b;color:#2b1a00',
+  dF:'display:inline-block;min-width:1.7em;text-align:center;padding:0 6px;border-radius:6px;font-weight:700;background:#7b2d8e;color:#fff',
+  hope:'color:#ffb020;font-weight:700',fear:'color:#c58be0;font-weight:700'};
+ const c=root.cloneNode(true);
+ c.querySelectorAll('*').forEach(el=>{
+  if(el.tagName!=='SPAN'&&el.tagName!=='B'){el.replaceWith(document.createTextNode(el.textContent));return}
+  const k=[...el.classList].find(x=>st[x]);
+  [...el.attributes].forEach(at=>el.removeAttribute(at.name));
+  if(k)el.setAttribute('style',st[k]);
+ });
+ return c.innerHTML;
+}
 /* ---------- wire up ---------- */
 Object.assign(window,{
  tabs:tabs2,modes:modes2,pub:pub2,startOBR:startOBR2,setPL:setPL2,pkUI:pkUI2,party:party2,
  cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
  gmOpen,gmClose,gmTab,rpToggle,rpGo,
  avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
- avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,
+ avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,dhHtml,
  icMk,icRe,hasAF,IC,ancDmg,ancUnsh,ancUse
 });
 {const f0=window.feats;window.feats=function(){f0.apply(this,arguments);ancUI()}}
