@@ -3,9 +3,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daggerheart Character Sheet</title>
 <style>
-:root{--bg:#faf7f2;--fg:#2a2118;--card:#fff;--line:#d9cfc0;--ac:#8a5a14;--hope:#b8860b;--fear:#7b2d8e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--fg:#efe6d8;--card:#241e17;--line:#3d3328;--ac:#e0a84a;--hope:#f0c24a;--fear:#c58be0}}
-:root[data-theme="dark"]{--bg:#17130f;--fg:#efe6d8;--card:#241e17;--line:#3d3328;--ac:#e0a84a;--hope:#f0c24a;--fear:#c58be0}
+:root{--bg:#faf7f2;--fg:#2a2118;--card:#fff;--line:#d9cfc0;--ac:#8a5a14;--hope:#e08600;--fear:#7b2d8e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17130f;--fg:#efe6d8;--card:#241e17;--line:#3d3328;--ac:#e0a84a;--hope:#ffb020;--fear:#c58be0}}
+:root[data-theme="dark"]{--bg:#17130f;--fg:#efe6d8;--card:#241e17;--line:#3d3328;--ac:#e0a84a;--hope:#ffb020;--fear:#c58be0}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0 auto;background:var(--bg);color:var(--fg);font:15px/1.45 "Noto Sans Thai",system-ui,sans-serif;padding:10px;max-width:760px}
 h2{font-size:14px;margin:0 0 8px;color:var(--ac);letter-spacing:.5px;text-transform:uppercase}
@@ -39,6 +39,13 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 .avf>b{min-width:0}
 .avnum{width:52px!important;text-align:center}
 .avp{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.dH,.dF{display:inline-block;min-width:1.7em;text-align:center;padding:0 6px;border-radius:6px;font-weight:700;line-height:1.5}
+.dH{background:#f59e0b;color:#2b1a00}
+.dF{background:#7b2d8e;color:#fff}
+.rb{color:#fff;border:0;padding:5px 12px;font-weight:700;border-radius:8px}
+.rb1{background:#2b6fc4}
+.rb2{background:#23895e}
+.rb3{background:#c93a62}
 </style>
 <script type="module">import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";window.OBR=OBR;window.startOBR()</script>
 </head><body>
@@ -81,7 +88,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 <div class="card"><h2>Roll Log</h2><button class="o" onclick="$('log').innerHTML=''" style="margin-bottom:6px">Clear Log</button><div id="log"></div></div>
 </div>
 <div id="p2" style="display:none">
-<div style="display:flex;justify-content:flex-end;gap:6px;margin-bottom:8px"><button class="o" style="padding:4px 10px" onclick="rst(0)">Rest</button><button class="o" style="padding:4px 10px" onclick="rst(1)">Long Rest</button><button class="o" style="padding:4px 10px" onclick="rst(2)">New Session</button></div>
+<div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="rb rb1" onclick="rst(0)">☕ Rest</button><button class="rb rb2" onclick="rst(1)">🌙 Long Rest</button><button class="rb rb3" onclick="rst(2)">📅 New Session</button></div>
 <div class="card"><h2>Ancestry</h2><label><input type="checkbox" id="mx" onchange="S.mx=this.checked;feats();save()" style="width:auto"> MIXED</label><label id="lan"></label><select id="an" data-p="an"></select><div id="an2w" style="display:none"><label>Bottom (ความสามารถที่ 2 ของเผ่า)</label><select id="an2" data-p="an2"></select></div><div id="fa"></div></div>
 <div class="card"><h2>Community</h2><select id="co" data-p="co"></select><div id="fc"></div><div id="cx"></div></div>
 <div class="card"><h2 id="hcf">Class Features</h2><div id="fcl"></div></div>
@@ -377,7 +384,7 @@ ${Hd('Domain Cards')}${[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']]
 ${Hd('Level Up')}${[2,5,8].map(t=>{const p=Object.keys(kn).filter(o=>ct(t,o)).map(o=>kn[o]+(ct(t,o)>1?' \u00d7'+ct(t,o):''));return p.length?`<div class='sm'><b>Tier ${t==2?2:t==5?3:4}</b>: ${p.join(', ')}</div>`:''}).join('')||'-'}
 ${Hd('Gold & Inventory')}<div class='ft'>${X((s.gold||{}).h)} Handfuls \u00b7 ${X((s.gold||{}).b)} Bags \u00b7 ${X((s.gold||{}).c)} Chest</div>${(s.it||[]).filter(Boolean).map(x=>`<div class='sm'>\u2022 ${X(x)}</div>`).join('')}</div>`}
 function log(h){const d=document.createElement('div');d.innerHTML=h;$('log').prepend(d);while($('log').children.length>10)$('log').lastChild.remove();
-const e=d.lastElementChild,tx=d.textContent;bc('',tx,e&&e.matches('span.hope')?'hope':e&&e.matches('span.fear')?'fear':/Critical/.test(tx)?'crit':/Reaction/.test(tx)?'react':'dmg')}
+const cc=d.cloneNode(true);cc.querySelectorAll('button').forEach(b=>b.remove());const e=cc.lastElementChild,tx=cc.textContent.trim();bc('',tx,e&&e.matches('span.hope')?'hope':e&&e.matches('span.fear')?'fear':/Critical/.test(tx)?'crit':/Reaction/.test(tx)?'react':'dmg')}
 function avoid(){modal(`<h2>Avoid Death</h2><div class='big' id='sp'>\u2026</div><p id='sr'></p>`);
 spin('sp',12,v=>{let t=`d12 = ${v} \u00b7 Level ${S.lv}<br>`,m;if(v<=S.lv){S.c.hope[1]=Math.max(0,S.c.hope[1]-1);S.c.hope[0]=Math.min(S.c.hope[0],S.c.hope[1]);t+=`${nm()} \u0e44\u0e14\u0e49\u0e23\u0e31\u0e1a Scar \u00b7 Max Hope \u22121 (\u0e40\u0e2b\u0e25\u0e37\u0e2d ${S.c.hope[1]})`;m=`${nm()} Avoid Death: d12 ${v} \u2264 Lv ${S.lv} \u2014 Scar, Max Hope \u22121`;if(!S.c.hope[1]){t+='<br><b>\u0e25\u0e32\u0e01\u0e48\u0e2d\u0e19\u0e01\u0e32\u0e23\u0e40\u0e14\u0e34\u0e19\u0e17\u0e32\u0e07\u0e17\u0e35\u0e48\u0e41\u0e2a\u0e19\u0e15\u0e37\u0e48\u0e19\u0e40\u0e15\u0e49\u0e19 \u0e02\u0e49\u0e32\u0e2b\u0e21\u0e14\u0e04\u0e27\u0e32\u0e21\u0e2b\u0e27\u0e31\u0e07\u0e43\u0e19\u0e01\u0e32\u0e23\u0e40\u0e14\u0e34\u0e19\u0e17\u0e32\u0e07\u0e04\u0e23\u0e31\u0e49\u0e07\u0e19\u0e35\u0e49\u0e41\u0e25\u0e49\u0e27</b>';m+=' \u2014 \u0e2b\u0e21\u0e14\u0e04\u0e27\u0e32\u0e21\u0e2b\u0e27\u0e31\u0e07'}}else{t+='\u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e14\u0e2d\u0e30\u0e44\u0e23\u0e02\u0e36\u0e49\u0e19';m=`Avoid Death: d12 ${v} > Lv ${S.lv} \u2014 \u0e44\u0e21\u0e48\u0e40\u0e01\u0e34\u0e14\u0e2d\u0e30\u0e44\u0e23\u0e02\u0e36\u0e49\u0e19`}$('sr').innerHTML=t;bc('',m,'info');calc()})}
 function risk(){modal(`<h2>Risk It All</h2><div style='display:flex;gap:16px;justify-content:center'><div><div class='sm'>Hope</div><div class='big' id='rh' style='background:#e6b800;color:#222;border-radius:8px;padding:8px 14px'>\u2026</div></div><div><div class='sm'>Fear</div><div class='big' id='rf' style='background:#7b2d8e;color:#fff;border-radius:8px;padding:8px 14px'>\u2026</div></div></div><p id='rr'></p>`);
@@ -404,7 +411,8 @@ async function duo(k,label,mod,fm,dc){mod=mod||0;const c=M=='c',em=fm||(c?$('cm'
 ad=em=='a'?1:em=='d'?-1:0,b=+$('bonus').value||0,t=eff(k),rows=[['Hope',hd],['Fear',fd]];if(ad)rows.push(['Adv',xn]);
 const R=await rollRows(rows),H=R.Hope,F=R.Fear,x=ad?ad*R.Adv:0,xs=ad>0?` + Adv ${x}`:ad<0?` \u2212 Dis ${-x}`:'';
 const spx=fsum(S,'spt')>0&&+S.spn>0&&(H==+S.spn||F==+S.spn),tot=H+F+t+mod+b+x,res=em=='r'?'Reaction':H==F?'Critical Success':H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
-log(`${label||T.find(z=>z[0]==k)[1]}: <span class="hope">${H}</span> + <span class="fear">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b>${tot}</b> ${dc&&H!=F?(tot>=dc?'Success with ':'Failure with '):''}${res}${dc?` (DC ${dc})`:''}${spx?' (Strange Patterns)':''}`)}
+{const hc=em=='r'||H==F?'':H>F?'hope':'fear',ic=H==1&&hasAF('Internal Compass')?icMk(label||T.find(z=>z[0]==k)[1],F,tot-H,hd,em,dc):'';
+log(`${label||T.find(z=>z[0]==k)[1]}: <span class="dH">${H}</span> + <span class="dF">${F}</span> + ${t}${mod?` + ${mod}`:''}${b?` + ${b}`:''}${xs} = <b class="${hc}">${tot}</b> ${dc&&H!=F?(tot>=dc?'Success with ':'Failure with '):''}${res}${dc?` (DC ${dc})`:''}${spx?' (Strange Patterns)':''}${ic}`)}}
 async function dmg(i){const w=S.w[i],m=(w.dice||'d8').match(/d(\d+)/),s=m?+m[1]:8,n=S.pf,R=await rollRows([['Damage',s,n]]),tot=R.Damage+(+w.db||0);
 log(`${w.n||'Weapon'} Damage: ${n}d${s} = ${R.Damage}${w.db?` + ${w.db}`:''} = <b>${tot}</b> ${w.dt=='mag'?'magic':'physical'}`)}
 const sT=(id,v)=>{const e=$(id);if(e)e.textContent=v},sH=(id,v)=>{const e=$(id);if(e)e.innerHTML=v};
@@ -1370,27 +1378,53 @@ const rnd=n=>1+Math.floor(Math.random()*n);
 const uid=()=>'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const sgn=n=>n<0?'\u2212'+(-n):'+'+n;
 
-/* ---------- dice parser: 2d10+2, d20+3, 1d8+1d6-1 ---------- */
-function roll(str){
+/* ---------- dice parser + Dice+ aware roller ---------- */
+function parseExpr(str){
  const s=String(str||'').replace(/\s+/g,'').toLowerCase();
  if(!s||!/^[+-]?(\d*d\d+|\d+)([+-](\d*d\d+|\d+))*$/.test(s))return null;
- let tot=0;const parts=[];
+ const terms=[];
  for(const t of s.match(/[+-]?(\d*d\d+|\d+)/g)){
   const sg=t[0]=='-'?-1:1,b=t.replace(/^[+-]/,'');
-  if(b.includes('d')){
-   const [a,m]=b.split('d'),n=a===''?1:+a,f=+m;
-   if(n<1||n>100||f<1||f>1000)return null;
-   const rs=[];let sum=0;for(let i=0;i<n;i++){const v=rnd(f);rs.push(v);sum+=v}
-   tot+=sg*sum;parts.push({sg,txt:`${n}d${f} [${rs.join(', ')}]`});
-  }else{const c=+b;tot+=sg*c;parts.push({sg,txt:String(c)})}
+  if(b.includes('d')){const [a,m]=b.split('d'),n=a===''?1:+a,f=+m;if(n<1||n>100||f<1||f>1000)return null;terms.push({sg,n,f})}
+  else terms.push({sg,c:+b});
  }
- const txt=parts.map((p,i)=>(i?(p.sg<0?' \u2212 ':' + '):(p.sg<0?'\u2212':''))+p.txt).join('');
- return {tot,txt,s};
+ return {s,terms};
+}
+function gmRows(rows,target){
+ const loc=()=>{const o={};rows.forEach(([l,f,n])=>{const a=[];for(let i=0;i<n;i++)a.push(rnd(f));o[l]=a.reduce((x,y)=>x+y,0);o[l+'_a']=a});return o};
+ if(!dpOn()||!ME||typeof OBR==='undefined')return Promise.resolve(loc());
+ return new Promise(res=>{
+  const id=crypto.randomUUID(),nt=rows.map(([l,f,n])=>`${n}d${f} #${l}`).join(', ');
+  let done=false,u1,u2,to;
+  const fin=v=>{if(done)return;done=true;try{u1();u2()}catch(e){}clearTimeout(to);res(v)};
+  u1=OBR.broadcast.onMessage(SRC+'/roll-result',e=>{
+   const m=e.data;if(!m||m.rollId!==id)return;
+   const sm=fk(m,'rollSummary'),o={};let ok=!!sm;
+   rows.forEach(([l])=>{const v=sv(sm,l);if(v==null)ok=false;else{o[l]=v;o[l+'_a']=sa(sm,l)}});
+   fin(ok?o:loc());
+  });
+  u2=OBR.broadcast.onMessage(SRC+'/roll-error',e=>{if(e.data&&e.data.rollId===id)fin(loc())});
+  to=setTimeout(()=>fin(loc()),20000);
+  try{OBR.broadcast.sendMessage('dice-plus/roll-request',{rollId:id,playerId:ME,playerName:S.name||'GM',rollTarget:target,diceNotation:nt,showResults:false,timestamp:Date.now(),source:SRC},{destination:'LOCAL'})}catch(e){fin(loc())}
+ });
+}
+async function rollExpr(str,target,pre){
+ const p=parseExpr(str);if(!p)return null;
+ const rows=[];p.terms.forEach((t,i)=>{if(t.f)rows.push([pre+i,t.f,t.n])});
+ const R=rows.length?await gmRows(rows,target):{};
+ let tot=0;
+ const parts=p.terms.map((t,i)=>{
+  if(!t.f){tot+=t.sg*t.c;return {sg:t.sg,txt:String(t.c)}}
+  const sum=R[pre+i],arr=R[pre+i+'_a'];tot+=t.sg*sum;
+  return {sg:t.sg,txt:`${t.n}d${t.f} `+(arr&&arr.length==t.n?`[${arr.join(', ')}]`:`(${sum})`)};
+ });
+ const txt=parts.map((q,i)=>(i?(q.sg<0?' \u2212 ':' + '):(q.sg<0?'\u2212':''))+q.txt).join('');
+ return {tot,txt,s:p.s};
 }
 
 /* ---------- 2. Custom die (Traits > Custom) ---------- */
-function cdRoll(){
- const h=$('cdh'),o=roll($('cdx').value);
+async function cdRoll(){
+ const h=$('cdh'),o=await rollExpr($('cdx').value,'everyone','Cus');
  if(!o){h.textContent='สูตรไม่ถูกต้อง — ลองแบบ 2d10+2 / d20+3 / 1d8+1d6-1';return}
  h.textContent='';
  log(`Custom ${X(o.s)}: ${o.txt} = <b>${o.tot}</b>`);
@@ -1518,6 +1552,7 @@ gmEl.innerHTML=`<div class='row' style='margin-top:0'><b style='flex:1;font-size
   <div class='modes' id='avmodes'></div>
   <div class='row'><input id='avcx' placeholder='ทอยเอง เช่น 1d20+3 / 2d6+2' style='flex:1;width:auto' onkeydown="if(event.key=='Enter')avCustom()"><button onclick='avCustom()'>Roll</button></div>
   <div class='row'><button class='o' id='avhide' onclick='avHide()'></button></div>
+  <label style='display:flex;align-items:center;gap:6px;font-size:13px;opacity:1;margin:4px 0'><input type='checkbox' id='avd3' style='width:auto' onchange='avD3(this.checked)'> 3D dice (Dice+) <span class='sm' id='avdps'></span></label>
   <div id='alast' class='sm' style='min-height:18px'></div>
  </div>
  <div class='sm' style='margin:8px 0'>HP / Stress: จุดที่เติม = ช่องที่มาร์กแล้ว · Minion HP = 1 เสมอ · Horde สลับดาเมจเมื่อ HP ที่เหลือ \u2264 ครึ่งหนึ่ง (ปัดขึ้น)</div>
@@ -1533,7 +1568,7 @@ function gmTabs(){
  $('gmt').innerHTML=[['p','Party'],['a','Adversary']].map(([k,l])=>`<button class='${GMT==k?'':'o'}' onclick="gmTab('${k}')">${l}</button>`).join('');
  $('gpty').style.display=GMT=='p'?'block':'none';
  $('gadv').style.display=GMT=='a'?'block':'none';
- if(GMT=='p')party();else{avModes();avHideUI();avRender()}
+ if(GMT=='p')party();else{avModes();avHideUI();avDpUI();avRender()}
 }
 
 /* ---------- Party (moved) + random PC ---------- */
@@ -1646,27 +1681,95 @@ function avLog(who,html,kind,local){
   try{OBR.broadcast.sendMessage(CH,{who,text:t.textContent,kind:kind||'dmg'},{destination:'ALL'})}catch(e){}
  }
 }
-function avAtk(id){
- const a=avF(id);if(!a)return;
- const m=AVS.mode,d1=rnd(20),d2=m=='n'?null:rnd(20);
- const use=d2==null?d1:(m=='a'?Math.max(d1,d2):Math.min(d1,d2));
- let t='ATK '+(d2==null?`d20 <b>${use}</b>`:`2d20 ${m=='a'?'Adv':'Dis'} [${d1}, ${d2}] \u2192 <b>${use}</b>`);
- const add=(v,l)=>{t+=` ${v<0?'\u2212':'+'} ${Math.abs(v)}${l?` (${X(l)})`:''}`};
- if(num(a.atk))add(num(a.atk));
- a.exp.forEach(e=>{if(e.on&&num(e.v))add(num(e.v),e.n||'Exp')});
- t+=` = <b>${use+avAtkTot(a)}</b>${use==20?' \u00b7 Natural 20!':''}`;
- avLog(a.name||'Adversary',t,use==20?'crit':'dmg');
+let avBusy=false;
+const avTarget=()=>AVS.hide?'self':'everyone';
+async function avAtk(id){
+ const a=avF(id);if(!a||avBusy)return;avBusy=true;
+ try{
+  const m=AVS.mode,R=await gmRows(m=='n'?[['AtkA',20,1]]:[['AtkA',20,1],['AtkB',20,1]],avTarget());
+  const d1=R.AtkA,d2=m=='n'?null:R.AtkB;
+  const use=d2==null?d1:(m=='a'?Math.max(d1,d2):Math.min(d1,d2));
+  let t='ATK '+(d2==null?`d20 <b>${use}</b>`:`2d20 ${m=='a'?'Adv':'Dis'} [${d1}, ${d2}] \u2192 <b>${use}</b>`);
+  const add=(v,l)=>{t+=` ${v<0?'\u2212':'+'} ${Math.abs(v)}${l?` (${X(l)})`:''}`};
+  if(num(a.atk))add(num(a.atk));
+  a.exp.forEach(e=>{if(e.on&&num(e.v))add(num(e.v),e.n||'Exp')});
+  t+=` = <b>${use+avAtkTot(a)}</b>${use==20?' \u00b7 Natural 20!':''}`;
+  avLog(a.name||'Adversary',t,use==20?'crit':'dmg');
+ }finally{avBusy=false}
 }
-function avDmg(id){
- const a=avF(id);if(!a||a.type=='Minion')return;
- const f=avDmgF(a),o=roll(f);
- if(!o){avLog(a.name||'Adversary',`ดาเมจ: สูตรไม่ถูกต้อง "${X(f)}"`,'info',true);return}
- avLog(a.name||'Adversary',`${X(a.sa.n||'Attack')} damage ${X(o.s)}: ${o.txt} = <b>${o.tot}</b> ${a.sa.t=='mag'?'magic':'physical'}${avLow(a)?' (Horde ครึ่ง HP)':''}`,'dmg');
+async function avDmg(id){
+ const a=avF(id);if(!a||a.type=='Minion'||avBusy)return;avBusy=true;
+ try{
+  const f=avDmgF(a),o=await rollExpr(f,avTarget(),'Dmg');
+  if(!o){avLog(a.name||'Adversary',`ดาเมจ: สูตรไม่ถูกต้อง "${X(f)}"`,'info',true);return}
+  avLog(a.name||'Adversary',`${X(a.sa.n||'Attack')} damage ${X(o.s)}: ${o.txt} = <b>${o.tot}</b> ${a.sa.t=='mag'?'magic':'physical'}${avLow(a)?' (Horde ครึ่ง HP)':''}`,'dmg');
+ }finally{avBusy=false}
 }
-function avCustom(){
- const o=roll($('avcx').value);
- if(!o){avLog('GM','สูตรไม่ถูกต้อง — ลอง 1d20+3 หรือ 2d6+2','info',true);return}
- avLog('GM',`Custom ${X(o.s)}: ${o.txt} = <b>${o.tot}</b>`,'dmg');
+async function avCustom(){
+ if(avBusy)return;avBusy=true;
+ try{
+  const o=await rollExpr($('avcx').value,avTarget(),'Cus');
+  if(!o){avLog('GM','สูตรไม่ถูกต้อง — ลอง 1d20+3 หรือ 2d6+2','info',true);return}
+  avLog('GM',`Custom ${X(o.s)}: ${o.txt} = <b>${o.tot}</b>`,'dmg');
+ }finally{avBusy=false}
+}
+function avDpUI(){
+ const c=$('avd3'),t=$('avdps');if(!c)return;
+ c.checked=S.d3!==false;
+ t.textContent=DP?(S.d3!==false?'\u2713 Dice+ พร้อม':'ปิดอยู่'):'(ไม่พบ Dice+ — ใช้ลูกเต๋าธรรมดา)';
+}
+function avD3(on){S.d3=on;save();const g=$('d3');if(g)g.checked=on;if(on&&!DP)dpCheck();avDpUI()}
+
+/* ---------- Internal Compass (Halfling) ---------- */
+const IC={};
+function ancActive(){
+ const A=AN[S.an]||[],B=AN[S.an2]||[];
+ return (S.mx?[A[0],B[1]]:A).filter(Boolean).map(f=>f[0]);
+}
+const hasAF=n=>ancActive().includes(n);
+function icMk(label,F,rest,hd,em,dc){
+ const id='i'+Math.random().toString(36).slice(2,8);IC[id]={label,F,rest,hd,em,dc};
+ return ` <button class="o" style="padding:1px 8px;font-size:12px" onclick="icRe('${id}',this)">\ud83e\udded Internal Compass: ทอย Hope Die ใหม่</button>`;
+}
+async function icRe(id,btn){
+ const o=IC[id];if(!o||o.used)return;o.used=true;btn.disabled=true;btn.textContent='\ud83e\udded ใช้ Internal Compass แล้ว';
+ const R=await rollRows([['Hope',o.hd]]),H=R.Hope,F=o.F,tot=H+o.rest,m=o.rest-F;
+ const hc=o.em=='r'||H==F?'':H>F?'hope':'fear';
+ const res=o.em=='r'?'Reaction':H==F?'Critical Success':H>F?'<span class="hope">Hope</span>':'<span class="fear">Fear</span>';
+ log(`${X(o.label)} \u00b7 Internal Compass: <span class="dH">${H}</span> + <span class="dF">${F}</span> ${m<0?'\u2212':'+'} ${Math.abs(m)} = <b class="${hc}">${tot}</b> ${o.dc&&H!=F?(tot>=o.dc?'Success with ':'Failure with '):''}${res}${o.dc?` (DC ${o.dc})`:''}`);
+}
+
+/* ---------- Ancestry feature buttons ---------- */
+async function ancDmg(label,sides,cnt,type,ek){
+ const n=cnt==='pf'?S.pf:cnt,R=await rollRows([['Anc',sides,n]]),arr=R.Anc_a,el=ek&&S[ek]?` (${X(S[ek])})`:'';
+ log(`${X(label)}${el}: ${n}d${sides}${arr&&arr.length>1?' ['+arr.join(', ')+']':''} = <b>${R.Anc}</b>${type?' '+type:''}`);
+}
+async function ancUnsh(){
+ const R=await rollRows([['Unsh',6,1]]),v=R.Unsh;
+ if(v==6){log(`Unshakable: d6 = <b>6</b> \u2014 <b>คุณไม่ต้องทำเครื่องหมาย Stress</b>`);modal('<div style="font-size:42px">\ud83d\udee1</div>d6 = <b>6</b><br>คุณไม่ต้องทำเครื่องหมาย Stress')}
+ else log(`Unshakable: d6 = <b>${v}</b> \u2014 ต้องทำเครื่องหมาย Stress ตามปกติ`);
+}
+function ancOnce(key,unit,label){
+ S.ft=S.ft||{};S.ftu=S.ftu||{};
+ const a=(S.ft[key]=S.ft[key]||[false]);S.ftu[key]=unit;const used=!!a[0];
+ return `<button class="${used?'o':''}" style="margin-top:6px" onclick="ancUse('${key}')">${used?'\u2713 ใช้แล้ว \u2014 คืนเมื่อ '+label+' (กดเพื่อยกเลิก)':'ใช้ฟีเจอร์ \u00b7 1 ครั้ง/'+label}</button>`;
+}
+function ancUse(key){const a=S.ft[key]=S.ft[key]||[false];a[0]=!a[0];save();feats()}
+const ancB=(t,fn)=>`<button style="margin-top:6px" onclick="${fn}">${t}</button>`;
+const ANC={
+ 'Elemental Breath':()=>`<div class="row" style="flex-wrap:wrap;margin-top:6px"><input maxlength="30" placeholder="มังกรธาตุอะไร (เช่น Fire, Ice, Lightning)" value="${X(S.drk||'')}" oninput="S.drk=this.value;save()" style="flex:1;min-width:150px;width:auto"><button onclick="ancDmg('Elemental Breath',8,'pf','magic','drk')">d8 Magic \u00d7 Proficiency</button></div>`,
+ 'Kick':()=>ancB('Kick \u00b7 2d6',"ancDmg('Kick bonus',6,2,'')"),
+ 'Unshakable':()=>ancB('Unshakable \u00b7 d6','ancUnsh()'),
+ 'Tusks':()=>ancB('Tusks \u00b7 d6',"ancDmg('Tusks bonus',6,1,'')"),
+ 'Long Tongue':()=>ancB('Long Tongue \u00b7 d12 \u00d7 Proficiency (Physical)',"ancDmg('Long Tongue',12,'pf','physical')"),
+ 'Luckbender':()=>ancOnce('anc_Luckbender','Session','Session ใหม่'),
+ 'Warning Call':()=>ancOnce('anc_WarningCall','Session','Session ใหม่'),
+ 'Danger Sense':()=>ancOnce('anc_DangerSense','Rest','Rest'),
+ 'Internal Compass':()=>`<div class="sm" style="margin-top:6px">\ud83e\udded อัตโนมัติ: เมื่อ Hope Die ออก 1 จะมีปุ่มทอย Hope Die ใหม่ใต้ผลทอยใน Roll Log</div>`
+};
+function ancUI(){
+ const fa=$('fa');if(!fa)return;
+ fa.querySelectorAll('.ft').forEach(el=>{const b=el.querySelector('b');if(!b)return;const f=ANC[b.textContent.trim()];if(f)el.insertAdjacentHTML('beforeend',f())});
 }
 
 /* ---------- wire up ---------- */
@@ -1675,8 +1778,12 @@ Object.assign(window,{
  cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
  gmOpen,gmClose,gmTab,rpToggle,rpGo,
  avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
- avRender,avMode,avHide,avAtk,avDmg,avCustom
+ avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,
+ icMk,icRe,hasAF,IC,ancDmg,ancUnsh,ancUse
 });
+{const f0=window.feats;window.feats=function(){f0.apply(this,arguments);ancUI()}}
+{const u0=window.dpUI;if(u0)window.dpUI=function(){u0.apply(this,arguments);avDpUI()}}
+ancUI();
 $('nt').value=S.note||'';$('ntc').textContent=($('nt').value.length)+' ตัวอักษร';
 modes();tabs();
 if(pk.style.display!=='none')pkUI();
