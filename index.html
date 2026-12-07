@@ -59,7 +59,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 </div>
 
 <div class="card"><h2>Status</h2>
-<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span><span class="sm" style="margin-left:auto">Base</span><input type="number" id="ebi" data-p="eb" style="width:60px"><button class="s o" title="ตั้ง Evasion และ HP ตามคลาส" onclick="S.eb=CL[S.cl][0];S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+fsum(S,'hp'));calc()">↺</button></div>
+<div class="row"><b style="min-width:70px">Evasion</b><span class="big" id="eva"></span><span class="sm" style="margin-left:auto">Base</span><input type="number" id="ebi" data-p="eb" style="width:60px"><button class="s o" title="ตั้ง Evasion และ HP ตามคลาส" onclick="S.eb=CL[S.cl][0];anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+fsum(S,'hp'));calc()">↺</button></div>
 <h2 style="margin-top:10px">Damage Thresholds</h2><div id="thr"></div>
 <label style="margin:6px 0"><input type="checkbox" id="o4" onchange="S.o4=this.checked;calc()" style="width:auto"> Option rule: 4 HP (Massive Damage)</label>
 <div class="row"><b>Damage</b><input id="inc" type="number" min="0" placeholder="0"><button onclick="hit2()">Take</button><span id="hitr" class="sm"></span></div>
@@ -89,7 +89,7 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 </div>
 <div id="p2" style="display:none">
 <div style="display:flex;justify-content:flex-end;flex-wrap:wrap;gap:6px;margin-bottom:8px"><button class="rb rb1" onclick="rsOpen(0)">☕ Rest</button><button class="rb rb2" onclick="rsOpen(1)">🌙 Long Rest</button><button class="rb rb3" onclick="rst(2)">📅 New Session</button></div>
-<div class="card"><h2>Ancestry</h2><label><input type="checkbox" id="mx" onchange="S.mx=this.checked;feats();save()" style="width:auto"> MIXED</label><label id="lan"></label><select id="an" data-p="an"></select><div id="an2w" style="display:none"><label>Bottom (ความสามารถที่ 2 ของเผ่า)</label><select id="an2" data-p="an2"></select></div><div id="fa"></div></div>
+<div class="card"><h2>Ancestry</h2><label><input type="checkbox" id="mx" onchange="S.mx=this.checked;feats();calc();save()" style="width:auto"> MIXED</label><label id="lan"></label><select id="an" data-p="an"></select><div id="an2w" style="display:none"><label>Bottom (ความสามารถที่ 2 ของเผ่า)</label><select id="an2" data-p="an2"></select></div><div id="fa"></div></div>
 <div class="card"><h2>Community</h2><select id="co" data-p="co"></select><div id="fc"></div><div id="cx"></div></div>
 <div class="card"><h2 id="hcf">Class Features</h2><div id="fcl"></div></div>
 <div class="card"><h2 id="hsf">Subclass Features</h2><div class="sm" id="sfh"></div><textarea id="sfn" data-p="sfn" rows="4" placeholder="พิมพ์ Feature ของ Subclass ที่เลือก"></textarea></div>
@@ -177,10 +177,10 @@ const eff=k=>S.tr[k]+(S.ar.tk==k?S.ar.tm:0)+tb(k)+wtm(k)+((S.ar.tr||{})[k]||0)+t
 function feats(){const c=CL[S.cl],F=a=>a.map(f=>`<div class="ft"><b>${f[0]}</b> ${f[1]}</div>`).join("");
 $("sc").innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$("sc").value=S.sc}
 $("fcl").innerHTML=`<div class="sm">Domains: ${dbs(c[2])}</div>`+F(c[3]);$("fa").innerHTML=F(AN[S.an]||[]);$("fc").innerHTML=F(CM[S.co]||[]);$("sfh").textContent=S.sc;{const v=$("dd").value;$("dd").innerHTML=opts(c[2].split(" · "));if(v)$("dd").value=v}lur()}
-function calc(){exr();stw();stauto();bfchk();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf')+dru(S).pf;$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
+function calc(){exr();stw();stauto();anSync();bfchk();S.pf=(S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1)+bn('pf')+trs(S,'pf')+dru(S).pf;$("pfv").textContent=S.pf;$("tier").value=S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
 $("eva").textContent=+S.eb+(+S.ar.ev||0)+S.w.reduce((s,w)=>s+(w.on?+w.ev||0:0),0)+bn('ev')+fsum(S,'ev')+2*trs(S,'ev')+(fsum(S,'cs')>0&&S.c.hope[0]>=2?S.pf:0)+dru(S).ev+brw(S).ev;
 thr();
-S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
+S.c.as[1]=Math.max(0,Math.min(12,(+S.ar.sc||0)+wsum('ar')+ancB(S,'ar')+(S.ar.arP?tv(S,'pre'):0)+(S.ar.arS?tv(S,'str'):0)));S.c.as[0]=Math.min(S.c.as[0],S.c.as[1]);
 ari();
 T.forEach(t=>{const e=$("e"+t[0]);if(e){const v=eff(t[0]);e.textContent=v!=S.tr[t[0]]?`ใช้ทอย ${v>=0?"+":""}${v}`:""}});
 rw();spl();ddr();cnt();save()}
@@ -216,7 +216,7 @@ function pickW(i,n){S.w[i]=Object.assign({n:n,k:"str",dice:"d8",db:0,am:0,ev:0,d
 function addW(){S.w.push({n:"Custom",k:"str",dice:"d8",db:0,am:0,ev:0,dt:"phy",on:true});rw();calc()}
 document.querySelectorAll("[data-p]").forEach(e=>{e.value=get(e.dataset.p);
 e.onchange=e.oninput=()=>{const p=e.dataset.p;if(p=="ar.n")return;set(p,(e.type=="number"||e.dataset.n)?+e.value:e.value);
-if(p=="cl"){const c=CL[S.cl];S.eb=c[0];S.c.hp[1]=Math.min(12,c[1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));S.hpA=0;S.stA=0}feats();calc()}});
+if(p=="cl"){const c=CL[S.cl];S.eb=c[0];anMarkH();S.c.hp[1]=Math.min(12,c[1]+bn('hp'));anMarkS();S.c.st[1]=Math.min(12,6+bn('st'));S.hpA=0;S.stA=0}feats();calc()}});
 let P=1;function tabs(){$("tabs").innerHTML=[[1,"Sheet"],[2,"Features"],[3,"Level Up"]].map(t=>`<button class="${P==t[0]?"":"o"}" onclick="P=${t[0]};tabs()">${t[1]}</button>`).join("");[1,2,3].forEach(n=>$("p"+n).style.display=P==n?"block":"none")}
 function dcr(){$("dcl").innerHTML=S.dc.map((c,i)=>`<div class="ft"><b>${c.n}</b> <span class="sm">${c.d} · Lv ${c.lv||"-"} · Recall ${c.rc||"-"}</span><div>${c.t}</div><button class="s o" onclick="S.dc.splice(${i},1);dcr();save()">×</button></div>`).join("")}
 function addDC(){const g=i=>$(i).value;if(!g("dn"))return;S.dc.push({n:g("dn"),d:g("dd"),lv:g("dl"),rc:g("dr"),t:g("dt")});["dn","dt","dl","dr"].forEach(i=>$(i).value="");dcr();save()}
@@ -268,7 +268,20 @@ $('dr').innerHTML=[0,1,2,3,4].map(n=>`<option value='${n}'>Recall ${n}</option>`
 const DK=[['A','Loadout (ACTIVE)'],['V','VAULTED'],['B','BURNED']];
 $('dk').innerHTML=DK.map(([a,b])=>`<option value='${a}'>${b}</option>`).join('');
 $('xd').innerHTML=[4,6,8,10,12,20].map(n=>`<option value='${n}'${n==6?' selected':''}>d${n}</option>`).join('');
-const bn=o=>Object.entries(S.lb).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0);
+function ancB(s,k){let F;try{const A=AN[s.an]||[],B=AN[s.an2]||[];F=(s.mx?[A[0],B[1]]:A).filter(Boolean).map(f=>f[0])}catch(e){return 0}
+const h=n=>F.includes(n);let v=0;
+if(k=='hp'&&h('Endurance'))v+=1;
+if(k=='st'&&h('High Stamina'))v+=1;
+if(k=='ev'&&h('Nimble'))v+=1;
+if(k=='ar'&&h('Stoneskin'))v+=1;
+if(k=='th'){if(h('Stoneskin'))v+=1;if(h('Shell'))v+=+s.pf||0}
+return v}
+function anMarkH(){S.anH=ancB(S,'hp')}
+function anMarkS(){S.anS=ancB(S,'st')}
+function anSync(){const h=ancB(S,'hp'),t=ancB(S,'st');S.anH=S.anH||0;S.anS=S.anS||0;
+if(h!=S.anH){S.c.hp[1]=Math.max(1,Math.min(12,S.c.hp[1]+h-S.anH));S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.anH=h}
+if(t!=S.anS){S.c.st[1]=Math.max(1,Math.min(12,S.c.st[1]+t-S.anS));S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);S.anS=t}}
+const bn=o=>Object.entries(S.lb).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0)+ancB(S,o);
 function log(h){const d=document.createElement('div');d.innerHTML=h;$('log').prepend(d);while($('log').children.length>10)$('log').lastChild.remove()}
 function duo(k,label,mod){mod=mod||0;const c=M=='c',em=c?$('cm').value:M,hd=c?+$('hd').value:12,fd=c?+$('fd').value:12,xn=c?+$('xd').value:6,
 H=r(hd),F=r(fd),b=+$('bonus').value||0,t=eff(k);let x=0,xs='';
@@ -299,7 +312,7 @@ function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=lim()){fullDC(
 S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,t:g('dt')});['dn','dt'].forEach(i=>$(i).value='');dcr();save()}
 const LT=[[2,'TIER 2','LEVELS 2\u20134','At level 2, gain an additional Experience at +2 and gain a +1 bonus to your Proficiency.'],[5,'TIER 3','LEVELS 5\u20137','At level 5, gain an additional Experience at +2 and clear all marks on character traits. Then gain a +1 bonus to your Proficiency.'],[8,'TIER 4','LEVELS 8\u201310','At level 8, gain an additional Experience at +2 and clear all marks on character traits. Then gain a +1 bonus to your Proficiency.']];
 const OP=[['tr','Gain a +1 bonus to two unmarked character traits and mark them.',3,0],['hp','Permanently gain one Hit Point slot.',2,0],['st','Permanently gain one Stress slot.',2,0],['ex','Permanently gain a +1 bonus to two Experiences.',1,0],['dc','Choose an additional domain card of your level or lower from a domain you have access to.',1,0],['ev','Permanently gain a +1 bonus to your Evasion.',1,0],['sc','Take an upgraded subclass card. Then cross out the multiclass option for this tier.',1,1],['pf','Increase your Proficiency by +1.',2,1],['mc','Multiclass: choose an additional class, then cross out an unused upgraded subclass card and the other multiclass option.',2,1]];
-function LB(k,j,v){S.lb[k][j]=v?1:0;S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));lur();calc()}
+function LB(k,j,v){S.lb[k][j]=v?1:0;anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));anMarkS();S.c.st[1]=Math.min(12,6+bn('st'));lur();calc()}
 function lur(){let u=0;Object.values(S.lb).forEach(v=>u+=v.filter(Boolean).length);const al=2*(S.lv-1);
 let h=S.lv<2?`<div class='sm'>Level 1 \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e01\u0e32\u0e23 Level Up</div>`:`<div class='c'><b>Marks ${u} / ${al}</b>${u>al?' \u26a0 \u0e40\u0e01\u0e34\u0e19\u0e08\u0e33\u0e19\u0e27\u0e19\u0e17\u0e35\u0e48\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e44\u0e14\u0e49':''}</div><div class='sm c'>\u0e40\u0e25\u0e37\u0e2d\u0e01 2 \u0e0a\u0e48\u0e2d\u0e07\u0e15\u0e48\u0e2d\u0e40\u0e25\u0e40\u0e27\u0e25 \u00b7 Proficiency / Multiclass \u0e43\u0e0a\u0e49\u0e17\u0e31\u0e49\u0e07 2 \u0e0a\u0e48\u0e2d\u0e07</div>`;
 LT.forEach(([s,t,r,tx],ti)=>{if(S.lv<s)return;h+=`<div class='card' style='margin-top:8px'><div class='c'><b>${t}</b>: ${r}</div><div class='ft sm'><i>${tx}</i></div>`+OP.filter(o=>o[3]<=ti).map(([o,x,n])=>{const k=s+'_'+o,a=S.lb[k]=S.lb[k]||Array(n).fill(0);return `<div class='row' style='align-items:flex-start'><span style='white-space:nowrap'>${a.map((v,j)=>`<input type='checkbox' style='width:auto' ${v?'checked':''} onchange='LB("${k}",${j},this.checked)'>`).join('')}</span><span style='font-size:12px;${o=='pf'||o=='mc'?'font-weight:700':''}'>${x}</span></div>`}).join('')+'</div>'});
@@ -325,7 +338,7 @@ return `<div class='g2' style='margin:2px 0 6px 22px'>`+[0,1].map(i=>`<select on
 function TP(k,i,v){S.tm[k]=S.tm[k]||['',''];S.tm[k][i]=v;lur();calc()}
 function TC(s){S.tcl[s]=!S.tcl[s];lur();save()}
 function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];
-S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));lur();calc()}
+anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));anMarkS();S.c.st[1]=Math.min(12,6+bn('st'));lur();calc()}
 function LBc(k,j,v){const o=k.split('_')[1];
 if(v){const s=+k.split('_')[0],t=LT2.find(x=>x[0]==s);if(t){const earn=2*Math.max(0,Math.min(S.lv,t[1])-s+1);let u=0;Object.entries(S.lb).forEach(([kk,a])=>{const p=kk.split('_');if(+p[0]==s)u+=a.filter(Boolean).length*wt(p[1])});
 if(u+wt(o)>earn){modal(`⚠ <b>Marks ของ ${t[2]} ไม่พอ</b><br>ใช้ไปแล้ว ${u} / ${earn} Marks<br>ตัวเลือกนี้ต้องใช้ ${wt(o)} Mark(s) จึงเลือกเพิ่มไม่ได้<br><span class='sm'>ยกเลิกตัวเลือกอื่นก่อน หรือเพิ่มเลเวล</span>`);lur();return}}}
@@ -630,7 +643,7 @@ let h=`<div class='ft' style='${lock?'opacity:.5':''}'><b>${X(f.n)}</b>${lock?' 
 if(!lock){if(f.die)h+=`<div class='sm'><b>Rally Die \u0e1b\u0e31\u0e08\u0e08\u0e38\u0e1a\u0e31\u0e19: d${rallyDie()}</b></div>`;if(f.ctr)h+=unstH();if(f.u)h+=tkh(f.n,'\u0e43\u0e0a\u0e49\u0e41\u0e25\u0e49\u0e27',f.u,1);(f.tk||[]).forEach(k=>{h+=tkh(k.id,k.l,k.u,(mst()&&k.nm)||k.n)})}
 return h+'</div>'}
 function fth(s){const d=FD[s.cl]&&FD[s.cl].s&&FD[s.cl].s[s.sc];if(!d)return 0;const n=Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_sc')).reduce((a,[,v])=>a+v.filter(Boolean).length,0);let v=0;const add=a=>(a||[]).forEach(f=>{v+=f&&f.th||0});add(d.f);if(n>=1)add(d.s);if(n>=2)add(d.m);return v}
-function aex(s){const a=s.ar,t=s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1,k=SPELL[s.cl+'|'+s.sc];let v=fth(s);if(a.thSp&&k)v+=tv(s,k);if(a.thT)v+=t;if(a.thRf&&s.c.as[1]>0&&s.c.as[0]>=s.c.as[1])v+=2;return v}
+function aex(s){const a=s.ar,t=s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1,k=SPELL[s.cl+'|'+s.sc];let v=fth(s)+ancB(s,'th');if(a.thSp&&k)v+=tv(s,k);if(a.thT)v+=t;if(a.thRf&&s.c.as[1]>0&&s.c.as[0]>=s.c.as[1])v+=2;return v}
 function rst(l){const A=l==0?['Rest']:l==1?['Rest','Long Rest']:['Rest','Long Rest','Session'];S.cu=S.cu||{};Object.keys(S.cu).forEach(c=>{if(A.includes(UT[c]))S.cu[c]=false});
 Object.keys(S.ft).forEach(id=>{if(A.includes(S.ftu[id]))S.ft[id]=S.ft[id].map(()=>false)});if(l==2)S.sb=0;cxr();feats();save()}
 function feats(){const c=CL[S.cl],F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]}</b><div class='fx'>${fmt(f[1])}</div></div>`).join(''),
@@ -645,7 +658,7 @@ $('fa').innerHTML=S.mx?Hd('Top \u2014 '+S.an)+F(A.slice(0,1))+Hd('Bottom \u2014 
 $('fc').innerHTML=F(CM[S.co]||[]);cxr();
 {const v=$('dd').value;$('dd').innerHTML=opts(c[2].split(' \u00b7 '));if(v)$('dd').value=v}lur()}
 fetch('features.json').then(r=>r.json()).then(d=>{Object.keys(FD).forEach(k=>delete FD[k]);Object.assign(FD,d);feats();calc()}).catch(()=>{});
-function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));S.c.st[1]=Math.min(12,6+bn('st'));lur();feats();calc()}
+function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));anMarkS();S.c.st[1]=Math.min(12,6+bn('st'));lur();feats();calc()}
 function fsum(s,k){const cd=FD[s.cl];if(!cd)return 0;let v=0;const n=Object.entries(s.lb||{}).filter(([x])=>x.endsWith('_sc')).reduce((a,[,y])=>a+y.filter(Boolean).length,0),add=a=>(a||[]).forEach(f=>{v+=f&&f[k]||0}),d=cd.s&&cd.s[s.sc];add(cd.c);if(d){add(d.f);if(n>=1)add(d.s);if(n>=2)add(d.m)}return v}
 function fth(s){return fsum(s,'th')}
 function stauto(){if(!Object.keys(FD).length)return;const t=fsum(S,'st');S.stA=S.stA||0;if(t!=S.stA){S.c.st[1]=Math.max(1,Math.min(12,S.c.st[1]+t-S.stA));S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);S.stA=t}}
@@ -659,7 +672,7 @@ return h+'</div>'}
 function view(s){const Hd=t=>`<h2 style='margin-top:10px'>${t}</h2>`,
 cn=o=>Object.entries(s.lb||{}).filter(([k])=>k.endsWith('_'+o)).reduce((a,[,v])=>a+v.filter(Boolean).length,0),ct=(t,o)=>((s.lb||{})[t+'_'+o]||[]).filter(Boolean).length,
 tbs=k=>Object.values(s.tm||{}).flat().filter(x=>x==k).length,pf=(s.lv>=8?4:s.lv>=5?3:s.lv>=2?2:1)+cn('pf')+trs(s,'pf')+dru(s).pf,w=(s.w||[]).filter(x=>x.n),
-ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0)+dru(s).ev+brw(s).ev,
+ev=+s.eb+(+s.ar.ev||0)+w.reduce((a,x)=>a+(x.on?+x.ev||0:0),0)+cn('ev')+ancB(s,'ev')+fsum(s,'ev')+2*trs(s,'ev')+(fsum(s,'cs')>0&&s.c.hope[0]>=2?pf:0)+dru(s).ev+brw(s).ev,
 ef=k=>(+s.tr[k]||0)+(s.ar.tk==k?+s.ar.tm||0:0)+((s.ar.tr||{})[k]||0)+tbs(k)+trs(s,k)+(dru(s).tr[k]||0)+w.reduce((a,x)=>a+(x.on&&x.tr&&x.tr[k]||0),0),
 C=k=>s.c[k][0]+'/'+s.c[k][1],sg=n=>n>=0?'+'+n:n,nex=2+(s.lv>=2)+(s.lv>=5)+(s.lv>=8),A=AN[s.an]||[],B=AN[s.an2]||[],
 tM=(+s.ar.ma||0)+s.lv+wx(s,'th')+aex(s),tS=(+s.ar.se||0)+s.lv+wx(s,'th')+wx(s,'se')+fsum(s,'se')+4*trs(s,'sev')+aex(s),sp=cn('sc'),cd=FD[s.cl],sd=cd&&cd.s&&cd.s[s.sc],
@@ -716,7 +729,7 @@ function fmax(s,k){const cd=FD[s.cl];if(!cd)return 0;let v=0;const n=Object.entr
 function stauto(){if(!Object.keys(FD).length)return;const t=fsum(S,'st'),h=fsum(S,'hp');S.stA=S.stA||0;S.hpA=S.hpA||0;
 if(t!=S.stA){S.c.st[1]=Math.max(1,Math.min(12,S.c.st[1]+t-S.stA));S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);S.stA=t}
 if(h!=S.hpA){S.c.hp[1]=Math.max(1,Math.min(12,S.c.hp[1]+h-S.hpA));S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.hpA=h}}
-function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);lur();feats();calc()}
+function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);anMarkS();S.c.st[1]=Math.min(12,6+bn('st')+S.stA);lur();feats();calc()}
 function atk(i,fm){const w=S.w[i],st=wst(w);let m=(+w.a||0)+(+w.am||0)+(w.k=='spell'?(S.ar.sp||0):0)+brw(S).atk+dxB().atk;if(w.slot=='Primary')secs().forEach(x=>m+=+x.pa||0);duo(st.k,w.n+(fm?' Attack of Opportunity':' Attack'),m,fm)}
 function aoo(){const i=S.w.findIndex(w=>w.slot=='Primary'&&w.n);if(i<0){modal('\u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49\u0e40\u0e25\u0e37\u0e2d\u0e01\u0e2d\u0e32\u0e27\u0e38\u0e18\u0e2b\u0e25\u0e31\u0e01 (Primary)');return}atk(i,'r')}
 function fyc(){return Math.max(1,fmax(S,'fy'))}
@@ -1118,7 +1131,7 @@ if(l==2&&F.some(it=>it.t=='tok')){st.tk=spV();st.k=1}});dcr();save()}
 {const f0=fsum;fsum=function(s,k){return f0(s,k)+(s===S&&(k=='hp'||k=='st'||k=='se')?dxB()[k]:0)}}
 {const w0=wsum;wsum=function(k){return w0(k)+(k=='th'?dxB().th:k=='ar'?dxB().ar:0)}}
 function dxSync(){if(!dxReady||!S.c||!S.c.hp)return;const sig=JSON.stringify(dxB());if(sig==(S._dxs||'{"hp":0,"st":0,"th":0,"se":0,"atk":0,"dm":0,"pf":0}'))return;S._dxs=sig;
-S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);
+S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);anMarkS();S.c.st[1]=Math.min(12,6+bn('st')+S.stA);
 S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);calc();save()}
 dxReady=true;dcr();
 
@@ -1219,7 +1232,7 @@ return h?`<div class='dcx' style='margin-top:4px'>${h}</div>`:''}
 {const m0=mark;mark=function(n){m0(n);if(n>0&&dxAct('Ferocity')){const st=dxs('Ferocity');if(st.tk){st.tk=0;dcr();save()}}}}
 {const d0=dmg;dmg=async function(i){await d0(i);dxConsume()}}
 function dxSync(){if(!dxReady||!S.c||!S.c.hp)return;const sig=JSON.stringify(dxB());if(sig==(S._dxs||'{"hp":0,"st":0,"th":0,"se":0,"atk":0,"dm":0,"pf":0,"ev":0,"ag":0,"pfs":0,"ar":0,"fs":0,"au":0}'))return;S._dxs=sig;
-S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);S.c.st[1]=Math.min(12,6+bn('st')+S.stA);
+S.stA=fsum(S,'st');S.hpA=fsum(S,'hp');anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp')+S.hpA);anMarkS();S.c.st[1]=Math.min(12,6+bn('st')+S.stA);
 S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);calc();save()}
 dcr();
 
@@ -1783,6 +1796,11 @@ const ANC={
  'Luckbender':()=>ancOnce('anc_Luckbender','Session','Session ใหม่'),
  'Warning Call':()=>ancOnce('anc_WarningCall','Session','Session ใหม่'),
  'Danger Sense':()=>ancOnce('anc_DangerSense','Rest','Rest'),
+ 'Shell':()=>`<div class="sm" style="margin-top:6px">\u2713 คำนวณอัตโนมัติ: Damage Thresholds +${S.pf} (ค่า Proficiency ปัจจุบัน)</div>`,
+ 'Endurance':()=>`<div class="sm" style="margin-top:6px">\u2713 คำนวณอัตโนมัติ: HP slot +1</div>`,
+ 'High Stamina':()=>`<div class="sm" style="margin-top:6px">\u2713 คำนวณอัตโนมัติ: Stress slot +1</div>`,
+ 'Nimble':()=>`<div class="sm" style="margin-top:6px">\u2713 คำนวณอัตโนมัติ: Evasion +1</div>`,
+ 'Stoneskin':()=>`<div class="sm" style="margin-top:6px">\u2713 คำนวณอัตโนมัติ: Armor Score +1 · Damage Thresholds +1</div>`,
  'Celestial Trance':()=>`<div class="sm" style="margin-top:6px">\ud83c\udf19 อัตโนมัติ: ตอนกด Rest / Long Rest จะเลือก Downtime Move ได้ 3 อย่างแทน 2</div>`,
  'Internal Compass':()=>`<div class="sm" style="margin-top:6px">\ud83e\udded อัตโนมัติ: เมื่อ Hope Die ออก 1 จะมีปุ่มทอย Hope Die ใหม่ใต้ผลทอยใน Roll Log</div>`
 };
