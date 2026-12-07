@@ -46,6 +46,11 @@ textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);borde
 .rb1{background:#2b6fc4}
 .rb2{background:#23895e}
 .rb3{background:#c93a62}
+#itl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#itl .row{min-width:0}
+.ib{opacity:.55;padding:0 9px;min-width:32px}
+.ib.has{opacity:1;background:var(--ac);color:#fff;border-color:var(--ac)}
+#ittip{position:fixed;z-index:70;max-width:260px;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;box-shadow:0 4px 14px #0004;pointer-events:none;white-space:pre-wrap;display:none}
 </style>
 <script type="module">import OBR from "https://cdn.jsdelivr.net/npm/@owlbear-rodeo/sdk@3.1.0/+esm";window.OBR=OBR;window.startOBR()</script>
 </head><body>
@@ -318,14 +323,14 @@ let h=S.lv<2?`<div class='sm'>Level 1 \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21
 LT.forEach(([s,t,r,tx],ti)=>{if(S.lv<s)return;h+=`<div class='card' style='margin-top:8px'><div class='c'><b>${t}</b>: ${r}</div><div class='ft sm'><i>${tx}</i></div>`+OP.filter(o=>o[3]<=ti).map(([o,x,n])=>{const k=s+'_'+o,a=S.lb[k]=S.lb[k]||Array(n).fill(0);return `<div class='row' style='align-items:flex-start'><span style='white-space:nowrap'>${a.map((v,j)=>`<input type='checkbox' style='width:auto' ${v?'checked':''} onchange='LB("${k}",${j},this.checked)'>`).join('')}</span><span style='font-size:12px;${o=='pf'||o=='mc'?'font-weight:700':''}'>${x}</span></div>`}).join('')+'</div>'});
 $('lul').innerHTML=h}
 document.querySelectorAll('.card>h2:first-child').forEach(h=>h.onclick=e=>{if(e.target==h)h.parentElement.classList.toggle('cl')});
-S.gold=S.gold||{h:0,b:0,c:0};S.it=S.it||[];while(S.it.length<20)S.it.push('');
+S.gold=S.gold||{h:0,b:0,c:0};S.it=S.it||[];while(S.it.length<20)S.it.push('');S.itn=Array.isArray(S.itn)?S.itn:[];while(S.itn.length<20)S.itn.push('');
 function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Equipment']];
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('');
 [1,2,3,4].forEach(n=>$('p'+n).style.display=P==n?'block':'none')}
 const GD=[['h','Handfuls',10],['b','Bags',10],['c','Chest',1]];
 function gold(){$('gld').innerHTML=GD.map(([k,n,m])=>`<div class='row'><b style='min-width:80px'>${n}</b><button class='s' onclick="gadj('${k}',-1)">\u2212</button><span class='v'>${S.gold[k]} / ${m}</span><button class='s' onclick="gadj('${k}',1)">+</button></div>`).join('')}
 function gadj(k,d){const m=GD.find(x=>x[0]==k)[2];S.gold[k]=Math.max(0,Math.min(m,S.gold[k]+d));gold();save()}
-$('itl').innerHTML=S.it.slice(0,20).map((v,i)=>`<input placeholder='${i+1}' value='${X(v)}' oninput='S.it[${i}]=this.value;save()'>`).join('');gold();
+$('itl').innerHTML=S.it.slice(0,20).map((v,i)=>`<div class='row' style='margin:0;gap:4px'><input style='flex:1;width:auto;min-width:0' placeholder='${i+1}' value='${X(v)}' oninput='S.it[${i}]=this.value;save()'><button id='itb${i}' class='s o ib${String(S.itn[i]||'').trim()?' has':''}' onclick='itOpen(${i})' onmouseenter='itTip(${i},this)' onmouseleave='itTipH()'>\u24d8</button></div>`).join('');gold();
 S.tm=S.tm||{};S.tcl=S.tcl||{};
 const tb=k=>Object.values(S.tm).flat().filter(x=>x==k).length;
 const chk=(s,o)=>(S.lb[s+'_'+o]||[]).some(Boolean),wt=o=>o=='pf'||o=='mc'?2:1;
@@ -1461,7 +1466,7 @@ function tabs2(){
 /* ---------- pub: keep Note private (not sent to GM) ---------- */
 function pub2(){
  if(!ME)return;clearTimeout(pt);
- pt=setTimeout(()=>{try{const o=Object.assign({},S);delete o.note;OBR.player.setMetadata({[KEY]:o})}catch(e){}},400);
+ pt=setTimeout(()=>{try{const o=Object.assign({},S);delete o.note;delete o.itn;OBR.player.setMetadata({[KEY]:o})}catch(e){}},400);
 }
 function startOBR2(){
  OBR.onReady(async()=>{
@@ -1836,6 +1841,28 @@ async function rsRoll(i,btn){
 }
 function rsOk(){const l=RSL;$('xo').remove();rst(l)}
 
+/* ---------- Inventory item notes (info button) ---------- */
+const itName=i=>String(S.it[i]||'').trim();
+function itSet(i,v){S.itn[i]=v;save();const b=$('itb'+i);if(b)b.classList.toggle('has',!!String(v).trim())}
+function itOpen(i){
+ itTipH();
+ exBox(`<b>\u24d8 ${X(itName(i)||'ไอเทมช่อง '+(i+1))}</b><div class='sm'>จดความสามารถ / รายละเอียดของไอเทม · บันทึกอัตโนมัติ · GM เห็นเฉพาะชื่อไอเทม</div><textarea id='itnt' rows='7' style='margin:8px 0' placeholder='เช่น ดาบเพลิง: ดาเมจเพิ่ม 1d6 ไฟ ...' oninput='itSet(${i},this.value)'></textarea><div class='row'><button onclick="$('xo').remove()">ปิด</button></div>`);
+ const t=$('itnt');t.value=S.itn[i]||'';t.focus();
+}
+function itTip(i,el){
+ if(!matchMedia('(hover:hover)').matches)return;
+ const n=String(S.itn[i]||'').trim();
+ let tp=$('ittip');if(!tp){tp=document.createElement('div');tp.id='ittip';document.body.appendChild(tp)}
+ tp.innerHTML='';
+ const b=document.createElement('b');b.textContent=itName(i)||'ไอเทมช่อง '+(i+1);tp.appendChild(b);
+ const d=document.createElement('div');d.style.marginTop='4px';d.textContent=n||'ยังไม่มีรายละเอียด \u2014 กดเพื่อเพิ่ม';if(!n)d.style.opacity='.6';tp.appendChild(d);
+ tp.style.display='block';
+ const r=el.getBoundingClientRect(),w=tp.offsetWidth,h=tp.offsetHeight;
+ const x=Math.min(Math.max(8,r.right-w),innerWidth-w-8);let y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);
+ tp.style.left=x+'px';tp.style.top=y+'px';
+}
+function itTipH(){const t=$('ittip');if(t)t.style.display='none'}
+
 /* ---------- coloured roll html for the notification receiver ---------- */
 function dhHtml(root){
  const st={dH:'display:inline-block;min-width:1.7em;text-align:center;padding:0 6px;border-radius:6px;font-weight:700;background:#f59e0b;color:#2b1a00',
@@ -1856,7 +1883,7 @@ Object.assign(window,{
  cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
  gmOpen,gmClose,gmTab,rpToggle,rpGo,
  avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
- avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,dhHtml,rsOpen,rsPick,rsRoll,rsOk,
+ avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,dhHtml,rsOpen,rsPick,rsRoll,rsOk,itOpen,itSet,itTip,itTipH,
  icMk,icRe,hasAF,IC,ancDmg,ancUnsh,ancUse
 });
 {const f0=window.feats;window.feats=function(){f0.apply(this,arguments);ancUI()}}
