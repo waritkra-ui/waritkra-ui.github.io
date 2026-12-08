@@ -620,7 +620,7 @@ Object.keys(AN).forEach(k=>delete AN[k]);
 ['Goblin','Surefooted','คุณเพิกเฉยต่อ Disadvantage ใน Agility Rolls','Danger Sense','ครั้งละครั้งต่อการพักผ่อน ให้ mark a Stress เพื่อบังคับให้อดีวเซอรีทอย Attack นั้นใหม่อีกครั้ง เมื่อมันโจมตีคุณหรือ ally ที่อยู่ในระยะ Very Close'],
 ['Halfling','Luckbringer','เมื่อเริ่มแต่ละ session ตัวละครทุกคนใน party ของคุณจะได้รับ Hope 1 แต้ม','Internal Compass','เมื่อคุณทอย 1 บน Hope Die คุณสามารถทอยใหม่ได้'],
 ['Human','High Stamina','ได้รับ Stress slot เพิ่มอีก 1 ช่องในตอนสร้างตัวละคร','Adaptability','เมื่อคุณทอยล้มเหลวจากการใช้หนึ่งใน Experience ของคุณ คุณสามารถ Mark Stress 1 เพื่อทอยใหม่ได้'],
-['Infernis','Fearless','คุณได้เปรียบ (advantage) ในการทอยเพื่อข่มขู่สิ่งมีชีวิตที่เป็นศัตรู','Dread Visage','คุณได้ Advantage ในการทอยเพื่อข่มขู่สิ่งมีชีวิตที่เป็นศัตรู'],
+['Infernis','Fearless','เมื่อคุณทอยด้วย Fear คุณสามารถทำเครื่องหมาย Stress 2 ช่อง เพื่อเปลี่ยนเป็นการทอยด้วย Hope แทน','Dread Visage','คุณได้ Advantage ในการทอยเพื่อข่มขู่สิ่งมีชีวิตที่เป็นศัตรู'],
 ['Katari','Feline Instincts','เมื่อคุณทำ Agility Roll คุณสามารถ spend 2 Hope เพื่อทอย Hope Die ใหม่อีกครั้ง','Retracting Claws','ทดสอบด้วย Agility Roll เพื่อข่วนเป้าหมายที่อยู่ในระยะ Melee หากสำเร็จ เป้าหมายจะกลายเป็น Vulnerable ชั่วคราว'],
 ['Merfolk (Homebrew)','Amphibious','คุณสามารถหายใจและเคลื่อนไหวใต้น้ำได้ตามปกติ','Song of the Sea','หลังจากจบช่วง Downtime คุณสามารถร้องเพลง กล่าวสุนทรพจน์ หรือแบ่งปันถ้อยคำแห่งกำลังใจ หากทำเช่นนั้นคุณและพันธมิตรสามารถรับรู้เสียงนั้นได้ ทุกคนจะได้รับ Hope คนละ 1 แต้ม'],
 ['Orc','Sturdy','เมื่อคุณมี Hit Point เหลือ 1 แต้ม การโจมตีใส่คุณจะมี disadvantage','Tusks','เมื่อคุณโจมตีเป้าหมายในระยะ Melee สำเร็จ คุณสามารถ spend a Hope เพื่อแทงเป้าหมายด้วยงาของคุณ ทำให้เกิดความเสียหายเพิ่มอีก 1d6'],
@@ -1652,9 +1652,13 @@ const avExpCompact=a=>a.exp.length?`<div class='avf' style='margin:4px 0'><b>Exp
 function avCard(a){
  const id=a.id,mn=a.type=='Minion',hd=a.type=='Horde',tot=avAtkTot(a);
  const opt=(arr,sel)=>arr.map(x=>`<option${x==sel?' selected':''}>${X(x)}</option>`).join('');
- const head=`<div class='row' style='margin:0'><input class='avn' style='flex:1;width:auto' value="${X(a.name)}" placeholder='ADVERSARY NAME' oninput="avS('${id}','name',this.value)"><button class='s o' onclick="avCl('${id}')">${a.cl?'\u25b8':'\u25be'}</button></div>`;
+ const btns=`<button class='s o' title='ลบ' onclick="avDel('${id}')">\ud83d\uddd1</button><button class='s o' onclick="avCl('${id}')">${a.cl?'\u25b8':'\u25be'}</button>`;
+ const head=a.cl?`<div class='row' style='margin:0'><div style='flex:1;font-size:26px;font-weight:800;text-transform:uppercase;line-height:1.1;word-break:break-word'>${X(a.name||'ADVERSARY NAME')}</div>${btns}</div>`
+  :`<div class='row' style='margin:0'><input class='avn' style='flex:1;width:auto' value="${X(a.name)}" placeholder='ADVERSARY NAME' oninput="avS('${id}','name',this.value)">${btns}</div>`;
  const sub=`<div class='avi'>Tier <select style='width:auto' onchange="avS('${id}','tier',this.value,1)">${[1,2,3,4].map(n=>`<option${n==a.tier?' selected':''}>${n}</option>`).join('')}</select> <select style='width:auto' onchange="avType('${id}',this.value)">${opt(AV_TYPES,a.type)}</select></div>`;
- if(a.cl)return `<div class='card'>${head}${sub}${avExpCompact(a)}${avInsts(a)}</div>`;
+ if(a.cl){const cell=(l,v,f)=>`<div style='padding:4px 10px;${f?'':'border-left:2px solid var(--fg);'}white-space:nowrap'><b>${l}:</b> ${v}</div>`;
+  const bar=`<div style='display:flex;flex-wrap:wrap;border-top:2px solid var(--fg);border-bottom:2px solid var(--fg);margin:6px 0;font-size:15px'>${cell('Difficulty',X(a.diff),1)}${cell('Thresholds',X(a.tmaj)+' / '+X(a.tsev))}${cell('HP',X(a.hp))}${cell('Stress',X(a.st))}</div>`;
+  return `<div class='card'>${head}<div style='font-size:18px;font-weight:700;margin-top:4px'>Tier ${X(a.tier)} ${X(a.type)}</div>${bar}${avExpCompact(a)}${avInsts(a)}</div>`}
  const nI=(f,v)=>`<input type='number' class='avnum' value="${X(v)}" onchange="avS('${id}','${f}',this.value,1)">`;
  const row1=`<div class='avf'><span><b>Difficulty:</b> ${nI('diff',a.diff)}</span><span class='sm'>|</span><span><b>Thresholds:</b> ${nI('tmaj',a.tmaj)} <b>/</b> ${nI('tsev',a.tsev)}</span><span class='sm'>|</span><span><b>HP:</b> <input type='number' class='avnum' value='${a.hp}' ${mn?'disabled':''} onchange="avS('${id}','hp',this.value,1)"></span><span class='sm'>|</span><span><b>Stress:</b> ${nI('st',a.st)}</span></div>`;
  const sa=mn?`<span class='sm'>Minion: ไม่มี Standard Attack</span>`
@@ -1980,7 +1984,7 @@ ${full?`<div class='ft' style='border-color:#e5484d;margin-top:8px'><b>Stress �
    continue;
   }
   const cur=b.o[i],oth=new Set(act.filter(k=>k!=cur));
-  const opts=[2,3,4].map(t=>`<optgroup label='Tier ${t}'>${BBK.filter(k=>BBO[k].tier==t).map(k=>{const d=k!=cur&&(oth.has(k)||BBO[k].tier>ct);return `<option value='${k}'${cur==k?' selected':''}${d?' disabled':''}>${X(BBO[k].n)}${BBO[k].u?' ('+UL[BBO[k].u]+')':''}${k!=cur&&oth.has(k)?' — เลือกแล้ว':k!=cur&&BBO[k].tier>ct?' 🔒':''}</option>`}).join('')}</optgroup>`).join('');
+  const opts=[1,2,3,4].map(t=>`<optgroup label='Tier ${t}'>${BBK.filter(k=>BBO[k].tier==t).map(k=>{const d=k!=cur&&(oth.has(k)||BBO[k].tier>ct);return `<option value='${k}'${cur==k?' selected':''}${d?' disabled':''}>${X(BBO[k].n)}${BBO[k].u?' ('+UL[BBO[k].u]+')':''}${k!=cur&&oth.has(k)?' — เลือกแล้ว':k!=cur&&BBO[k].tier>ct?' 🔒':''}</option>`}).join('')}</optgroup>`).join('');
   h+=`<div class='ft'><b>ช่อง ${n}</b><select style='margin-top:4px;width:100%' onchange='bbPick(${i},this.value)'><option value=''>— เลือกความสามารถ —</option>${opts}</select>${cur&&BBO[cur]?bbBody(cur):''}</div>`;
  }
  h+=`<div style='position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-top:8px'><div id='bbres' class='sm' style='display:${bbLast?'block':'none'};margin-bottom:6px'>${bbLast}</div><div class='row'><button class='o' onclick='bbScene()'>🔄 จบฉาก (รีเซ็ต 1 ครั้ง/ฉาก)</button><button onclick='bbClose()'>ปิด</button></div></div>`;
