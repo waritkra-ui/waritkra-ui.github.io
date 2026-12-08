@@ -1893,4 +1893,107 @@ $('nt').value=S.note||'';$('ntc').textContent=($('nt').value.length)+' ตัว
 modes();tabs();
 if(pk.style.display!=='none')pkUI();
 })();
-</script></body></html>
+</script>
+<script>
+/* ===== Beastbound (Homebrew) Companion sheet — Ranger (Edge) ===== */
+(function(){
+const UL={'Scene':'ฉาก','Rest':'พัก','Long Rest':'พักยาว','Session':'เซสชัน'};
+const BBC={
+ pp:{n:'Pouncing Predator',th:'นักล่าจู่โจมฉับพลัน',ex:'เสือชีตาห์ สิงโต เสือดำ ไฮยีนา หมาป่า หมี และอื่น ๆ',o:'pa'},
+ ng:{n:'Nimble Grazer',th:'สัตว์กินพืชว่องไว',ex:'กวาง ละมั่ง แพะ และอื่น ๆ',o:'bs'},
+ wb:{n:'Winged Beast',th:'สัตว์มีปีก',ex:'เหยี่ยว นกฮูก อีกา และอื่น ๆ',o:'sw'},
+ ss:{n:'Striking Serpent',th:'อสรพิษจู่โจม',ex:'งูเห่า งูหางกระดิ่ง กบ และอื่น ๆ',o:'vs'},
+ ar:{n:'Arachnid',th:'แมงมุมและเครือญาติ',ex:'ทารันทูลา แมงมุมหมาป่า และอื่น ๆ',o:'sn'},
+ as:{n:'Armored Sentry',th:'สัตว์เฝ้าระวังเกราะหนา',ex:'อาร์มาดิลโล ตัวนิ่ม เต่า และอื่น ๆ',o:'eh'}
+};
+const BBO={
+ pa:{n:'Pack Assault',th:'นักล่าจู่โจมฉับพลัน',tier:1,d:'เมื่อคุณทำความเสียหายใส่เป้าหมายที่อยู่ในระยะ **Melee** ของ Companion คุณสามารถที่จะจ่าย 1 Hope เพื่อทำให้เป้าหมายต้องทำเครื่องหมาย **Stress เพิ่ม 1 ช่อง**'},
+ bs:{n:'Bounding Stride',th:'สัตว์กินพืชว่องไว',tier:1,d:'เมื่อสั่ง Companion ให้กระโดด ลอบเร้น หรือวิ่งเร็ว คุณได้รับ **Advantage** ในการทอยคำสั่งนั้น'},
+ sw:{n:'Spread Wings',th:'สัตว์มีปีก',tier:1,d:'Companion บินได้'},
+ vs:{n:'Venom Spit',th:'อสรพิษจู่โจม',tier:1,d:'คุณและพันธมิตรได้รับ **+1** ต่อทุก Roll (Attack, Spellcast และ Reaction) ที่มุ่งใส่เป้าหมายซึ่งอยู่ในระยะ **Melee** ของ Companion'},
+ sn:{n:'Snaring Web',th:'แมงมุม',tier:1,u:'Scene',d:'**หนึ่งครั้งต่อฉาก** เมื่อคุณโจมตีสำเร็จใส่ศัตรู Companion ปล่อยใยใส่มัน ครั้งถัดไปที่ศัตรูตัวนั้นเคลื่อนที่ มันเคลื่อนที่ได้ไกลสุดเพียงระยะ **Very Close**'},
+ eh:{n:'Enduring Hide',th:'สัตว์เฝ้าระวังเกราะหนา',tier:1,u:'Rest',d:'**หนึ่งครั้งต่อการพัก** เมื่อคุณหรือพันธมิตรภายในระยะ **Very Close** ของ Companion ถูกโจมตีสำเร็จ Companion กระโดดเข้ารับการโจมตีนั้นแทนโดยอัตโนมัติ คุณทำเครื่องหมาย **Stress 1 ช่อง** ตามกฎความเสียหายของ Companion'},
+ we:{n:'Warm Embrace',tier:2,u:'Rest',d:'**หนึ่งครั้งต่อการพัก** Companion ซุกตัวกับคุณอย่างสงบสองสามนาที ทอย **d4** แล้วล้าง **Stress** เท่าผลที่ได้'},
+ am:{n:'Amphibious',tier:2,d:'Companion ว่ายน้ำและหายใจใต้น้ำได้'},
+ br:{n:'Bull Rush',tier:2,d:'เมื่อคุณหรือพันธมิตรโจมตีสำเร็จใส่เป้าหมายที่อยู่ในระยะ **Melee** ของ Companion คุณสามารถจ่าย **Hope 1 แต้ม** ให้ Companion พุ่งชนผลักเป้าหมายออกห่างจาก Companion หนึ่งระยะ ในทิศทางที่คุณเลือก การผลักนี้ไม่ทำความเสียหาย'},
+ sy:{n:'Syrinx',tier:2,d:'Companion เลียนแบบเสียงพูดหรือประโยคสั้น ๆ ได้ และเมื่อสั่งให้ **หลอกล่อ แสดง หรือยั่วยุ** คุณได้รับ **Advantage** ในการทอยคำสั่งนั้น'},
+ bp:{n:'Bristling Spines',tier:2,d:'เมื่อ Companion ได้รับความเสียหายจากศัตรูที่อยู่ในระยะ **Melee** ของมัน ศัตรูตัวนั้นต้องทำเครื่องหมาย **Stress 1 ช่อง**'},
+ lf:{n:'Lucky Foot',tier:3,u:'Session',d:'**หนึ่งครั้งต่อเซสชัน** เมื่อคุณทำ **Action Roll** แล้วได้ผลเป็น **Failure with Fear** คุณทอย **Duality Dice** ใหม่ได้ ผลการทอยเดิมไม่นับ'},
+ bb:{n:'Beast of Burden',tier:3,d:'Companion เป็นพาหนะได้ (ผู้ขี่หนึ่งคน ตามขนาดและน้ำหนักที่ GM เห็นสมควร) และเมื่อสั่งให้ **แบก ดึง หรือลาก** คุณได้ **Advantage** ในการทอยคำสั่งนั้น'},
+ sh:{n:'Shared Senses',tier:3,d:'ทำเครื่องหมาย **Stress 1 ช่อง** เพื่อได้ยิน มองเห็น และรู้สึกผ่านประสาทสัมผัสของ Companion ควบคู่กับของตัวเอง จนจบฉากหรือจนกว่าคุณจะยกเลิก'},
+ bl:{n:'Bioluminescence',tier:3,d:'ร่างกายของ Companion เรืองแสงหรือสร้างวัตถุเรืองแสงได้'},
+ mi:{n:'Mimic Instinct',tier:3,d:'เมื่อคุณหรือพันธมิตรภายในระยะ **Close** ของ Companion ใช้ **Experience** ในการทอย คุณจ่าย **Hope 1 แต้ม** ให้ Companion เลียนแบบ Experience นั้น การทอยครั้งนั้นได้ **+2** เพิ่มเติม (ครั้งเดียวต่อการทอย)'},
+ jd:{n:'Joyful Dance',tier:3,u:'Session',d:'**หนึ่งครั้งต่อเซสชัน** เมื่อคุณหรือพันธมิตรทำ **Recall Domain Card** คนนั้นจ่าย **Hope** เท่ากับค่า Recall Cost แทน **Stress** ได้'},
+ cs:{n:'Coordinated Strike',tier:4,d:'เมื่อคุณโจมตีสำเร็จใส่เป้าหมายที่ Companion อยู่ภายในระยะ **Close** คุณสามารถทำเครื่องหมาย **Stress 1 ช่อง** ให้ Companion ร่วมโจมตีไปกับคุณ คุณได้รับ **+1 Proficiency** ในการทอยความเสียหายครั้งนั้น'},
+ sp:{n:'Spirit of the Wild',tier:4,d:'ทุกครั้งที่คุณโจมตี คุณเลือกได้ว่าความเสียหายเป็น **กายภาพ** หรือ **เวทมนตร์**'},
+ tr:{n:'Triumphant Roar',tier:4,u:'Long Rest',d:'**หนึ่งครั้งต่อการพักยาว** เมื่อคุณหรือพันธมิตรกำจัดศัตรูได้ Companion คำรามเสริมชัย ทุกคนภายในระยะ **Far** ที่เป็นพันธมิตรของคุณ ล้าง **Stress 1 ช่อง** และได้รับ **Hope 1 แต้ม**'},
+ bt:{n:'Beast Tongue',tier:4,d:'ทอย **Agility Roll (12)** เพื่อให้ Companion สื่อสารกับสัตว์ตัวอื่นได้อย่างเป็นมิตร และบอกคุณว่าสัตว์เหล่านั้นสื่อสารอะไรกลับมา'},
+ nb:{n:"Nature's Boon",tier:4,u:'Rest',d:'**หนึ่งครั้งต่อการพัก** Companion มอบพรแห่งธรรมชาติให้คุณหรือพันธมิตรหนึ่งคน ผู้ได้รับพรบินได้และหายใจใต้น้ำได้จนกว่าฉากจะจบ'}
+};
+const BBK=Object.keys(BBO);
+let bbLast='';
+
+function bbS(){const b=S.hbc=S.hbc||{};b.nm=b.nm||'';b.cat=b.cat||'';if(!Array.isArray(b.o))b.o=[];while(b.o.length<10)b.o.push('');return b}
+const bbLv=()=>Math.max(1,Math.min(10,+S.lv||1));
+const bbTier=()=>{const l=bbLv();return l>=8?4:l>=5?3:l>=2?2:1};
+const bbEv=()=>10+(+eff('agi')||0);
+const bbId=k=>'hbc_'+k;
+const bbUsed=k=>{const a=S.ft&&S.ft[bbId(k)];return !!(a&&a[0])};
+function bbActive(){const b=bbS(),lv=bbLv(),c=BBC[b.cat],a=[];if(c)a.push(c.o);for(let i=1;i<lv;i++)if(b.o[i]&&BBO[b.o[i]])a.push(b.o[i]);return a}
+
+function bbUse(k,v){S.ft=S.ft||{};S.ftu=S.ftu||{};const id=bbId(k);S.ftu[id]=BBO[k].u;const a=S.ft[id]=S.ft[id]||[false];a[0]=v===undefined?!a[0]:!!v;save();bbR()}
+function bbEcho(){const f=$('log')&&$('log').firstElementChild;if(!f)return;const c=f.cloneNode(true);c.querySelectorAll('button').forEach(x=>x.remove());bbLast=c.innerHTML;const e=$('bbres');if(e){e.innerHTML=bbLast;e.style.display='block'}}
+const bbNm=()=>X(bbS().nm||'Companion');
+async function bbWarm(){if(bbUsed('we'))return;bbUse('we',true);const R=await rollRows([['Warm',4,1]]);log(`${bbNm()} · Warm Embrace: d4 = <b>${R.Warm}</b> — ล้าง Stress ${R.Warm} ช่อง`);bbEcho()}
+async function bbTongue(){await duo('agi',(bbS().nm||'Companion')+' · Beast Tongue (Agility Roll)',0,undefined,12);bbEcho()}
+async function bbCmd(){await duo('agi',(bbS().nm||'Companion')+' · คำสั่ง (Agility Roll)');bbEcho()}
+async function bbBond(){const k=sct(),n=Math.max(1,k?(+eff(k)||0):0),R=await rollRows([['Bond',6,n]]),a=R.Bond_a||[R.Bond],ok=a.some(v=>v==6);log(`Bonded: ${n}d6 [${a.join(', ')}] — ${ok?'<b>มีลูกออก 6</b> ล้าง Hit Point ช่องสุดท้าย และกลับเข้าสู่ฉาก (นับเป็นการใช้ความสามารถ)':'ไม่มีลูกออก 6 ทำ Death Move ตามปกติ (ไม่นับเป็นการใช้ความสามารถ)'}`)}
+function bbScene(){S.ft=S.ft||{};BBK.forEach(k=>{if(BBO[k].u=='Scene'){S.ftu=S.ftu||{};S.ftu[bbId(k)]='Scene';S.ft[bbId(k)]=[false]}});save();bbR()}
+function bbPick(i,v){bbS().o[i]=v;save();bbR()}
+function bbCat(v){bbS().cat=v;save();bbR()}
+function bbClose(){const o=$('bbm');if(o)o.remove()}
+
+function bbBody(k){
+ const o=BBO[k],us=bbUsed(k);let x=`<div class='sm'>Tier ${o.tier}${o.u?' · 1 ครั้ง/'+UL[o.u]:''}</div><div class='fx'>${fmt(o.d)}</div>`;
+ if(k=='we')x+=`<button style='margin-top:6px' ${us?'disabled':''} onclick='bbWarm()'>🎲 ทอย 1d4 (ล้าง Stress)</button> `;
+ if(k=='bt')x+=`<button style='margin-top:6px' onclick='bbTongue()'>🎲 ทอย Agility Roll (DC 12)</button> `;
+ if(o.u)x+=`<button class='${us?'o':''}' style='margin-top:6px' onclick='bbUse("${k}")'>${us?'✓ ใช้แล้ว — คืนเมื่อ'+UL[o.u]+'ถัดไป (กดเพื่อยกเลิก)':'ใช้ความสามารถ · 1 ครั้ง/'+UL[o.u]}</button>`;
+ return x;
+}
+function bbOpen(){let o=$('bbm');if(!o){o=document.createElement('div');o.id='bbm';o.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:46;overflow:auto;padding:10px;box-sizing:border-box';document.body.appendChild(o)}bbR()}
+function bbR(){
+ const o=$('bbm');if(!o)return;
+ const b=bbS(),lv=bbLv(),ct=bbTier(),cat=BBC[b.cat],agi=+eff('agi')||0,act=bbActive(),full=S.c&&S.c.st&&S.c.st[1]>0&&S.c.st[0]>=S.c.st[1];
+ let h=`<div class='row'><input id='bbn' maxlength='30' placeholder='ชื่อ Companion' value='${X(b.nm)}' style='flex:1;width:auto;min-width:0' oninput='bbS().nm=this.value;save()'><b style='margin-left:8px'>Evasion</b><span class='big'>${bbEv()}</span></div>
+<div class='sm' style='text-align:right'>10 + Agility (${agi>=0?'+':''}${agi})</div>
+<select style='margin-top:6px;width:100%' onchange='bbCat(this.value)'><option value=''>— เลือกกลุ่มสัตว์ —</option>${Object.keys(BBC).map(k=>`<option value='${k}'${b.cat==k?' selected':''}>${BBC[k].n} (${BBC[k].th})</option>`).join('')}</select>
+${cat?`<div class='sm' style='margin-top:4px'>เช่น ${X(cat.ex)}</div>`:''}
+${full?`<div class='ft' style='border-color:#e5484d;margin-top:8px'><b>Stress ของคุณเต็ม</b><div class='sm'>Companion ออกจากการต่อสู้และใช้ความสามารถไม่ได้ จนกว่าคุณจะล้าง Stress อย่างน้อย 1 ช่อง</div></div>`:''}
+<button style='margin-top:8px' ${full?'disabled':''} onclick='bbCmd()'>🎲 สั่ง Companion (Agility Roll)</button>
+<h2 style='margin-top:12px'>Companion Level-Up Options <span style='text-transform:none;opacity:.8'>${act.length} / ${lv}</span></h2>`;
+ for(let i=0;i<10;i++){
+  const n=i+1;
+  if(i>=lv){h+=`<div class='ft' style='opacity:.45'><b>ช่อง ${n}</b> <span class='sm'>🔒 ปลดล็อกที่เลเวล ${n}</span><select disabled style='margin-top:4px;width:100%'><option>— ล็อก —</option></select></div>`;continue}
+  if(i==0){
+   h+=cat?`<div class='ft'><b>ช่อง 1 · ${X(BBO[cat.o].n)}</b> <span class='sm'>🔒 ล็อกตามกลุ่ม ${X(cat.n)}</span>${bbBody(cat.o)}</div>`
+         :`<div class='ft' style='opacity:.6'><b>ช่อง 1</b> <span class='sm'>🔒 เลือกกลุ่มสัตว์ก่อน แล้วความสามารถประจำกลุ่มจะถูกล็อกไว้ที่นี่</span></div>`;
+   continue;
+  }
+  const cur=b.o[i],oth=new Set(act.filter(k=>k!=cur));
+  const opts=[2,3,4].map(t=>`<optgroup label='Tier ${t}'>${BBK.filter(k=>BBO[k].tier==t).map(k=>{const d=k!=cur&&(oth.has(k)||BBO[k].tier>ct);return `<option value='${k}'${cur==k?' selected':''}${d?' disabled':''}>${X(BBO[k].n)}${BBO[k].u?' ('+UL[BBO[k].u]+')':''}${k!=cur&&oth.has(k)?' — เลือกแล้ว':k!=cur&&BBO[k].tier>ct?' 🔒':''}</option>`}).join('')}</optgroup>`).join('');
+  h+=`<div class='ft'><b>ช่อง ${n}</b><select style='margin-top:4px;width:100%' onchange='bbPick(${i},this.value)'><option value=''>— เลือกความสามารถ —</option>${opts}</select>${cur&&BBO[cur]?bbBody(cur):''}</div>`;
+ }
+ h+=`<div style='position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-top:8px'><div id='bbres' class='sm' style='display:${bbLast?'block':'none'};margin-bottom:6px'>${bbLast}</div><div class='row'><button class='o' onclick='bbScene()'>🔄 จบฉาก (รีเซ็ต 1 ครั้ง/ฉาก)</button><button onclick='bbClose()'>ปิด</button></div></div>`;
+ const sc=o.scrollTop;o.innerHTML=h;o.scrollTop=sc;
+}
+
+Object.assign(window,{bbS,bbOpen,bbR,bbClose,bbCat,bbPick,bbUse,bbWarm,bbTongue,bbCmd,bbBond,bbScene});
+
+{const fh0=fh;fh=function(f,lock){const h=fh0(f,lock);if(!f||lock)return h;let x='';
+ if(f.bbc){const b=bbS(),c=BBC[b.cat];x+=`<div class='sm' style='margin-top:6px'>${X(b.nm||'Companion')} · ${c?X(c.n):'ยังไม่เลือกกลุ่มสัตว์'} · Evasion ${bbEv()} · Options ${bbActive().length}/${bbLv()}</div><button style='margin-top:6px' onclick='bbOpen()'>เปิดแผ่น Companion</button>`}
+ if(f.bnd)x+=`<button style='margin-top:6px' onclick='bbBond()'>🎲 ทอย Bonded (d6 × Spellcast)</button>`;
+ return x?h.slice(0,-6)+x+'</div>':h}}
+{const r0=rst;rst=function(l){r0(l);S.ft=S.ft||{};S.ftu=S.ftu||{};Object.keys(S.ft).forEach(id=>{if(S.ftu[id]=='Scene')S.ft[id]=S.ft[id].map(()=>false)});save();if($('bbm'))bbR()}}
+})();
+</script>
+</body></html>
