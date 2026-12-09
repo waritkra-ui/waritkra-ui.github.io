@@ -1640,7 +1640,7 @@ ADV.forEach(avFix);
 const avF=id=>ADV.find(a=>a.id==id);
 const avAtkTot=a=>num(a.atk)+a.exp.reduce((s,e)=>s+(e.on?num(e.v):0),0);
 const avHalf=a=>Math.ceil(a.hp/2);
-const avLabel=(a,n)=>(a.inst.length>1||n.k>1)?`${a.name||'Adversary'} ${n.k}`:(a.name||'Adversary');
+const avLabel=(a,n)=>(!n.g&&(a.inst.length>1||n.k>1))?`${a.name||'Adversary'} ${n.k}`:(a.name||'Adversary');
 const avLow=(a,n)=>a.type=='Horde'&&a.hp-n.hm<=avHalf(a)&&String(a.h2||'').trim()!=='';
 const avDmgF=(a,n)=>avLow(a,n)?a.h2:a.sa.d;
 
@@ -1650,7 +1650,8 @@ function avInsts(a,cl){
  return a.inst.map((n,ik)=>{
   const low=avLow(a,n);
   if(cl){const multi=a.inst.length>1,lb=multi?`${X(a.name||'Adversary')} (${n.k})`:X(a.name||'Adversary');
-   return `<div class='avf' style='margin:8px 0;flex-wrap:wrap;gap:6px 12px;align-items:center'><b>${lb}</b><span class='avp'><span class='sm'>HP</span> ${pips(ik,'h',a.hp,n.hm)}</span>${a.st?`<span class='avp'><span class='sm'>Stress</span> ${pips(ik,'s',a.st,n.sm)}</span>`:''}${low?`<span class='sm'>\u26a0 Horde ครึ่ง HP</span>`:''}${multi?`<button onclick="avAtk('${id}',${ik})">ATK ${sgn(tot)} \ud83c\udfb2</button>${mn?'':`<button onclick="avDmg('${id}',${ik})">Dmg ${X(avDmgF(a,n))} \ud83c\udfb2</button>`}<button class='s o' onclick="avInstDel('${id}',${ik})">\u00d7</button>`:''}</div>`}
+   const stp=(k,l,tot,m)=>`<span style='display:inline-flex;align-items:center;gap:4px'><span class='sm'>${l}</span><button class='s o' style='padding:0 9px' onclick="avNum('${id}',${ik},'${k}',-1)">\u2212</button><b style='min-width:46px;text-align:center'>${m} / ${tot}</b><button class='s o' style='padding:0 9px' onclick="avNum('${id}',${ik},'${k}',1)">+</button></span>`;
+   return `<div class='avf' style='margin:8px 0;flex-wrap:wrap;gap:6px 14px;align-items:center'><b>${lb}</b>${stp('h','HP',a.hp,n.hm)}${a.st?stp('s','Stress',a.st,n.sm):''}${low?`<span class='sm'>\u26a0 Horde ครึ่ง HP</span>`:''}${multi?`<button class='s o' onclick="avInstDel('${id}',${ik})">\u00d7</button>`:''}</div>`}
   return `<div class='avbox' style='margin:6px 0'><div class='avf'><b style='flex:1'>${X(avLabel(a,n))}</b>${low?`<span class='sm'>\u26a0 Horde ครึ่ง HP</span>`:''}${a.inst.length>1?`<button class='s o' onclick="avInstDel('${id}',${ik})">\u00d7</button>`:''}</div>
 <div class='avf' style='margin-top:6px;align-items:flex-start'><b style='min-width:48px'>HP</b><span class='avp'>${pips(ik,'h',a.hp,n.hm)}</span></div>${a.st?`<div class='avf' style='margin-top:6px;align-items:flex-start'><b style='min-width:48px'>Stress</b><span class='avp'>${pips(ik,'s',a.st,n.sm)}</span></div>`:''}
 <div class='avf' style='margin-top:8px'><button onclick="avAtk('${id}',${ik})">ATK ${sgn(tot)} \ud83c\udfb2</button>${mn?'':`<button onclick="avDmg('${id}',${ik})">Dmg ${X(avDmgF(a,n))} \ud83c\udfb2</button>`}</div></div>`;
@@ -1665,7 +1666,7 @@ function avCard(a){
  const head=a.cl?`<div class='row' style='margin:0'><div style='flex:1;font-size:26px;font-weight:800;text-transform:uppercase;line-height:1.1;word-break:break-word'>${X(a.name||'ADVERSARY NAME')}</div>${btns}</div>`
   :`<div class='row' style='margin:0'><input class='avn' style='flex:1;width:auto' value="${X(a.name)}" placeholder='ADVERSARY NAME' oninput="avS('${id}','name',this.value)">${btns}</div>`;
  const sub=`<div class='avi'>Tier <select style='width:auto' onchange="avS('${id}','tier',this.value,1)">${[1,2,3,4].map(n=>`<option${n==a.tier?' selected':''}>${n}</option>`).join('')}</select> <select style='width:auto' onchange="avType('${id}',this.value)">${opt(AV_TYPES,a.type)}</select></div>`;
- if(a.cl){const ab=a.inst.length==1?`<button onclick="avAtk('${id}',0)">ATK ${sgn(tot)} \ud83c\udfb2</button>${mn?'':`<button onclick="avDmg('${id}',0)">Dmg ${X(avDmgF(a,a.inst[0]))} \ud83c\udfb2</button>`}`:'';
+ if(a.cl){const gi=a.inst.length==1?0:-1,ab=`<button onclick="avAtk('${id}',${gi})">ATK ${sgn(tot)} \ud83c\udfb2</button>${mn?'':`<button onclick="avDmg('${id}',${gi})">Dmg ${X(gi<0?a.sa.d:avDmgF(a,a.inst[0]))} \ud83c\udfb2</button>`}`;
   const cell=(l,v,f)=>`<div style='padding:4px 10px;${f?'':'border-left:2px solid var(--fg);'}white-space:nowrap'><b>${l}:</b> ${v}</div>`;
   const bar=`<div style='display:flex;flex-wrap:wrap;border-top:2px solid var(--fg);border-bottom:2px solid var(--fg);margin:6px 0;font-size:15px'>${cell('Difficulty',X(a.diff),1)}${cell('Thresholds',X(a.tmaj)+' / '+X(a.tsev))}${cell('HP',X(a.hp))}${cell('Stress',X(a.st))}</div>`;
   return `<div class='card'>${head}<div style='display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px'><span style='font-size:18px;font-weight:700;flex:1;min-width:120px'>Tier ${X(a.tier)} ${X(a.type)}</span>${ab}</div>${bar}${avExpCompact(a)}${avInsts(a,1)}</div>`}
@@ -1694,6 +1695,7 @@ function avS(id,f,v,re){const a=avF(id);if(!a)return;a[f]=NUMF.includes(f)?num(v
 function avSa(id,f,v,re){const a=avF(id);if(!a)return;a.sa[f]=v;avSave();if(re)avRender()}
 function avType(id,t){const a=avF(id);if(!a)return;a.type=t;avFix(a);avSave();avRender()}
 function avPip(id,ik,k,i){const a=avF(id);if(!a||!a.inst[ik])return;const n=a.inst[ik],f=k=='h'?'hm':'sm';n[f]=n[f]==i+1?i:i+1;avSave();avRender()}
+function avNum(id,ik,k,d){const a=avF(id);if(!a||!a.inst[ik])return;const n=a.inst[ik],f=k=='h'?'hm':'sm',mx=k=='h'?a.hp:a.st;n[f]=Math.max(0,Math.min(mx,n[f]+d));avSave();avRender()}
 function avInstAdd(id){const a=avF(id);if(!a||a.inst.length>=30)return;a.nx++;a.inst.push({k:a.nx,hm:0,sm:0});avSave();avRender()}
 function avInstDel(id,ik){const a=avF(id);if(!a||a.inst.length<2||!a.inst[ik])return;a.inst.splice(ik,1);avSave();avRender()}
 function avCl(id){const a=avF(id);if(!a)return;a.cl=!a.cl;avSave();avRender()}
@@ -1734,7 +1736,7 @@ function avLog(who,html,kind,local){
 let avBusy=false;
 const avTarget=()=>AVS.hide?'self':'everyone';
 async function avAtk(id,ik){
- const a=avF(id);if(!a||avBusy)return;const n=a.inst[ik||0];if(!n)return;avBusy=true;
+ const a=avF(id);if(!a||avBusy)return;const n=ik<0?{k:1,hm:0,sm:0,g:1}:a.inst[ik||0];if(!n)return;avBusy=true;
  try{
   const m=AVS.mode,R=await gmRows(m=='n'?[['AtkA',20,1]]:[['AtkA',20,1],['AtkB',20,1]],avTarget());
   const d1=R.AtkA,d2=m=='n'?null:R.AtkB;
@@ -1748,7 +1750,7 @@ async function avAtk(id,ik){
  }finally{avBusy=false}
 }
 async function avDmg(id,ik){
- const a=avF(id);if(!a||a.type=='Minion'||avBusy)return;const n=a.inst[ik||0];if(!n)return;avBusy=true;
+ const a=avF(id);if(!a||a.type=='Minion'||avBusy)return;const n=ik<0?{k:1,hm:0,sm:0,g:1}:a.inst[ik||0];if(!n)return;avBusy=true;
  try{
   const f=avDmgF(a,n),o=await rollExpr(f,avTarget(),'Dmg');
   if(!o){avLog(avLabel(a,n),`ดาเมจ: สูตรไม่ถูกต้อง "${X(f)}"`,'info',true);return}
@@ -1897,7 +1899,7 @@ Object.assign(window,{
  cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
  gmOpen,gmClose,gmTab,rpToggle,rpGo,rpAdd,rpDel,
  avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
- avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,dhHtml,rsOpen,rsPick,rsRoll,rsOk,itOpen,itSet,itTip,itTipH,
+ avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,avNum,dhHtml,rsOpen,rsPick,rsRoll,rsOk,itOpen,itSet,itTip,itTipH,
  icMk,icRe,hasAF,IC,ancDmg,ancUnsh,ancUse
 });
 {const f0=window.feats;window.feats=function(){f0.apply(this,arguments);ancUI()}}
