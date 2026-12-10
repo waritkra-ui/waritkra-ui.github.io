@@ -307,7 +307,7 @@ $('sfh').className='';$('sfh').innerHTML=['Foundation features 1','Foundation fe
 $('lan').textContent=S.mx?'Top (\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e17\u0e35\u0e48 1 \u0e02\u0e2d\u0e07\u0e40\u0e1c\u0e48\u0e32)':'Ancestry';$('an2w').style.display=S.mx?'block':'none';
 $('fa').innerHTML=S.mx?Hd('Top \u2014 '+S.an)+F(A.slice(0,1))+Hd('Bottom \u2014 '+S.an2)+F(B.slice(1,2)):F(A);
 $('fc').innerHTML=F(CM[S.co]||[]);cxr();
-{const v=$('dd').value;$('dd').innerHTML=opts(c[2].split(' \u00b7 '));if(v)$('dd').value=v}lur()}
+{const v=$('dd').value;$('dd').innerHTML=opts(mcDoms(c));if(v)$('dd').value=v}lur()}
 function dcr(){const n=S.dc.filter(c=>(c.k||'A')=='A').length;
 $('dcl').innerHTML=DK.map(([k,t])=>`<div class='sm' style='margin-top:8px'><b>${t}</b>${k=='A'?` ${n}/${lim()}`:''}</div>`+(S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k).map(([c,i])=>`<div class='ft'><b>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}</span><div>${X(c.t)}</div><div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`)).join('')}
 function fullDC(){modal('Loadout (ACTIVE) \u0e40\u0e15\u0e47\u0e21\u0e41\u0e25\u0e49\u0e27<br>\u0e21\u0e35\u0e44\u0e14\u0e49\u0e2a\u0e39\u0e07\u0e2a\u0e38\u0e14 5 \u0e43\u0e1a \u0e22\u0e49\u0e32\u0e22\u0e43\u0e1a\u0e2d\u0e37\u0e48\u0e19\u0e44\u0e1b VAULTED \u0e2b\u0e23\u0e37\u0e2d BURNED \u0e01\u0e48\u0e2d\u0e19')}
@@ -351,9 +351,9 @@ if(v&&wt(o)==2){modal(`ตัวเลือกนี้นับเป็น <b
 function lur(){let tu=0,te=0,h='';
 LT2.forEach(([s,e,t,r,tx],ti)=>{const earn=2*Math.max(0,Math.min(S.lv,e)-s+1),lock=S.lv<s;let u=0;
 const rows=OP2.filter(o=>o[3]<=ti).map(([o,x,n])=>{const k=s+'_'+o,a=S.lb[k]=(S.lb[k]||[]).slice(0,n);while(a.length<n)a.push(0);u+=a.filter(Boolean).length*wt(o);
-const bx=a.map((v,j)=>{let d=lock?'disabled':'';if(!v&&((o=='mc'&&chk(s,'sc'))||(o=='sc'&&chk(s,'mc'))))d='disabled';return `<input type='checkbox' style='width:auto' ${v?'checked':''} ${d} onchange='LBc("${k}",${j},this.checked)'>`}).join('');
+const bx=a.map((v,j)=>{let d=lock?'disabled':'';if(!v&&((o=='mc'&&(chk(s,'sc')||(s==5?chk(8,'mc'):s==8?chk(5,'mc'):0)))||(o=='sc'&&chk(s,'mc'))))d='disabled';return `<input type='checkbox' style='width:auto' ${v?'checked':''} ${d} onchange='LBc("${k}",${j},this.checked)'>`}).join('');
 const pk=o=='tr'?a.map((v,j)=>v?trPick(s,j):'').join(''):'';
-return `<div class='row' style='align-items:flex-start'><span style='white-space:nowrap'>${bx}</span><span style='font-size:12px;${wt(o)==2?'font-weight:700':''}'>${x}${o=='dc'?(s==2?' (สูงสุดเลเวล 4)':s==5?' (สูงสุดเลเวล 7)':''):''}${wt(o)==2?' [2 Marks]':''}</span></div>${pk}`}).join('');
+return `<div class='row' style='align-items:flex-start'><span style='white-space:nowrap'>${bx}</span><span style='font-size:12px;${wt(o)==2?'font-weight:700':''}'>${o=='mc'?x.replace('ให้ตัวละครของคุณ','ให้ตัวละครของคุณ (Multiclass)'):x}${o=='dc'?(s==2?' (สูงสุดเลเวล 4)':s==5?' (สูงสุดเลเวล 7)':''):''}${wt(o)==2?' [2 Marks]':''}</span>${o=='mc'&&chk(s,'mc')?`<button class='s' style='margin-left:6px;white-space:nowrap' onclick='mcOpen()'>📖 หน้า Multiclass</button>`:''}</div>${pk}`}).join('');
 tu+=u;te+=earn;
 h+=`<div class='card${S.tcl[s]?' cl':''}' style='margin-top:8px${lock?';opacity:.55':''}'><h2 onclick='TC(${s})'>${t} \u2014 ${r}</h2><div class='ft sm'><i>${tx}</i></div><div class='c'><b>Marks ${u} / ${earn}</b>${u>earn?' \u26a0':''}${lock?' \u00b7 ปลดล็อกที่เลเวล '+s:''}</div>${rows}</div>`});
 $('lul').innerHTML=`<div class='c sm'>รวม Marks ${tu} / ${te} \u00b7 ได้ 2 Marks ต่อเลเวล</div>`+h}
@@ -655,15 +655,19 @@ function feats(){const c=CL[S.cl],F=a=>(a||[]).map(f=>`<div class='ft'><b>${f[0]
 Hd=t=>`<div class='sm' style='margin-top:8px'><b>${t}</b></div>`,Z=`<div class='ft sm'>\u2014 \u0e22\u0e31\u0e07\u0e44\u0e21\u0e48\u0e21\u0e35\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25 \u2014</div>`,A=AN[S.an]||[],B=AN[S.an2]||[],cd=FD[S.cl],sd=cd&&cd.s&&cd.s[S.sc],sp=bn('sc');
 $('sc').innerHTML=opts(c[4],S.sc);if(!c[4].includes(S.sc)){S.sc=c[4][0];$('sc').value=S.sc}
 $('hcf').textContent='Class Features \u2014 '+S.cl;$('hsf').textContent='Subclass Features \u2014 '+S.sc;
-$('fcl').innerHTML=`<div class='sm'>Domains: ${dbs(c[2])}</div>`+Hd('HOPE Features')+F(c[3])+['Class Features 1','Class Features 2','Class Features 3'].map((t,i)=>Hd(t)+(cd?fh(cd.c&&cd.c[i]||null,false):Z)).join('');
+const FS=(k,t,b)=>{const o=(S.fcol||{})[k];return `<div class='sm' style='margin-top:8px;cursor:pointer;user-select:none;padding:4px 0' onclick="FCT('${k}')"><b><span id='fa_${k}'>${o?'\u25b8':'\u25be'}</span> ${t}</b></div><div id='fs_${k}' style='display:${o?'none':'block'}'>${b}</div>`};
+$('fcl').innerHTML=`<div class='sm'>Domains: ${dbs(mcDoms(c).join(' \u00b7 '))}</div>`+FS('hope','HOPE Features',F(c[3]))+FS('cf','Class Features 1 \u00b7 2 \u00b7 3',[0,1,2].map(i=>cd?fh(cd.c&&cd.c[i]||null,false):Z).join(''));
 const SL=[['Foundation features 1','f',0,0],['Foundation features 2','f',1,0],['Specialization features 1','s',0,1],['Specialization features 2','s',1,1],['Mastery features 1','m',0,2],['Mastery features 2','m',1,2]];
-$('sfh').className='';$('sfh').innerHTML=SL.map(([t,k,i,u])=>Hd(t)+(sd?fh((sd[k]||[])[i]||null,sp<u):Z)).join('')+(fth(S)?`<div class='sm' style='margin-top:6px'>\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34: Damage Thresholds +${fth(S)}</div>`:'');
+$('sfh').className='';$('sfh').innerHTML=[['fd','Foundation features','f',0],['sp','Specialization features','s',1],['ms','Mastery features','m',2]].map(([id,t,k,u])=>FS(id,t,[0,1].map(i=>sd?fh((sd[k]||[])[i]||null,sp<u):Z).join(''))).join('')+(fth(S)?`<div class='sm' style='margin-top:6px'>\u0e2d\u0e31\u0e15\u0e42\u0e19\u0e21\u0e31\u0e15\u0e34: Damage Thresholds +${fth(S)}</div>`:'');
 $('lan').textContent=S.mx?'Top (\u0e04\u0e27\u0e32\u0e21\u0e2a\u0e32\u0e21\u0e32\u0e23\u0e16\u0e17\u0e35\u0e48 1 \u0e02\u0e2d\u0e07\u0e40\u0e1c\u0e48\u0e32)':'Ancestry';$('an2w').style.display=S.mx?'block':'none';
 $('fa').innerHTML=S.mx?Hd('Top \u2014 '+S.an)+F(A.slice(0,1))+Hd('Bottom \u2014 '+S.an2)+F(B.slice(1,2)):F(A);
 $('fc').innerHTML=F(CM[S.co]||[]);cxr();
-{const v=$('dd').value;$('dd').innerHTML=opts(c[2].split(' \u00b7 '));if(v)$('dd').value=v}lur()}
+{const v=$('dd').value;$('dd').innerHTML=opts(mcDoms(c));if(v)$('dd').value=v}lur()}
 fetch('features.json').then(r=>r.json()).then(d=>{Object.keys(FD).forEach(k=>delete FD[k]);Object.assign(FD,d);feats();calc()}).catch(()=>{});
 function LB(k,j,v){S.lb[k][j]=v?1:0;if(!v&&k.endsWith('_tr'))delete S.tm[k.split('_')[0]+'_'+j];anMarkH();S.c.hp[1]=Math.min(12,CL[S.cl][1]+bn('hp'));anMarkS();S.c.st[1]=Math.min(12,6+bn('st'));lur();feats();calc()}
+function mcOn(){const b=S.lb||{};return !!((b['5_mc']||[]).some(Boolean)||(b['8_mc']||[]).some(Boolean))}
+function mcDoms(c){const b=c[2].split(" \u00b7 "),m=S.mcx;return m&&m.dom&&mcOn()&&!b.includes(m.dom)?b.concat(m.dom):b}
+function FCT(k){S.fcol=S.fcol||{};S.fcol[k]=!S.fcol[k];const d=$('fs_'+k),a=$('fa_'+k);if(d)d.style.display=S.fcol[k]?'none':'block';if(a)a.textContent=S.fcol[k]?'\u25b8':'\u25be';save()}
 function fsum(s,k){const cd=FD[s.cl];if(!cd)return 0;let v=0;const n=Object.entries(s.lb||{}).filter(([x])=>x.endsWith('_sc')).reduce((a,[,y])=>a+y.filter(Boolean).length,0),add=a=>(a||[]).forEach(f=>{v+=f&&f[k]||0}),d=cd.s&&cd.s[s.sc];add(cd.c);if(d){add(d.f);if(n>=1)add(d.s);if(n>=2)add(d.m)}return v}
 function fth(s){return fsum(s,'th')}
 function stauto(){if(!Object.keys(FD).length)return;const t=fsum(S,'st');S.stA=S.stA||0;if(t!=S.stA){S.c.st[1]=Math.max(1,Math.min(12,S.c.st[1]+t-S.stA));S.c.st[0]=Math.min(S.c.st[0],S.c.st[1]);S.stA=t}}
@@ -1008,7 +1012,7 @@ tabs();dcr();feats();rw();modes();calc();
 var DCD=[],dty='',ALLD=['Arcana','Blade','Blood','Bone','Codex','Dread','Edge','Grace','Midnight','Sage','Splendor','Valor'];
 DCL.Blood=['#8B0000','#fff'];
 fetch('domains.json').then(r=>r.json()).then(a=>{DCD=a;dpr()}).catch(()=>{DCD=null;dpr()});
-function ddr(){const s=$('dd'),v=s.value,c=CL[S.cl],base=c?c[2].split(' \u00b7 '):[],L=S.dall?ALLD:base;
+function ddr(){const s=$('dd'),v=s.value,c=CL[S.cl],base=c?mcDoms(c):[],L=S.dall?ALLD:base;
 if(L.length){s.innerHTML=opts(L);s.value=L.includes(v)?v:L[0]}
 $('ddc').innerHTML=[...s.options].map(o=>o.value).map(v=>{const c=DCL[v]||['rgba(136,136,136,.35)','inherit'];return `<button onclick="ddp('${v}')" style="background:${c[0]};color:${c[1]};border:3px solid ${s.value==v?'var(--fg)':'transparent'};border-radius:10px;padding:5px 14px;font-weight:700">${X(v)}</button>`}).join('');dpr()}
 function dpr(){const el=$('dpk');if(!el)return;
@@ -2010,6 +2014,34 @@ Object.assign(window,{bbS,bbOpen,bbR,bbClose,bbCat,bbPick,bbUse,bbWarm,bbTongue,
  if(f.bnd)x+=`<button style='margin-top:6px' onclick='bbBond()'>🎲 ทอย Bonded (d6 × Spellcast)</button>`;
  return x?h.slice(0,-6)+x+'</div>':h}}
 {const r0=rst;rst=function(l){r0(l);S.ft=S.ft||{};S.ftu=S.ftu||{};Object.keys(S.ft).forEach(id=>{if(S.ftu[id]=='Scene')S.ft[id]=S.ft[id].map(()=>false)});save();if($('bbm'))bbR()}}
+})();
+</script>
+<script>
+/* ===== Multiclass page ===== */
+(function(){
+function mcS(){const m=S.mcx=S.mcx||{};m.cl=m.cl||'';m.dom=m.dom||'';m.sc=m.sc||'';return m}
+function mcOpen(){let o=$('mcm');if(!o){o=document.createElement('div');o.id='mcm';o.style.cssText='position:fixed;inset:0;background:var(--bg);color:var(--fg);z-index:46;overflow:auto;padding:10px;box-sizing:border-box';document.body.appendChild(o)}mcR()}
+function mcClose(){const o=$('mcm');if(o)o.remove()}
+function mcCl(v){const m=mcS();m.cl=v;m.dom='';m.sc=v&&CL[v]?CL[v][4][0]:'';save();mcR();feats();ddr()}
+function mcDm(v){mcS().dom=v;save();mcR();feats();ddr()}
+function mcSc(v){mcS().sc=v;save();mcR()}
+function mcR(){
+ const o=$('mcm');if(!o)return;
+ const m=mcS(),cl=(m.cl&&CL[m.cl]&&m.cl!=S.cl)?m.cl:'',c=cl?CL[cl]:null,cd=cl?FD[cl]:null,sd=cd&&cd.s&&cd.s[m.sc],own=CL[S.cl]?CL[S.cl][2].split(' · '):[];
+ const Z=`<div class='ft sm'>— ยังไม่มีข้อมูล —</div>`;
+ let h=`<h2>Multiclass</h2>
+<div class='row'><select style='flex:1;min-width:0' onchange='mcCl(this.value)'><option value=''>— เลือกคลาส —</option>${Object.keys(CL).filter(k=>k!=S.cl).map(k=>`<option value='${X(k)}'${k==cl?' selected':''}>${X(k)}</option>`).join('')}</select>
+<select style='flex:1;min-width:0' ${c?'':'disabled'} onchange='mcDm(this.value)'><option value=''>— เลือกโดเมน —</option>${c?c[2].split(' · ').map(d=>`<option value='${X(d)}'${d==m.dom?' selected':''}${own.includes(d)?' disabled':''}>${X(d)}${own.includes(d)?' (มีอยู่แล้ว)':''}</option>`).join(''):''}</select></div>
+${m.dom&&c?`<div class='sm' style='margin-top:4px'>เรียนการ์ดจากโดเมน ${dbs(m.dom)} ได้แล้ว</div>`:''}
+<div class='row' style='margin-top:6px'><select style='flex:1;min-width:0' ${c?'':'disabled'} onchange='mcSc(this.value)'>${c?c[4].map(s=>`<option value='${X(s)}'${s==m.sc?' selected':''}>${X(s)}</option>`).join(''):`<option value=''>— เลือก Subclass —</option>`}</select></div>`;
+ if(c){
+  h+=`<h2 style='margin-top:12px'>Class Features — ${X(cl)}</h2>`+[0,1,2].map(i=>cd?fh(cd.c&&cd.c[i]||null,false):Z).join('');
+  h+=`<h2 style='margin-top:12px'>Foundation features — ${X(m.sc)}</h2>`+[0,1].map(i=>sd?fh((sd.f||[])[i]||null,false):Z).join('');
+ }else h+=`<div class='ft sm' style='margin-top:10px'>เลือกคลาสที่จะ Multiclass ก่อน</div>`;
+ h+=`<div style='position:sticky;bottom:0;background:var(--bg);padding:8px 0;margin-top:8px'><button style='width:100%' onclick='mcClose()'>ปิด</button></div>`;
+ const sc=o.scrollTop;o.innerHTML=h;o.scrollTop=sc;
+}
+Object.assign(window,{mcOpen,mcClose,mcCl,mcDm,mcSc});
 })();
 </script>
 </body></html>
