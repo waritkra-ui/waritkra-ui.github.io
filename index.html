@@ -324,7 +324,7 @@ LT.forEach(([s,t,r,tx],ti)=>{if(S.lv<s)return;h+=`<div class='card' style='margi
 $('lul').innerHTML=h}
 document.querySelectorAll('.card>h2:first-child').forEach(h=>h.onclick=e=>{if(e.target==h)h.parentElement.classList.toggle('cl')});
 S.gold=S.gold||{h:0,b:0,c:0};S.it=S.it||[];while(S.it.length<20)S.it.push('');S.itn=Array.isArray(S.itn)?S.itn:[];while(S.itn.length<20)S.itn.push('');
-function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Equipment']];
+function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Item']];
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('');
 [1,2,3,4].forEach(n=>$('p'+n).style.display=P==n?'block':'none')}
 const GD=[['h','Handfuls',10],['b','Bags',10],['c','Chest',1]];
@@ -376,7 +376,7 @@ function bc(l,t,k){if(!ME)return;try{OBR.broadcast.sendMessage(CH,{who:S.name||'
 function setPL(ps){PL=ps.filter(p=>p.metadata&&p.metadata[KEY]).map(p=>({id:p.id,name:p.name,s:p.metadata[KEY]}));if(P==5)party()}
 function startOBR(){OBR.onReady(async()=>{ME=await OBR.player.getId();ISGM=(await OBR.player.getRole())=='GM';$('obs').textContent='Owlbear: '+(ISGM?'GM':'Player');tabs();pub();dpCheck();
 if(ISGM){setPL(await OBR.party.getPlayers());OBR.party.onChange(setPL)}})}
-function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Equipment']];if(ISGM)L.push([5,'Party']);
+function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Item']];if(ISGM)L.push([5,'Party']);
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('');
 [1,2,3,4,5].forEach(n=>$('p'+n).style.display=P==n?'block':'none');if(P==5)party()}
 const wx=(s,k)=>(s.w||[]).reduce((a,x)=>a+(x.on?+x[k]||0:0),0);
@@ -453,7 +453,7 @@ const c=IDX.list.find(x=>x.id==id),n=id==IDX.cur?S.name:chData(id).name;modal(`\
 function pkDel2(id){$('md').remove();const was=id==IDX.cur;IDX.list=IDX.list.filter(x=>x.id!=id);try{localStorage.removeItem('dh3_c_'+id)}catch(e){}
 if(was){IDX.cur=IDX.list[0].id;try{localStorage.setItem('dh3_idx',JSON.stringify(IDX));sessionStorage.removeItem('dh3_skip')}catch(e){}location.reload();return}
 try{localStorage.setItem('dh3_idx',JSON.stringify(IDX))}catch(e){}pkUI()}
-function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Equipment']];if(ISGM)L.push([5,'Party']);
+function tabs(){const L=[[1,'Sheet'],[2,'Features'],[3,'Level Up'],[4,'Item']];if(ISGM)L.push([5,'Party']);
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('')+`<button class='o' onclick='pkUI()' title='Characters' style='flex:0 0 auto'>\ud83d\udc65</button>`;
 [1,2,3,4,5].forEach(n=>$('p'+n).style.display=P==n?'block':'none');if(P==5)party()}
 try{if(sessionStorage.getItem('dh3_skip')){sessionStorage.removeItem('dh3_skip');pk.style.display='none'}else pkUI()}catch(e){pkUI()}
@@ -566,7 +566,7 @@ function two(){const p=S.w.find(w=>w.slot=='Primary');return !!(p&&p.n&&p.on&&p.
 function no2h(){modal('\u0e2d\u0e32\u0e27\u0e38\u0e18\u0e2b\u0e25\u0e31\u0e01\u0e40\u0e1b\u0e47\u0e19 <b>2H</b> (\u0e2a\u0e2d\u0e07\u0e21\u0e37\u0e2d)<br>\u0e08\u0e36\u0e07\u0e2a\u0e27\u0e21\u0e43\u0e2a\u0e48\u0e2d\u0e32\u0e27\u0e38\u0e18\u0e23\u0e2d\u0e07\u0e44\u0e21\u0e48\u0e44\u0e14\u0e49 (\u0e22\u0e01\u0e40\u0e27\u0e49\u0e19\u0e04\u0e25\u0e32\u0e2a Warrior)')}
 function pickW(i,n){const s=S.w[i].slot;if(s=='Secondary'&&n&&two()){no2h();return}S.w[i]=n?Object.assign({slot:s,on:true,n:n},WP[n]):{slot:s,n:''};rw();calc()}
 function W(i,k,v){if(k=='on'&&v&&S.w[i].slot=='Secondary'&&two()){no2h();rw();return}S.w[i][k]=v;calc()}
-function tabs(){const L=[[1,'Sheet'],[2,'Features'],[4,'Equipment'],[3,'Level Up']];if(ISGM)L.push([5,'Party']);
+function tabs(){const L=[[1,'Sheet'],[2,'Features'],[4,'Item'],[3,'Level Up']];if(ISGM)L.push([5,'Party']);
 $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('')+`<button class='o' onclick='pkUI()' title='Characters' style='flex:0 0 auto'>\ud83d\udc65</button>`;
 [1,2,3,4,5].forEach(n=>$('p'+n).style.display=P==n?'block':'none');if(P==5)party()}
 Object.keys(CM).forEach(k=>delete CM[k]);
@@ -1029,9 +1029,20 @@ $('dt').focus()}
 function addDC(){const g=i=>$(i).value,k=g('dk');if(k=='A'&&nA()>=lim()){fullDC();return}
 S.dc.push({n:g('dn')||'Card',d:g('dd'),lv:+g('dl'),rc:+g('dr'),k:k,ty:dty,t:g('dt')});
 ['dn','dt'].forEach(i=>$(i).value='');$('dr').value=0;dty='';$('dsel').textContent='';$('dt').style.height='';dcr();save()}
+function dcSet(i,v){if(!S.dc[i])return;S.dc[i].t=v;save();const b=$('dib'+i);if(b)b.classList.toggle('has',!!String(v).trim())}
+function dcInfo(i){const c=S.dc[i];if(!c)return;itTipH();let o=$('dcxo');if(o)o.remove();o=document.createElement('div');o.id='dcxo';
+o.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';
+o.innerHTML=`<div style='background:var(--card);color:var(--fg);border-radius:12px;padding:14px;max-width:420px;width:100%;max-height:92vh;overflow:auto'><b>ⓘ ${X(c.n)}</b> ${dbadge(c.d)}<div class='sm'>Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''} \u00b7 บันทึกอัตโนมัติ</div><textarea id='dcnt' rows='8' style='margin:8px 0' placeholder='ความสามารถ / รายละเอียดของการ์ด (พิมพ์ * แล้วเว้นวรรคเพื่อทำ bullet)'></textarea><div class='row'><button onclick="$('dcxo').remove()">ปิด</button></div></div>`;
+document.body.appendChild(o);const ta=$('dcnt');ta.value=c.t||'';dTA(ta);ta.addEventListener('input',()=>dcSet(i,ta.value));ta.focus()}
+function dcTip(i,el){if(!matchMedia('(hover:hover)').matches)return;const c=S.dc[i];if(!c)return;const n=String(c.t||'').trim();
+let tp=$('ittip');if(!tp){tp=document.createElement('div');tp.id='ittip';document.body.appendChild(tp)}tp.innerHTML='';
+const b=document.createElement('b');b.textContent=c.n||'Card';tp.appendChild(b);
+const d=document.createElement('div');d.style.marginTop='4px';d.style.whiteSpace='pre-wrap';d.textContent=n||'ยังไม่มีรายละเอียด — กดเพื่อเพิ่ม';if(!n)d.style.opacity='.6';tp.appendChild(d);
+tp.style.display='block';const r=el.getBoundingClientRect(),w=tp.offsetWidth,h=tp.offsetHeight;
+const x=Math.min(Math.max(8,r.right-w),innerWidth-w-8);let y=r.bottom+6;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-6);tp.style.left=x+'px';tp.style.top=y+'px'}
 function dcr(){const n=nA();S.dcl=S.dcl||{};
 $('dcl').innerHTML=DK.map(([k,t])=>{const L=S.dc.map((c,i)=>[c,i]).filter(([c])=>(c.k||'A')==k),cl=!!S.dcl[k];
-return `<div class='sm' style='margin-top:8px;cursor:pointer;user-select:none' onclick="dTog('${k}')">${cl?'\u25b8':'\u25be'} <b>${t}</b> ${k=='A'?n+'/'+lim():L.length}</div>`+(cl?'':(L.map(([c,i])=>`<div class='ft'><b style='${dxTchOff(c)?'text-decoration:line-through;opacity:.6':''}'>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span><div class='fx' id='dfx${i}'>${fmt(c.t)}</div>${dxH(c,i)}<div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='dEdit(${i})'>\u270e</button><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`))}).join('');dpr();dxSync()}
+return `<div class='sm' style='margin-top:8px;cursor:pointer;user-select:none' onclick="dTog('${k}')">${cl?'\u25b8':'\u25be'} <b>${t}</b> ${k=='A'?n+'/'+lim():L.length}</div>`+(cl?'':(L.map(([c,i])=>`<div class='ft'><b style='${dxTchOff(c)?'text-decoration:line-through;opacity:.6':''}'>${X(c.n)}</b> ${dbadge(c.d)} <span class='sm'>\u00b7 Lv ${X(c.lv)} \u00b7 Recall ${X(c.rc)}${c.ty?' \u00b7 '+X(c.ty):''}</span> <button class='s o ib${String(c.t||'').trim()?' has':''}' id='dib${i}' onclick='dcInfo(${i})' onmouseenter='dcTip(${i},this)' onmouseleave='itTipH()'>ⓘ</button>${dxH(c,i)}<div class='row'><select onchange='mvDC(${i},this.value)'>${DK.map(([a,b])=>`<option value='${a}'${a==(c.k||'A')?' selected':''}>${b}</option>`).join('')}</select><button class='s o' onclick='S.dc.splice(${i},1);dcr();save()'>\u00d7</button></div></div>`).join('')||`<div class='sm'>\u2014</div>`))}).join('');dpr();dxSync()}
 function dTog(k){S.dcl=S.dcl||{};S.dcl[k]=!S.dcl[k];dcr();save()}
 function dEdit(i){const el=$('dfx'+i);if(el.firstChild&&el.firstChild.tagName=='TEXTAREA'){dcr();return}
 el.innerHTML='<textarea rows="3"></textarea>';const t=el.firstChild;t.value=S.dc[i].t||'';dTA(t);t.addEventListener('input',()=>{S.dc[i].t=t.value;save()});t.focus()}
@@ -1462,7 +1473,7 @@ function ntIn(el){S.note=el.value;save();$('ntc').textContent=el.value.length+' 
 
 /* ---------- tabs (Party moved into GM Tools) ---------- */
 function tabs2(){
- const L=[[1,'Sheet'],[2,'Features'],[4,'Equipment'],[3,'Level Up'],[6,'Note']];
+ const L=[[1,'Sheet'],[2,'Features'],[4,'Item'],[3,'Level Up'],[6,'Note']];
  $('tabs').innerHTML=L.map(t=>`<button class='${P==t[0]?'':'o'}' onclick='P=${t[0]};tabs()'>${t[1]}</button>`).join('')+`<button class='o' onclick='pkUI()' title='Characters' style='flex:0 0 auto'>\ud83d\udc65</button>`;
  [1,2,3,4,5,6].forEach(n=>{const e=$('p'+n);if(e)e.style.display=P==n?'block':'none'});
 }
@@ -2042,6 +2053,22 @@ ${m.dom&&c?`<div class='sm' style='margin-top:4px'>เรียนการ์�
  const sc=o.scrollTop;o.innerHTML=h;o.scrollTop=sc;
 }
 Object.assign(window,{mcOpen,mcClose,mcCl,mcDm,mcSc});
+})();
+</script>
+<script>
+/* reset roll mode + Bonus after an action roll */
+(function(){
+const d0=duo;
+duo=async function(k,label,mod,fm,dc){
+ const lg=$('log'),top=lg&&lg.firstElementChild;
+ const r=await d0.apply(this,arguments);
+ const nt=lg&&lg.firstElementChild;
+ if(nt&&nt!==top){
+  const b=$('bonus');if(b&&b.value!='0'){b.value=0;b.dispatchEvent(new Event('input'));b.dispatchEvent(new Event('change'))}
+  if(!fm&&M!='c'&&M!='n'){M='n';modes()}
+ }
+ return r;
+};
 })();
 </script>
 </body></html>
