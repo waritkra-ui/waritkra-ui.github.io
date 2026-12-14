@@ -1914,7 +1914,7 @@ Object.assign(window,{
  cdRoll,ntIn,exOut,exAll,exDl,exCopy,exIn,exFile,exDo,
  gmOpen,gmClose,gmTab,rpToggle,rpGo,rpAdd,rpDel,
  avS,avSa,avType,avPip,avCl,avNew,avDup,avDel,avDel2,avReset,avExpAdd,avExpS,avExpDel,avFtAdd,avFtS,avFtDel,
- avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,avNum,dhHtml,rsOpen,rsPick,rsRoll,rsOk,itOpen,itSet,itTip,itTipH,
+ avRender,avMode,avHide,avAtk,avDmg,avCustom,avD3,avInstAdd,avInstDel,avNum,dhHtml,rsOpen,rsPick,rsRoll,rsOk,rollExpr,itOpen,itSet,itTip,itTipH,
  icMk,icRe,hasAF,IC,ancDmg,ancUnsh,ancUse
 });
 {const f0=window.feats;window.feats=function(){f0.apply(this,arguments);ancUI()}}
@@ -2069,6 +2069,38 @@ duo=async function(k,label,mod,fm,dc){
  }
  return r;
 };
+})();
+</script>
+<script>
+/* ===== Quick Roll ===== */
+(function(){
+const DICE=[4,6,8,10,12,20,100];let H=[];
+function qrOpen(){let o=$('qrm');if(!o){o=document.createElement('div');o.id='qrm';o.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';o.addEventListener('click',e=>{if(e.target===o)qrClose()});document.body.appendChild(o)}qrR();setTimeout(()=>{const e=$('qrx');if(e)e.focus()},50)}
+function qrClose(){const o=$('qrm');if(o)o.remove()}
+function qrR(){
+ const o=$('qrm');if(!o)return;const keep=$('qrx')?$('qrx').value:'';
+ o.innerHTML=`<div style='background:var(--card);color:var(--fg);border-radius:12px;padding:14px;max-width:420px;width:100%;max-height:92vh;overflow:auto'><b style='font-size:16px'>🎲 Quick Roll</b><div style='height:8px'></div>
+<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px'>${DICE.map(d=>`<button style='padding:12px 0;font-size:15px' onclick='qrGo("1d${d}")'>1d${d}</button>`).join('')}</div>
+<div class='row' style='margin-top:12px'><input id='qrx' placeholder='พิมพ์สูตรเอง เช่น 3d6+2 / d20+5 / 2d8+1d4-1' style='flex:1;min-width:0;width:auto' onkeydown="if(event.key=='Enter')qrGo()"><button onclick='qrGo()'>Roll</button></div>
+<div class='sm' id='qrh' style='margin-top:4px'></div>
+<div id='qrres' style='margin-top:10px'>${H.map((x,i)=>`<div class='ft' style='${i?'opacity:.6':'font-size:17px'}'>${x}</div>`).join('')}</div>
+<div class='row' style='margin-top:10px'><button class='o' onclick='qrClose()'>ปิด</button></div></div>`;
+ if(keep)$('qrx').value=keep;
+}
+async function qrGo(s){
+ const e=$('qrx'),str=s||(e?e.value:''),h=$('qrh');
+ const o=await rollExpr(str,'everyone','Qk');
+ if(!o){if(h)h.textContent='สูตรไม่ถูกต้อง — ลองแบบ 2d10+2 / d20+3 / 1d8+1d6-1';return}
+ if($('qrh'))$('qrh').textContent='';
+ const t=`${X(o.s)}: ${o.txt} = <b>${o.tot}</b>`;
+ H.unshift(t);H.length=Math.min(H.length,8);
+ log(`Quick Roll ${t}`);
+ qrR();
+}
+Object.assign(window,{qrOpen,qrClose,qrGo});
+const t0=window.tabs;
+window.tabs=function(){t0.apply(this,arguments);const b=$('tabs');if(b&&!b.querySelector('.qrb'))b.insertAdjacentHTML('beforeend',"<button class='o qrb' onclick='qrOpen()' title='Quick Roll' style='flex:0 0 auto'>🎲</button>")};
+window.tabs();
 })();
 </script>
 </body></html>
