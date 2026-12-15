@@ -2074,16 +2074,18 @@ duo=async function(k,label,mod,fm,dc){
 <script>
 /* ===== Quick Roll ===== */
 (function(){
-const DICE=[4,6,8,10,12,20,100];let H=[];
+const DICE=[4,6,8,10,12,20,100],QC={agi:'#3ddc97',str:'#e0361b',fin:'#ffb000',ins:'#cc4e24',pre:'#6a2fd0',kno:'#2563eb'};let H=[];
 function qrOpen(){let o=$('qrm');if(!o){o=document.createElement('div');o.id='qrm';o.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box';o.addEventListener('click',e=>{if(e.target===o)qrClose()});document.body.appendChild(o)}qrR();setTimeout(()=>{const e=$('qrx');if(e)e.focus()},50)}
 function qrClose(){const o=$('qrm');if(o)o.remove()}
 function qrR(){
  const o=$('qrm');if(!o)return;const keep=$('qrx')?$('qrx').value:'';
  o.innerHTML=`<div style='background:var(--card);color:var(--fg);border-radius:12px;padding:14px;max-width:420px;width:100%;max-height:92vh;overflow:auto'><b style='font-size:16px'>🎲 Quick Roll</b><div style='height:8px'></div>
-<div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px'>${DICE.map(d=>`<button style='padding:12px 0;font-size:15px' onclick='qrGo("1d${d}")'>1d${d}</button>`).join('')}</div>
+<div style='display:grid;grid-template-columns:repeat(7,1fr);gap:4px'>${DICE.map(d=>`<button style='padding:10px 0;font-size:13px;min-width:0' onclick='qrGo("1d${d}")'>d${d}</button>`).join('')}</div>
+<div style='display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-top:6px'>${T.map(([k,n])=>`<button style='padding:10px 0;font-size:13px;min-width:0;background:${QC[k]};color:#000;font-weight:700;border:3px solid ${QC[k]}' title='${n}' onclick='qrTr("${k}")'>${n.slice(0,3).toUpperCase()}</button>`).join('')}</div>
+<div style='display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:10px'>${CN.map(([k,n])=>`<div class='row' style='margin:0;gap:4px;flex-wrap:nowrap'><b style='min-width:0;flex:1'>${n}</b><button class='s' onclick='qrAdj("${k}",-1)'>\u2212</button><span style='min-width:44px;text-align:center'>${S.c[k][0]}/${S.c[k][1]}</span><button class='s' onclick='qrAdj("${k}",1)'>+</button></div>`).join('')}</div>
 <div class='row' style='margin-top:12px'><input id='qrx' placeholder='พิมพ์สูตรเอง เช่น 3d6+2 / d20+5 / 2d8+1d4-1' style='flex:1;min-width:0;width:auto' onkeydown="if(event.key=='Enter')qrGo()"><button onclick='qrGo()'>Roll</button></div>
 <div class='sm' id='qrh' style='margin-top:4px'></div>
-<div id='qrres' style='margin-top:10px'>${H.map((x,i)=>`<div class='ft' style='${i?'opacity:.6':'font-size:17px'}'>${x}</div>`).join('')}</div>
+<div id='qrres' style='margin-top:10px'>${H.slice(0,1).map(x=>`<div class='ft' style='font-size:17px'>${x}</div>`).join('')}</div>
 <div class='row' style='margin-top:10px'><button class='o' onclick='qrClose()'>ปิด</button></div></div>`;
  if(keep)$('qrx').value=keep;
 }
@@ -2097,7 +2099,9 @@ async function qrGo(s){
  log(`Quick Roll ${t}`);
  qrR();
 }
-Object.assign(window,{qrOpen,qrClose,qrGo});
+function qrAdj(k,d){adj(k,d);qrR()}
+async function qrTr(k){const n=T.find(x=>x[0]==k)[1];await duo(k,n+' (Quick Roll)');const f=$('log')&&$('log').firstElementChild;if(f){const c=f.cloneNode(true);c.querySelectorAll('button').forEach(x=>x.remove());H.unshift(c.innerHTML);H.length=Math.min(H.length,8)}qrR()}
+Object.assign(window,{qrOpen,qrClose,qrGo,qrAdj,qrTr});
 const t0=window.tabs;
 window.tabs=function(){t0.apply(this,arguments);const b=$('tabs');if(b&&!b.querySelector('.qrb'))b.insertAdjacentHTML('beforeend',"<button class='o qrb' onclick='qrOpen()' title='Quick Roll' style='flex:0 0 auto'>🎲</button>")};
 window.tabs();
