@@ -2107,4 +2107,132 @@ window.tabs=function(){t0.apply(this,arguments);const b=$('tabs');if(b&&!b.query
 window.tabs();
 })();
 </script>
+<script>
+/* ===== Gold Coins + Transformations ===== */
+(function(){
+/* ---------- Gold coins ---------- */
+function tfGc(on){S.goldc=!!on;gold();save()}
+function tfCoin(d){let t=gt()*10+(+S.coin||0)+d;t=Math.max(0,Math.min(1000,t));gset(Math.floor(t/10));S.coin=t%10;gold();save()}
+function tfGoldUI(){
+ const h=$('gld');if(!h)return;
+ if(!$('goldc'))h.insertAdjacentHTML('beforebegin',`<label style='display:flex;gap:6px;align-items:center;margin:0 0 8px'><input type='checkbox' id='goldc' style='width:auto' onchange='tfGc(this.checked)'> <b>OPTIONAL RULE: GOLD COINS</b></label>`);
+ $('goldc').checked=!!S.goldc;
+ if(!S.goldc)return;
+ const g=h.firstElementChild;if(!g)return;
+ g.style.gridTemplateColumns='repeat(auto-fit,minmax(78px,1fr))';
+ const k=+S.coin||0;
+ g.insertAdjacentHTML('afterbegin',`<div class='t c'><div style='font-size:28px'>🪙</div><b>Coins</b><div class='big'>${k}<span class='sm'> / 10</span></div><div style='display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin:4px 0;min-height:30px'>${Array.from({length:10},(_,i)=>`<span class='pip${i<k?' on':''}'></span>`).join('')}</div><div class='row' style='justify-content:center'><button class='s' onclick='tfCoin(-1)'>\u2212</button><button class='s' onclick='tfCoin(1)'>+</button></div></div>`);
+ const n=h.lastElementChild;if(n&&n!==g)n.textContent='10 Coins = 1 Handful · '+n.textContent;
+}
+{const g0=gold;gold=function(){g0.apply(this,arguments);tfGoldUI()}}
+
+/* ---------- Transformations ---------- */
+const TFD={
+ demigod:{n:'Demigod',
+  top:['Gifted','คุณได้รับโบนัส **+1** ให้กับ **Action Roll**, **Reaction Roll** และ **Damage Roll**'],
+  bot:['Weight of Divinity','เมื่อคุณทอยไม่สำเร็จ คุณต้องทำเครื่องหมาย **Stress 1 ช่อง** มิฉะนั้น GM จะได้รับ **Fear 1 แต้ม**']},
+ ghost:{n:'Ghost',
+  top:['Unfinished Business','ร่วมมือกับ GM เพื่อกำหนดว่าจุดมุ่งหมายหรือความปรารถนาใดที่ยังผูกมัดคุณไว้กับ Mortal Realm เมื่อคุณทำสิ่งนั้นสำเร็จ คุณจะก้าวข้ามม่านแห่งความตายไปได้'],
+  bot:['Ephemeral','ร่างกายของคุณเลือนหายสลับไปมาระหว่างสภาพกายเนื้อกับกายวิญญาณ คุณมีความต้านทานต่อความเสียหาย **Physical** แต่จะได้รับความเสียหาย **Magic** เป็นสองเท่า และคุณสามารถทำเครื่องหมาย **Stress 2 ช่อง** เพื่อเคลื่อนที่ทะลุวัตถุแข็งได้ชั่วขณะ']},
+ reanimated:{n:'Reanimated',
+  top:['Corpse','ระหว่างการ **Rest** คุณจะสามารถล้าง **Hit Point** ได้ก็ต่อเมื่อคุณมีซากร่างของสิ่งมีชีวิตที่เพิ่งเสียชีวิตอยู่ด้วย อธิบายว่าคุณใช้ชิ้นส่วนเหล่านี้เพื่อบำรุงรักษาร่างศพของตนเองอย่างไร'],
+  bot:['Won’t Stay Dead','เมื่อคุณเลือก Death Move แบบ **Risk It All** แล้วทอยไม่สำเร็จ คุณสามารถทำเครื่องหมาย **Hit Point 1 ช่องอย่างถาวร** เพื่อเปลี่ยนผลให้กลายเป็นความสำเร็จแทนได้ เมื่อทำเช่นนั้น คุณยังคงใช้ค่าจาก **Hope Die** เพื่อล้าง Hit Point และ Stress ได้ตามปกติ เมื่อคุณทำเครื่องหมาย Hit Point ช่องสุดท้ายอย่างถาวร คุณจะก้าวข้ามม่านแห่งความตายไปอย่างแท้จริง']},
+ shapeshifter:{n:'Shapeshifter',
+  top:['Change Shape','ระหว่างการ **Rest** คุณสามารถใช้ **Downtime Move** เพื่อเปลี่ยน Ancestry ปัจจุบันของคุณเป็น Ancestry อื่นได้ เมื่อทำเช่นนั้น ให้อธิบายว่ารูปลักษณ์ของคุณเปลี่ยนแปลงไปอย่างไร'],
+  bot:['Only Skin Deep','คุณจะได้รับประโยชน์จาก Feature ของ Ancestry ที่คุณเลือกเพียง **หนึ่งอย่าง** เท่านั้น โดยต้องเลือก Feature นั้นเมื่อเลือก Ancestry คุณสามารถใช้ **Downtime Move** เพื่อเปลี่ยนไปเลือก Feature อื่นจาก Ancestry เดิมได้']},
+ vampire:{n:'Vampire',
+  top:['Fangs','ทำการโจมตีโดยใช้ **Trait ใดก็ได้** ที่คุณเลือก เพื่อกัดเป้าหมายที่อยู่ในระยะ **Melee** เมื่อโจมตีสำเร็จ สร้างความเสียหาย **Physical d6** โดยใช้ **Proficiency** ของคุณ'],
+  bot:['Feed','เมื่อโจมตีด้วยความสามารถ **Fangs** สำเร็จใส่สิ่งมีชีวิตที่มีเลือดให้ดูดได้ คุณสามารถทำเครื่องหมาย **Stress 1 ช่อง** เพื่อดูดเลือด วาง **Token** บนการ์ดนี้ตามจำนวน Hit Point ที่เป้าหมายทำเครื่องหมาย คุณสามารถสะสม Token ได้สูงสุด **6 อัน** ในแต่ละครั้งก่อนที่คุณจะทำ **Action Roll** คุณสามารถใช้ Token 1 อัน เพื่อเปลี่ยน **Fear Die** ของคุณให้เป็น **d20** ได้ เมื่อคุณทำ **Long Rest** ให้นำ Token ออก 1 อัน ตราบใดที่ไม่มี Token อยู่บนการ์ดนี้ คุณจะต้องทำ **Action Roll** และ **Reaction Roll** ด้วย **Disadvantage**']},
+ werewolf:{n:'Werewolf',
+  top:['Wolf Form','เมื่อคุณทำเครื่องหมาย **Hit Point** ตั้งแต่ 1 ช่องขึ้นไป คุณสามารถทำเครื่องหมาย **Stress 1 ช่อง** เพื่อเข้าสู่ Wolf Form ได้ ขณะที่อยู่ในร่างนี้ คุณจะได้รับโบนัส **1d10** ให้กับ **Attack Roll** และ **Damage Roll** เมื่อคุณทอยด้วย **Hope** ขณะอยู่ใน Wolf Form คุณต้องทำเครื่องหมาย **Stress 1 ช่อง** Wolf Form จะคงอยู่จนกว่าคุณจะเข้าสู่สภาวะ **Howling Rampage** หรือทำ **Rest**'],
+  bot:['Howling Rampage','เมื่อคุณทำเครื่องหมาย **Stress ช่องสุดท้าย** ขณะอยู่ใน Wolf Form คุณจะเข้าสู่สภาวะอาละวาด ทอย **d20** จำนวนลูกเท่ากับ **Tier** ของคุณ จากนั้นสร้างความเสียหาย **Physical** แก่สิ่งมีชีวิตทุกตัวที่อยู่ในระยะ **Very Close** โดยความเสียหายมีค่าเท่ากับผลรวมจากการทอยทั้งหมด แล้วออกจาก Wolf Form ทันที']}
+};
+const tfS=()=>{const q=S.tf=S.tf||{};q.on=!!q.on;q.sel=q.sel||'';q.tok=+q.tok||0;q.hl=+q.hl||0;q.wolf=!!q.wolf;return q};
+const tfA=k=>!!(S&&S.tf&&S.tf.on&&S.tf.sel==k);
+const tier=()=>S.lv>=8?4:S.lv>=5?3:S.lv>=2?2:1;
+const hd=t=>`<div class='sm' style='margin-top:10px'><b>${t}</b></div>`;
+const card=f=>`<div class='ft'><b>${X(f[0])}</b><div class='fx'>${fmt(f[1])}</div></div>`;
+
+function tfApply(){
+ const q=tfS(),sh=q.on&&q.sel=='shapeshifter'&&q.sh&&q.sh.an&&AN[q.sh.an];
+ if(sh){
+  if(!q.real)q.real={an:S.an,an2:S.an2,mx:!!S.mx};
+  S.mx=true;
+  if(+q.sh.f==0){S.an=q.sh.an;S.an2='Custom'}else{S.an='Custom';S.an2=q.sh.an}
+ }else if(q.real){S.an=q.real.an;S.an2=q.real.an2;S.mx=q.real.mx;q.real=null}
+ if($('an'))$('an').value=S.an;if($('an2'))$('an2').value=S.an2;if($('mx'))$('mx').checked=!!S.mx;if($('an2w'))$('an2w').style.display=S.mx?'block':'none';
+ try{anSync()}catch(e){}
+}
+function tfLock(){const a=$('an'),c=a&&a.closest('.card');if(c){const on=!!(S.tf&&S.tf.real);c.style.opacity=on?'.4':'';c.style.pointerEvents=on?'none':''}}
+function tfAfter(){tfApply();feats();calc();save();tfR()}
+function tfOn(v){tfS().on=!!v;tfAfter()}
+function tfSel(v){const q=tfS();q.sel=v;q.wolf=false;tfAfter()}
+function tfShape(an){const q=tfS();q.sh=an?{an,f:q.sh?+q.sh.f:0}:null;tfAfter()}
+function tfFeat(f){const q=tfS();if(q.sh)q.sh.f=+f;tfAfter()}
+function tfTok(d){const q=tfS();q.tok=Math.max(0,Math.min(6,q.tok+d));save();tfR()}
+function tfHl(d){const q=tfS();const n=Math.max(0,Math.min(12,q.hl+d));d=n-q.hl;if(!d)return;q.hl=n;S.c.hp[1]=Math.max(0,Math.min(12,S.c.hp[1]-d));S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);calc();save();tfR()}
+function tfWolf(on){const q=tfS();if(on){if(S.c.hp[0]<1){modal('ต้องทำเครื่องหมาย Hit Point อย่างน้อย 1 ช่องก่อนเข้า Wolf Form');return}adj('st',1);log(`${X(nm())} เข้าสู่ Wolf Form — ทำเครื่องหมาย Stress 1 ช่อง`)}else log(`${X(nm())} ออกจาก Wolf Form`);q.wolf=!!on;save();tfR()}
+async function tfFangs(){const n=Math.max(1,+S.pf||1),R=await rollRows([['Fangs',6,n]]);log(`Fangs: ${n}d6 [${(R.Fangs_a||[R.Fangs]).join(', ')}] = <b>${R.Fangs}</b> physical`)}
+async function tfRamp(){const q=tfS(),n=tier(),R=await rollRows([['Ramp',20,n]]);log(`Howling Rampage: ${n}d20 [${(R.Ramp_a||[R.Ramp]).join(', ')}] = <b>${R.Ramp}</b> physical แก่ทุกตัวในระยะ Very Close`);q.wolf=false;save();tfR()}
+function tfWsd(H){const q=tfS();q.hl++;S.c.hp[1]=Math.max(0,S.c.hp[1]-1);S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);const e=$('rr'),m=S.c.hp[1]>0?`${X(nm())} ยังยืนต่อสู้ต่อไป ล้าง HP และ Stress ได้ ${H} · Max HP −1 ถาวร (เหลือ ${S.c.hp[1]})`:`Hit Point ช่องสุดท้ายถูกทำเครื่องหมายถาวร — ${X(nm())} ก้าวข้ามม่านแห่งความตายไปอย่างแท้จริง`;if(e)e.innerHTML=m;log(`Won’t Stay Dead: ${m}`);calc();save();tfR()}
+
+function tfX(k,pos){
+ const q=tfS();
+ if(k=='demigod'&&pos=='top')return `<div class='sm'>✓ +1 ถูกคำนวณให้อัตโนมัติ (Action Roll / Reaction Roll / Damage Roll)</div>`;
+ if(k=='reanimated'&&pos=='bot')return `<div class='row' style='margin-top:4px'><span class='sm' style='flex:1'>Max HP ที่เสียถาวร: <b>${q.hl}</b> · เมื่อ Risk It All ไม่สำเร็จ จะมีปุ่ม −1 Max HP ในหน้าต่างผลทอย</span><button class='s' onclick='tfHl(-1)'>\u2212</button><button class='s' onclick='tfHl(1)'>+</button></div>`;
+ if(k=='shapeshifter'){
+  const ks=Object.keys(AN).filter(x=>x!='Custom'),cur=q.sh&&q.sh.an||'';
+  if(pos=='top')return `<select style='width:100%;margin-top:4px' onchange='tfShape(this.value)'><option value=''>— กลับคืนร่างปกติ${q.real?` (${X(q.real.an)}${q.real.mx?' / '+X(q.real.an2):''})`:''} —</option>${ks.map(a=>`<option value='${X(a)}'${a==cur?' selected':''}>${X(a)}</option>`).join('')}</select>${cur?`<div class='sm'>ขณะแปลงร่าง ช่อง Ancestry จริงจะเป็นสีเทาและแก้ไม่ได้</div>`:''}`;
+  if(!cur)return `<div class='sm'>เลือก Ancestry ที่ Change Shape ก่อน แล้วจึงเลือก Feature ที่ใช้ได้</div>`;
+  const A=AN[cur]||[];return [0,1].map(i=>A[i]?`<label style='display:flex;gap:6px;align-items:flex-start;margin-top:6px'><input type='radio' name='tfsf' style='width:auto' ${+q.sh.f==i?'checked':''} onchange='tfFeat(${i})'><span><b>${i?'Bottom':'Top'} · ${X(A[i][0])}</b><div class='sm'>${fmt(A[i][1])}</div></span></label>`:'').join('');
+ }
+ if(k=='vampire'&&pos=='top')return `<button style='margin-top:6px' onclick='tfFangs()'>🎲 Fangs · ${Math.max(1,+S.pf||1)}d6 Physical</button>`;
+ if(k=='vampire'&&pos=='bot')return `<div class='row' style='margin-top:4px'><b style='flex:1'>Token ${q.tok} / 6</b><button class='s' onclick='tfTok(-1)'>\u2212</button><button class='s' onclick='tfTok(1)'>+</button></div>${q.tok?'':`<div class='sm' style='color:#e5484d'>ไม่มี Token — Action Roll และ Reaction Roll ทอยด้วย Disadvantage โดยอัตโนมัติ</div>`}`;
+ if(k=='werewolf'&&pos=='top')return `<div class='row' style='margin-top:6px'><span style='flex:1'>${q.wolf?'🐺 <b>อยู่ใน Wolf Form</b> · +1d10 ให้ Attack / Damage · ทอยด้วย Hope = Stress +1':'ยังไม่ได้เข้า Wolf Form'}</span><button class='${q.wolf?'o':''}' onclick='tfWolf(${!q.wolf})'>${q.wolf?'ออกจาก Wolf Form':'เข้าสู่ Wolf Form (Stress +1)'}</button></div>`;
+ if(k=='werewolf'&&pos=='bot'){const full=S.c.st[1]>0&&S.c.st[0]>=S.c.st[1];return `<button style='margin-top:6px' onclick='tfRamp()'>🎲 Howling Rampage · ${tier()}d20 Physical</button>${q.wolf&&full?`<div class='sm' style='color:#e5484d'>Stress เต็มขณะอยู่ใน Wolf Form — เข้าสู่ Howling Rampage ได้เลย</div>`:''}`}
+ return '';
+}
+function tfR(){
+ const e=$('tfc');if(!e)return;const q=tfS();
+ let h=`<h2>Transformations</h2><label style='display:flex;gap:6px;align-items:center'><input type='checkbox' style='width:auto' ${q.on?'checked':''} onchange='tfOn(this.checked)'> เปิดใช้ระบบ Transformations</label>`;
+ if(q.on){
+  h+=`<select style='margin-top:6px;width:100%' onchange='tfSel(this.value)'><option value=''>— เลือก Transformation —</option>${Object.keys(TFD).map(k=>`<option value='${k}'${q.sel==k?' selected':''}>${TFD[k].n}</option>`).join('')}</select>`;
+  const d=TFD[q.sel];
+  if(d)h+=hd('Top feature')+card(d.top)+tfX(q.sel,'top')+hd('Bottom feature')+card(d.bot)+tfX(q.sel,'bot');
+ }
+ e.innerHTML=h;tfLock();
+}
+function tfInit(){
+ const d=$('dcl'),c=d&&d.closest('.card');
+ if(c&&!$('tfc')){const n=document.createElement('div');n.className='card';n.id='tfc';c.insertAdjacentElement('afterend',n)}
+ tfR();tfGoldUI();
+}
+Object.assign(window,{tfGc,tfCoin,tfOn,tfSel,tfShape,tfFeat,tfTok,tfHl,tfWolf,tfFangs,tfRamp,tfWsd});
+
+/* ---------- hooks ---------- */
+let TFA=0,tfRe=0;
+{const d1=duo;duo=async function(k,label,mod,fm,dc){
+  const wa=TFA;TFA=0;mod=(mod||0)+(tfA('demigod')?1:0)+wa;
+  const q=S.tf||{},vf=tfA('vampire')&&!(+q.tok>0)&&!fm&&(M=='n'||M=='a');
+  if(vf)fm=M=='a'?'n':'d';
+  if(wa||vf){const nmx=label||(T.find(z=>z[0]==k)||[0,k])[1];label=nmx+(wa?` [Wolf +${wa}]`:'')+(vf?' [ไม่มี Token]':'')}
+  const lg=$('log'),top=lg&&lg.firstElementChild;
+  const r=await d1.call(this,k,label,mod,fm,dc);
+  const n=lg&&lg.firstElementChild;
+  if(n&&n!==top){
+   if(vf&&M!='c'&&M!='n'){M='n';modes()}
+   if(tfA('werewolf')&&q.wolf&&n.querySelector('span.hope')){adj('st',1);log(`Wolf Form: ทอยด้วย Hope → ทำเครื่องหมาย Stress 1 ช่อง`)}
+  }
+  return r}}
+{const a0=atk;atk=async function(i,fm){if(tfA('werewolf')&&S.tf.wolf){const R=await rollRows([['Wolf',10,1]]);TFA=R.Wolf}return a0.apply(this,arguments)}}
+{const m0=dmg;dmg=async function(i){const r=await m0.apply(this,arguments);if(tfA('werewolf')&&S.tf.wolf){const R=await rollRows([['Wolf',10,1]]);log(`Wolf Form: โบนัสดาเมจ d10 = <b>+${R.Wolf}</b> (บวกเพิ่มจากดาเมจด้านบน)`)}return r}}
+{const x0=dxB;dxB=function(){const b=x0.apply(this,arguments);if(tfA('demigod'))b.dm=(b.dm||0)+1;return b}}
+{const dr0=doneRisk;doneRisk=function(H,F){dr0(H,F);if(F>H&&tfA('reanimated')){const e=$('rr');if(e)e.insertAdjacentHTML('beforeend',`<div style='margin-top:8px'><button onclick='tfWsd(${H})'>Won’t Stay Dead: −1 Max HP ถาวร → เปลี่ยนเป็นสำเร็จ</button></div>`)}}}
+{const am0=anMarkH;anMarkH=function(){tfRe=1;return am0.apply(this,arguments)}}
+{const c0=calc;calc=function(){const pre=tfRe;let r=c0.apply(this,arguments);const q=S.tf;if((pre||tfRe)&&q&&q.hl){tfRe=0;S.c.hp[1]=Math.max(0,S.c.hp[1]-q.hl);S.c.hp[0]=Math.min(S.c.hp[0],S.c.hp[1]);r=c0.apply(this,arguments)}tfRe=0;return r}}
+{const r0=rst;rst=function(l){r0(l);const q=S.tf;if(q&&q.on){if(l<=1)q.wolf=false;if(l==1&&q.sel=='vampire'&&q.tok>0)q.tok--}save();tfR()}}
+{const f0=window.feats;window.feats=function(){const r=f0.apply(this,arguments);tfInit();return r}}
+tfInit();
+})();
+</script>
 </body></html>
